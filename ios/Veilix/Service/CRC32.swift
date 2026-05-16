@@ -5,7 +5,7 @@
 
 import Foundation
 
-enum CRC32 {
+nonisolated enum CRC32 {
     private static let table: [UInt32] = {
         (0..<256).map { i -> UInt32 in
             var c = UInt32(i)

@@ -5,33 +5,53 @@
 
 import Foundation
 
-enum EncryptionAlgorithm: UInt8, CaseIterable, Identifiable, Sendable {
+/// Common surface for algorithm enums shown in the settings UI.
+/// Lets `AlgorithmRow` be generic over both encryption and compression.
+nonisolated protocol LocalizedAlgorithm: CaseIterable, Identifiable, Hashable, Sendable
+where AllCases: RandomAccessCollection {
+    var displayName: LocalizedStringResource { get }
+    var shortDescription: LocalizedStringResource { get }
+    var crossPlatformNote: LocalizedStringResource? { get }
+}
+
+nonisolated enum EncryptionAlgorithm: UInt8, CaseIterable, Identifiable, Sendable, LocalizedAlgorithm {
     case none = 0
     case aesGCM = 1
     case chaChaPoly = 2
 
     var id: UInt8 { rawValue }
 
-    var displayName: String {
+    /// Brand/technical name — НЕ переводится для AES/ChaCha. "None" локализуется.
+    var displayName: LocalizedStringResource {
         switch self {
-        case .none: return "Без шифрования"
-        case .aesGCM: return "AES-GCM 256"
-        case .chaChaPoly: return "ChaCha20-Poly1305"
+        case .none: return L10n.Encryption.none
+        case .aesGCM: return LocalizedStringResource("AES-256-GCM")
+        case .chaChaPoly: return LocalizedStringResource("ChaCha20-Poly1305")
         }
     }
 
-    var shortDescription: String {
+    var shortDescription: LocalizedStringResource {
         switch self {
-        case .none: return "Данные внедряются как есть — извлечь сможет любой."
-        case .aesGCM: return "Индустриальный стандарт, аппаратное ускорение на iPhone."
-        case .chaChaPoly: return "Современный шифр, эффективен без AES-ускорителя."
+        case .none: return L10n.Encryption.descNone
+        case .aesGCM: return L10n.Encryption.descAES
+        case .chaChaPoly: return L10n.Encryption.descChaCha
+        }
+    }
+
+    /// Совместимость при будущем порте на Android.
+    /// nil — алгоритм полностью переносимый.
+    var crossPlatformNote: LocalizedStringResource? {
+        switch self {
+        case .none: return nil
+        case .aesGCM: return nil // javax.crypto "AES/GCM/NoPadding" — везде
+        case .chaChaPoly: return L10n.Encryption.noteChaCha
         }
     }
 
     var requiresPassword: Bool { self != .none }
 }
 
-enum CompressionAlgorithm: UInt8, CaseIterable, Identifiable, Sendable {
+nonisolated enum CompressionAlgorithm: UInt8, CaseIterable, Identifiable, Sendable, LocalizedAlgorithm {
     case none = 0
     case zlib = 1
     case lzfse = 2
@@ -39,26 +59,37 @@ enum CompressionAlgorithm: UInt8, CaseIterable, Identifiable, Sendable {
 
     var id: UInt8 { rawValue }
 
-    var displayName: String {
+    var displayName: LocalizedStringResource {
         switch self {
-        case .none: return "Без сжатия"
-        case .zlib: return "Zlib (Deflate)"
-        case .lzfse: return "LZFSE"
-        case .lzma: return "LZMA"
+        case .none: return L10n.Compression.none
+        case .zlib: return LocalizedStringResource("Zlib (Deflate)")
+        case .lzfse: return LocalizedStringResource("LZFSE")
+        case .lzma: return LocalizedStringResource("LZMA")
         }
     }
 
-    var shortDescription: String {
+    var shortDescription: LocalizedStringResource {
         switch self {
-        case .none: return "Без сжатия — занимает больше LSB-бит."
-        case .zlib: return "Универсальный, средние скорость и плотность."
-        case .lzfse: return "Оптимизирован Apple: быстрее zlib, плотнее."
-        case .lzma: return "Максимальное сжатие, самый медленный."
+        case .none: return L10n.Compression.descNone
+        case .zlib: return L10n.Compression.descZlib
+        case .lzfse: return L10n.Compression.descLZFSE
+        case .lzma: return L10n.Compression.descLZMA
+        }
+    }
+
+    /// Совместимость при будущем порте на Android.
+    /// nil — алгоритм полностью переносимый.
+    var crossPlatformNote: LocalizedStringResource? {
+        switch self {
+        case .none: return nil
+        case .zlib: return nil // raw DEFLATE — Inflater(nowrap = true)
+        case .lzfse: return L10n.Compression.noteLZFSE
+        case .lzma: return L10n.Compression.noteLZMA
         }
     }
 }
 
-struct StegoOptions: Sendable {
+nonisolated struct StegoOptions: Sendable {
     var encryption: EncryptionAlgorithm
     var compression: CompressionAlgorithm
     var password: String
@@ -70,7 +101,7 @@ struct StegoOptions: Sendable {
     )
 }
 
-enum StegoError: LocalizedError {
+nonisolated enum StegoError: LocalizedError {
     case imageConversionFailed
     case messageTooLarge
     case decodingFailed
@@ -86,20 +117,24 @@ enum StegoError: LocalizedError {
     case emptyMessage
 
     var errorDescription: String? {
+        String(localized: resource)
+    }
+
+    private var resource: LocalizedStringResource {
         switch self {
-        case .imageConversionFailed: return "Не удалось обработать изображение"
-        case .messageTooLarge: return "Сообщение слишком большое для этого изображения"
-        case .decodingFailed: return "Не удалось декодировать данные"
-        case .noHiddenData: return "В изображении нет скрытых данных"
-        case .headerCorrupted: return "Заголовок повреждён"
-        case .unsupportedVersion(let v): return "Неподдерживаемая версия формата: \(v)"
-        case .unsupportedAlgorithm: return "Неподдерживаемый алгоритм"
-        case .wrongPasswordOrCorrupted: return "Неверный пароль или данные повреждены"
-        case .passwordRequired: return "Требуется пароль"
-        case .compressionFailed: return "Не удалось сжать данные"
-        case .decompressionFailed: return "Не удалось распаковать данные"
-        case .encryptionFailed: return "Не удалось зашифровать данные"
-        case .emptyMessage: return "Сообщение пустое"
+        case .imageConversionFailed:    return L10n.Error.imageProcessFailed
+        case .messageTooLarge:          return L10n.Error.messageTooLarge
+        case .decodingFailed:           return L10n.Error.decodeFailed
+        case .noHiddenData:             return L10n.Error.noHiddenData
+        case .headerCorrupted:          return L10n.Error.headerCorrupted
+        case .unsupportedVersion(let v): return L10n.Error.unsupportedVersion(Int(v))
+        case .unsupportedAlgorithm:     return L10n.Error.unsupportedAlgo
+        case .wrongPasswordOrCorrupted: return L10n.Error.wrongPassword
+        case .passwordRequired:         return L10n.Error.passwordRequired
+        case .compressionFailed:        return L10n.Error.compressionFailed
+        case .decompressionFailed:      return L10n.Error.decompressionFailed
+        case .encryptionFailed:         return L10n.Error.encryptionFailed
+        case .emptyMessage:             return L10n.Error.emptyMessage
         }
     }
 }

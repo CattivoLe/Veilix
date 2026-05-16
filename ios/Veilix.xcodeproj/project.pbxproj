@@ -103,6 +103,8 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ru,
+				sr,
 				Base,
 			);
 			mainGroup = FABD1BAA2FB8B498004F9A59;
@@ -270,7 +272,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Veilix/Info.plist;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Приложение использует камеру для создания изображений";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Veilix uses the camera to create images.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -304,7 +306,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Veilix/Info.plist;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Приложение использует камеру для создания изображений";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Veilix uses the camera to create images.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

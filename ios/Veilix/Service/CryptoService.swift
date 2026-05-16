@@ -6,7 +6,7 @@
 import Foundation
 import CryptoKit
 
-enum CryptoService {
+nonisolated enum CryptoService {
     static let nonceSize = 12
     static let saltSize = 16
     static let keySize = 32

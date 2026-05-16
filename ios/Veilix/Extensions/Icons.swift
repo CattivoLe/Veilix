@@ -1,0 +1,33 @@
+//
+//  Icons.swift
+//  Veilix
+//
+//  Centralized SF Symbol names. Reference via Icons.X — never hardcode strings
+//  at call sites. Keep names semantic (what the icon means in this app),
+//  not visual (what shape the SF Symbol has).
+//
+
+import Foundation
+
+nonisolated enum Icons {
+    /// Bagde shown when an image has hidden data inside.
+    static let hiddenData = "lock.doc.fill"
+
+    /// Inline cross-platform / compatibility warning marker.
+    static let warning = "exclamationmark.triangle.fill"
+
+    /// Info popover trigger ("tooltip" button).
+    static let info = "info.circle"
+
+    /// Password visibility toggle — when password is currently hidden.
+    static let passwordReveal = "eye"
+
+    /// Password visibility toggle — when password is currently visible.
+    static let passwordHide = "eye.slash"
+
+    /// Idle state of the copy-to-clipboard button.
+    static let copy = "doc.on.doc"
+
+    /// "Copied!" confirmation state of the copy button.
+    static let copied = "checkmark"
+}

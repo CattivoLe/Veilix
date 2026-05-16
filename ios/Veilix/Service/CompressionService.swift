@@ -6,7 +6,7 @@
 import Foundation
 import Compression
 
-enum CompressionService {
+nonisolated enum CompressionService {
     static func compress(_ data: Data, using algo: CompressionAlgorithm) throws -> Data {
         guard let raw = algo.rawAlgorithm else { return data }
         return try perform(data: data, operation: COMPRESSION_STREAM_ENCODE, algorithm: raw)
@@ -82,7 +82,7 @@ enum CompressionService {
     }
 }
 
-private extension CompressionAlgorithm {
+private nonisolated extension CompressionAlgorithm {
     var rawAlgorithm: compression_algorithm? {
         switch self {
         case .none: return nil

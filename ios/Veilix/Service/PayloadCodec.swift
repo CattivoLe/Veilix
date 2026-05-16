@@ -19,7 +19,7 @@
 
 import Foundation
 
-struct PayloadHeader: Sendable {
+nonisolated struct PayloadHeader: Sendable {
     static let magic: [UInt8] = [0x56, 0x4C, 0x58, 0x31] // "VLX1"
     static let currentVersion: UInt8 = 1
     static let size: Int = 43
@@ -33,7 +33,7 @@ struct PayloadHeader: Sendable {
     var bodyLength: UInt32
 }
 
-enum PayloadCodec {
+nonisolated enum PayloadCodec {
     static func encode(_ header: PayloadHeader) -> Data {
         var data = Data(capacity: PayloadHeader.size)
         data.append(contentsOf: PayloadHeader.magic)

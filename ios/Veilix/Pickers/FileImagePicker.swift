@@ -53,7 +53,7 @@ extension FileImagePicker {
                 let data = try Data(contentsOf: url)
                 guard let image = UIImage(data: data) else {
                     DispatchQueue.main.async {
-                        self.parent.onError?("Не удалось декодировать изображение")
+                        self.parent.onError?(String(localized: L10n.Error.imageDecodeFailed))
                     }
                     return
                 }
@@ -65,7 +65,7 @@ extension FileImagePicker {
             } catch {
                 let message = error.localizedDescription
                 DispatchQueue.main.async {
-                    self.parent.onError?("Ошибка загрузки файла: \(message)")
+                    self.parent.onError?(String(localized: L10n.Error.fileLoadingError(message)))
                 }
             }
         }
