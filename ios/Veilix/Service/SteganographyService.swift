@@ -11,19 +11,19 @@ enum SteganographyService {
     // MARK: - Public async API
 
     nonisolated static func encode(
-        message: String,
+        payload: Payload,
         into image: UIImage,
         options: StegoOptions
     ) async throws -> UIImage {
         try await Task.detached(priority: .userInitiated) {
-            try syncEncode(message: message, image: image, options: options)
+            try syncEncode(payload: payload, image: image, options: options)
         }.value
     }
 
     nonisolated static func decode(
         from image: UIImage,
         password: String
-    ) async throws -> String {
+    ) async throws -> Payload {
         try await Task.detached(priority: .userInitiated) {
             try syncDecode(image: image, password: password)
         }.value
@@ -45,11 +45,11 @@ enum SteganographyService {
     // MARK: - Encode
 
     nonisolated private static func syncEncode(
-        message: String,
+        payload: Payload,
         image: UIImage,
         options: StegoOptions
     ) throws -> UIImage {
-        guard !message.isEmpty else { throw StegoError.emptyMessage }
+        guard payload.rawByteCount > 0 else { throw StegoError.emptyMessage }
         if options.encryption.requiresPassword && options.password.isEmpty {
             throw StegoError.passwordRequired
         }
@@ -69,8 +69,8 @@ enum SteganographyService {
             throw StegoError.messageTooLarge
         }
 
-        // 1) compress
-        let messageData = Data(message.utf8)
+        // 1) wrap in envelope (v3) and compress
+        let messageData = PayloadEnvelope.encode(payload)
         let compressed = try CompressionService.compress(messageData, using: options.compression)
 
         // 2) encrypt
@@ -151,7 +151,7 @@ enum SteganographyService {
     nonisolated private static func syncDecode(
         image: UIImage,
         password: String
-    ) throws -> String {
+    ) throws -> Payload {
         guard let raw = image.pixelData() else {
             throw StegoError.imageConversionFailed
         }
@@ -216,10 +216,18 @@ enum SteganographyService {
 
         let decompressed = try CompressionService.decompress(compressed, using: header.compression)
 
-        guard let message = String(data: decompressed, encoding: .utf8) else {
-            throw StegoError.decodingFailed
+        switch header.version {
+        case 1, 2:
+            // Legacy: body bytes are raw UTF-8 text, no envelope wrapper.
+            guard let text = String(data: decompressed, encoding: .utf8) else {
+                throw StegoError.decodingFailed
+            }
+            return .text(text)
+        case 3:
+            return try PayloadEnvelope.decode(decompressed)
+        default:
+            throw StegoError.unsupportedVersion(header.version)
         }
-        return message
     }
 
     // MARK: - Probe

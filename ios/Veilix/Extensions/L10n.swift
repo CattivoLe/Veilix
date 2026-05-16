@@ -34,6 +34,10 @@ nonisolated enum L10n {
 
     enum Action {
         static let embedText   = LocalizedStringResource("Embed text")
+        static let embedFile   = LocalizedStringResource("Embed file")
+        static let attachFile  = LocalizedStringResource("Attach file")
+        static let detachFile  = LocalizedStringResource("Remove attachment")
+        static let saveFile    = LocalizedStringResource("Save file")
         static let decrypt     = LocalizedStringResource("Decrypt")
         static let exportImage = LocalizedStringResource("Export image")
         static let moreInfo    = LocalizedStringResource("More info")

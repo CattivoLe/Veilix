@@ -21,10 +21,13 @@ import Foundation
 
 nonisolated struct PayloadHeader: Sendable {
     static let magic: [UInt8] = [0x56, 0x4C, 0x58, 0x31] // "VLX1"
-    /// Format version used by the encoder. `decode` still accepts v1 for
-    /// backwards-compatibility (legacy HKDF-derived keys, see CryptoService).
-    static let currentVersion: UInt8 = 2
-    static let supportedVersions: Set<UInt8> = [1, 2]
+    /// Format version used by the encoder.
+    ///   v1 — HKDF-derived keys, raw UTF-8 text body
+    ///   v2 — PBKDF2-derived keys, raw UTF-8 text body
+    ///   v3 — PBKDF2-derived keys, PayloadEnvelope body (supports files)
+    /// Decoder still reads all three.
+    static let currentVersion: UInt8 = 3
+    static let supportedVersions: Set<UInt8> = [1, 2, 3]
     static let size: Int = 43
     static let bitSize: Int = size * 8
 

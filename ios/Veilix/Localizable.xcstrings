@@ -174,6 +174,34 @@
         }
       }
     },
+    "Embed file" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Embed file" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Внедрить файл" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Угради фајл" } }
+      }
+    },
+    "Attach file" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Attach file" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Прикрепить файл" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Приложи фајл" } }
+      }
+    },
+    "Remove attachment" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove attachment" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Удалить вложение" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Уклони прилог" } }
+      }
+    },
+    "Save file" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save file" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сохранить файл" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Сачувај фајл" } }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "en" : {

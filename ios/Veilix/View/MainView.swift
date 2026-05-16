@@ -14,10 +14,21 @@ struct MainView: View {
     @State private var selectedImage: UIImage?
     @State private var encodedImage: UIImage?
 
-    // Text I/O
+    // Text / attachment input
     @State private var message: String = ""
-    @State private var extractedMessage: String = ""
+    @State private var attachedFile: AttachedFile?
     @State private var statusBanner: StatusBanner?
+
+    // Decoded payload (text or file)
+    @State private var extractedPayload: Payload?
+
+    // Attachment importer / saver
+    @State private var showAttachmentImporter = false
+
+    struct AttachedFile: Equatable {
+        let name: String
+        let data: Data
+    }
 
     // Encryption / compression settings
     @State private var encryption: EncryptionAlgorithm = .aesGCM
@@ -118,7 +129,7 @@ struct MainView: View {
                 )
                 .tourTarget(.settingsCard)
 
-                MessageField(message: $message, focus: $focusedField)
+                attachmentSection
                     .tourTarget(.messageField)
 
                 if capacityBytes > 0 {
@@ -130,11 +141,12 @@ struct MainView: View {
                 }
 
                 ActionButtons(
-                    canEncode: selectedImage != nil && !message.isEmpty,
+                    canEncode: canEncode,
                     canDecode: probe?.hasHiddenData == true,
                     encryptDisabled: encryption.requiresPassword && password.isEmpty,
                     decryptDisabled: (probe?.requiresPassword ?? false) && password.isEmpty,
                     isLoading: isLoading,
+                    embedLabel: attachedFile != nil ? L10n.Action.embedFile : L10n.Action.embedText,
                     onEncode: { Task { await encodeMessage() } },
                     onDecode: { decryptTapped() }
                 )
@@ -144,11 +156,7 @@ struct MainView: View {
                     StatusBannerView(banner: banner)
                 }
 
-                if !extractedMessage.isEmpty {
-                    ExtractedSection(text: extractedMessage) {
-                        extractedMessage = ""
-                    }
-                }
+                extractedResultView
 
                 if encodedImage != nil {
                     Button(L10n.Action.exportImage, action: exportTapped)
@@ -180,6 +188,13 @@ struct MainView: View {
                 ShareSheet(activityItems: [url])
             }
         }
+        .fileImporter(
+            isPresented: $showAttachmentImporter,
+            allowedContentTypes: [.data],
+            allowsMultipleSelection: false
+        ) { result in
+            handleAttachment(result)
+        }
         .sheet(isPresented: $showExportWarning) {
             ExportWarningSheet(
                 dontShowAgain: $hideExportWarning,
@@ -195,9 +210,63 @@ struct MainView: View {
             handleNewImage(newImage)
             capacityBytes = capacity(for: newImage)
         }
-        .onChange(of: message)     { _, _ in recomputeUsedBytes() }
-        .onChange(of: compression) { _, _ in recomputeUsedBytes() }
-        .onChange(of: encryption)  { _, _ in recomputeUsedBytes() }
+        .onChange(of: message)      { _, _ in recomputeUsedBytes() }
+        .onChange(of: attachedFile) { _, _ in recomputeUsedBytes() }
+        .onChange(of: compression)  { _, _ in recomputeUsedBytes() }
+        .onChange(of: encryption)   { _, _ in recomputeUsedBytes() }
+    }
+
+    // MARK: - Composable views
+
+    @ViewBuilder
+    private var attachmentSection: some View {
+        if let file = attachedFile {
+            AttachmentRow(name: file.name, size: file.data.count) {
+                attachedFile = nil
+            }
+        } else {
+            VStack(spacing: 8) {
+                MessageField(message: $message, focus: $focusedField)
+                Button {
+                    focusedField = nil
+                    showAttachmentImporter = true
+                } label: {
+                    Label(L10n.Action.attachFile, systemImage: "paperclip")
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(BrandColors.cyan)
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var extractedResultView: some View {
+        switch extractedPayload {
+        case .text(let s)?:
+            ExtractedSection(text: s) { extractedPayload = nil }
+        case .file(let name, let data)?:
+            ExtractedFileSection(
+                name: name,
+                size: data.count,
+                onSave:  { Task { await saveExtractedFile(name: name, data: data) } },
+                onClear: { extractedPayload = nil }
+            )
+        case nil:
+            EmptyView()
+        }
+    }
+
+    private var canEncode: Bool {
+        guard selectedImage != nil else { return false }
+        return attachedFile != nil || !message.isEmpty
+    }
+
+    private var currentPayload: Payload? {
+        if let file = attachedFile { return .file(name: file.name, data: file.data) }
+        if !message.isEmpty { return .text(message) }
+        return nil
     }
 
     // MARK: - Capacity
@@ -227,15 +296,16 @@ struct MainView: View {
 
     private func recomputeUsedBytes() {
         usageTask?.cancel()
-        let msg = message
+        let payload = currentPayload
         let comp = compression
         let enc = encryption
         usageTask = Task.detached(priority: .userInitiated) {
-            guard !msg.isEmpty else {
+            guard let payload, payload.rawByteCount > 0 else {
                 await MainActor.run { usedBytes = 0 }
                 return
             }
-            let raw = Data(msg.utf8)
+            // Same pipeline as the encoder: envelope → compress → +tag.
+            let raw = PayloadEnvelope.encode(payload)
             let compressed = (try? CompressionService.compress(raw, using: comp)) ?? raw
             let overhead = enc.requiresPassword ? 16 : 0
             let total = compressed.count + overhead
@@ -291,6 +361,53 @@ struct MainView: View {
         exportFileURL = nil
     }
 
+    // MARK: - Attachments
+
+    private func handleAttachment(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            Task.detached(priority: .userInitiated) {
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    let data = try Data(contentsOf: url)
+                    let name = url.lastPathComponent
+                    await MainActor.run {
+                        attachedFile = AttachedFile(name: name, data: data)
+                        // Picking a file replaces any in-progress text input.
+                        message = ""
+                        statusBanner = nil
+                    }
+                } catch {
+                    let msg = error.localizedDescription
+                    await MainActor.run { statusBanner = .error(text: msg) }
+                }
+            }
+        case .failure(let error):
+            statusBanner = .error(text: error.localizedDescription)
+        }
+    }
+
+    /// Writes the decoded file to a temp URL using its original name and
+    /// surfaces the share sheet so the user can "Save to Files" or share
+    /// elsewhere. Reuses the same plumbing as PNG export.
+    private func saveExtractedFile(name: String, data: Data) async {
+        loadingTitle = L10n.Action.preparingExport
+        isLoading = true
+        defer { isLoading = false }
+
+        let url = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent(name.isEmpty ? "veilix-payload" : name)
+        do {
+            try data.write(to: url, options: .atomic)
+            exportFileURL = url
+            showShareSheet = true
+        } catch {
+            statusBanner = .error(text: error.localizedDescription)
+        }
+    }
+
     // MARK: - Picker presentation
 
     private enum PickerKind { case photoLibrary, camera, files }
@@ -321,7 +438,7 @@ struct MainView: View {
     private func handleNewImage(_ image: UIImage?) {
         // Reset everything tied to the previous image.
         encodedImage = nil
-        extractedMessage = ""
+        extractedPayload = nil
         statusBanner = nil
         probe = nil
         decodeFailures = 0
@@ -343,7 +460,7 @@ struct MainView: View {
     }
 
     private func encodeMessage() async {
-        guard let image = selectedImage else { return }
+        guard let image = selectedImage, let payload = currentPayload else { return }
         focusedField = nil
         statusBanner = nil
 
@@ -359,12 +476,13 @@ struct MainView: View {
 
         do {
             let result = try await SteganographyService.encode(
-                message: message,
+                payload: payload,
                 into: image,
                 options: options
             )
             encodedImage = result
             message = ""
+            attachedFile = nil
             statusBanner = .success(L10n.Status.doneEmbedded)
             probe = await SteganographyService.probe(result)
             withAnimation(.snappy(duration: 0.2)) {
@@ -400,15 +518,15 @@ struct MainView: View {
     private func decodeMessage() async {
         guard let image = encodedImage ?? selectedImage else { return }
         statusBanner = nil
-        extractedMessage = ""
+        extractedPayload = nil
 
         loadingTitle = L10n.Status.extractingData
         isLoading = true
         defer { isLoading = false }
 
         do {
-            let text = try await SteganographyService.decode(from: image, password: password)
-            extractedMessage = text
+            let payload = try await SteganographyService.decode(from: image, password: password)
+            extractedPayload = payload
             decodeFailures = 0
             decodeLockedUntil = nil
         } catch StegoError.noHiddenData {

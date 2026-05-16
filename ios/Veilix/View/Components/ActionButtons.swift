@@ -11,13 +11,16 @@ struct ActionButtons: View {
     let encryptDisabled: Bool
     let decryptDisabled: Bool
     let isLoading: Bool
+    /// Label for the embed action — changes to "Embed file" when an attachment
+    /// is staged instead of plain text.
+    let embedLabel: LocalizedStringResource
     let onEncode: () -> Void
     let onDecode: () -> Void
 
     var body: some View {
         VStack(spacing: 10) {
             if canEncode {
-                Button(L10n.Action.embedText, action: onEncode)
+                Button(embedLabel, action: onEncode)
                     .buttonStyle(PrimaryActionStyle())
                     .disabled(isLoading || encryptDisabled)
                     .opacity((isLoading || encryptDisabled) ? 0.55 : 1)

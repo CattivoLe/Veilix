@@ -30,8 +30,10 @@ nonisolated enum CryptoService {
     /// Derives an encryption key. `version` selects the KDF generation:
     ///   • v1 — legacy HKDF directly on password+salt+info (kept for decoding
     ///         images embedded with the first release).
-    ///   • v2 — PBKDF2 (200k rounds) → master key, then HKDF expansion for
-    ///         domain separation via `info`. New encodes use this.
+    ///   • v2 + v3 — PBKDF2 (200k rounds) → master key, then HKDF expansion
+    ///         for domain separation via `info`. v3 differs from v2 only in
+    ///         the *body content* (envelope vs raw UTF-8), the key derivation
+    ///         pipeline is identical.
     static func deriveKey(
         password: String,
         salt: Data,
@@ -46,7 +48,7 @@ nonisolated enum CryptoService {
                 info: Data(info.utf8),
                 outputByteCount: keySize
             )
-        case 2:
+        case 2, 3:
             let master = try pbkdf2Master(password: password, salt: salt)
             return HKDF<SHA256>.deriveKey(
                 inputKeyMaterial: master,
@@ -69,7 +71,7 @@ nonisolated enum CryptoService {
                 info: Data("veilix.seed.v1".utf8),
                 outputByteCount: 8
             )
-        case 2:
+        case 2, 3:
             let master = try pbkdf2Master(password: password, salt: salt)
             raw = HKDF<SHA256>.deriveKey(
                 inputKeyMaterial: master,
