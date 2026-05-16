@@ -8,6 +8,31 @@
 import UIKit
 
 extension UIImage {
+    /// Resizes the image so its longest edge fits `maxEdge` pixels and
+    /// normalizes orientation to `.up`. Returns `self` untouched if already
+    /// within bounds and oriented up. Used before stego embedding to keep
+    /// the resulting PNG export at a reasonable file size.
+    nonisolated func downscaledForStego(maxEdge: Int = Constants.maxEncodingPixelEdge) -> UIImage {
+        guard let cg = cgImage else { return self }
+        let pxLong = max(cg.width, cg.height)
+        let needsResize = pxLong > maxEdge
+        let needsRotation = imageOrientation != .up
+        guard needsResize || needsRotation else { return self }
+
+        let scale: CGFloat = needsResize ? CGFloat(maxEdge) / CGFloat(pxLong) : 1
+        // `size` is in points and respects orientation, so this gives us the
+        // correctly-oriented target size after EXIF rotation is applied.
+        let target = CGSize(width: size.width * scale, height: size.height * scale)
+
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1   // ensure pixel dimensions match `target` 1:1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: target, format: format)
+        return renderer.image { _ in
+            draw(in: CGRect(origin: .zero, size: target))
+        }
+    }
+
     nonisolated func normalizedImage() -> UIImage {
         if imageOrientation == .up { return self }
         let format = UIGraphicsImageRendererFormat.default()

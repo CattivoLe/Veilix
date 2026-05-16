@@ -54,7 +54,11 @@ enum SteganographyService {
             throw StegoError.passwordRequired
         }
 
-        guard let raw = image.pixelData() else {
+        // Downscale huge inputs first — LSB-embedded photos compress poorly
+        // as PNG, so a 12 MP camera shot would otherwise produce a 30–50 MB
+        // export file. Capping the long edge keeps output ~3–5 MB.
+        let prepared = image.downscaledForStego()
+        guard let raw = prepared.pixelData() else {
             throw StegoError.imageConversionFailed
         }
 
@@ -123,11 +127,14 @@ enum SteganographyService {
             seed: seed
         )
 
+        // Use scale 1 — the prepared image was rendered at 1x, and we want the
+        // resulting UIImage's point-size to match its pixel-size so export
+        // doesn't accidentally up- or down-sample on save.
         guard let out = UIImage.from(
             pixelData: pixels,
             width: raw.width,
             height: raw.height,
-            scale: image.scale
+            scale: 1
         ) else {
             throw StegoError.imageConversionFailed
         }

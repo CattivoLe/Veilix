@@ -29,6 +29,41 @@
         "sr" : { "stringUnit" : { "state" : "translated", "value" : "Капацитет премашен" } }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Отмена" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Откажи" } }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Продолжить" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Настави" } }
+      }
+    },
+    "Don't show again" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Don't show again" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Больше не показывать" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Не приказуј поново" } }
+      }
+    },
+    "Send as a file" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send as a file" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Отправляйте как файл" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Шаљите као фајл" } }
+      }
+    },
+    "Use Save to Files, AirDrop or Mail — these keep the hidden data intact. Messages and social networks recompress images and destroy the encrypted text." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use Save to Files, AirDrop or Mail — these keep the hidden data intact. Messages and social networks recompress images and destroy the encrypted text." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Используйте «Сохранить в Файлы», AirDrop или Mail — они сохранят скрытые данные. Messages и соцсети пережимают картинки и уничтожают зашифрованный текст." } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Користите „Сачувај у Фајлове“, AirDrop или Mail — они чувају скривене податке. Messages и друштвене мреже препакују слике и уништавају шифровани текст." } }
+      }
+    },
     "Analyzing image…" : {
       "localizations" : {
         "en" : {

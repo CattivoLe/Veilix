@@ -31,6 +31,11 @@ struct MainView: View {
     @State private var showCamera = false
     @State private var showFiles = false
     @State private var showShareSheet = false
+    @State private var showExportWarning = false
+    @State private var exportFileURL: URL?
+
+    /// User preference: skip the "send as a file" reminder before sharing.
+    @AppStorage("hideExportWarning") private var hideExportWarning = false
 
     // Loader
     @State private var isLoading = false
@@ -104,11 +109,8 @@ struct MainView: View {
                 }
 
                 if encodedImage != nil {
-                    Button(L10n.Action.exportImage) {
-                        focusedField = nil
-                        showShareSheet = true
-                    }
-                    .buttonStyle(ExportActionStyle())
+                    Button(L10n.Action.exportImage, action: exportTapped)
+                        .buttonStyle(ExportActionStyle())
                 }
             }
             .padding()
@@ -131,9 +133,19 @@ struct MainView: View {
             }
         }
         .sheet(isPresented: $showShareSheet) {
-            if let image = encodedImage {
-                ShareSheet(activityItems: [image])
+            if let url = exportFileURL {
+                ShareSheet(activityItems: [url])
             }
+        }
+        .sheet(isPresented: $showExportWarning) {
+            ExportWarningSheet(
+                dontShowAgain: $hideExportWarning,
+                onCancel: { showExportWarning = false },
+                onContinue: {
+                    showExportWarning = false
+                    presentShareSheet()
+                }
+            )
         }
         .onTapGesture { focusedField = nil }
         .onChange(of: selectedImage) { _, newImage in
@@ -161,8 +173,15 @@ struct MainView: View {
 
     private nonisolated static func capacity(for image: UIImage?) -> Int {
         guard let cg = image?.cgImage else { return 0 }
-        let pixelCount = cg.width * cg.height
-        let rgbBits = pixelCount * 3
+        // Mirror the downscale that syncEncode applies — otherwise we'd show
+        // a capacity tied to the original full-resolution image but the
+        // encoder works on the resized version.
+        let maxEdge = Constants.maxEncodingPixelEdge
+        let longEdge = max(cg.width, cg.height)
+        let scale = longEdge > maxEdge ? Double(maxEdge) / Double(longEdge) : 1.0
+        let w = Int((Double(cg.width)  * scale).rounded(.down))
+        let h = Int((Double(cg.height) * scale).rounded(.down))
+        let rgbBits = w * h * 3
         let bodyBits = max(0, rgbBits - PayloadHeader.bitSize) * 9 / 10
         return bodyBits / 8
     }
@@ -187,6 +206,31 @@ struct MainView: View {
             guard !Task.isCancelled else { return }
             await MainActor.run { usedBytes = total }
         }
+    }
+
+    // MARK: - Export
+
+    private func exportTapped() {
+        focusedField = nil
+        if hideExportWarning {
+            presentShareSheet()
+        } else {
+            showExportWarning = true
+        }
+    }
+
+    /// Writes the encoded image as PNG to a stable temp URL and shows the
+    /// system share sheet. We share a `.png` file URL (not a UIImage) so the
+    /// system can't silently re-encode to JPEG along the way — JPEG would
+    /// destroy the LSB-embedded payload.
+    private func presentShareSheet() {
+        guard let image = encodedImage,
+              let data = image.pngData() else { return }
+        let url = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("veilix-export.png")
+        try? data.write(to: url, options: .atomic)
+        exportFileURL = url
+        showShareSheet = true
     }
 
     // MARK: - Picker presentation

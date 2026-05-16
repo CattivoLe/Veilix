@@ -65,6 +65,16 @@ nonisolated enum L10n {
         static let label = LocalizedStringResource("Result:")
     }
 
+    // MARK: - Export warning
+
+    enum Export {
+        static let warningTitle  = LocalizedStringResource("Send as a file")
+        static let warningBody   = LocalizedStringResource("Use Save to Files, AirDrop or Mail — these keep the hidden data intact. Messages and social networks recompress images and destroy the encrypted text.")
+        static let dontShowAgain = LocalizedStringResource("Don't show again")
+        static let cancel        = LocalizedStringResource("Cancel")
+        static let `continue`    = LocalizedStringResource("Continue")
+    }
+
     // MARK: - Capacity indicator
 
     enum Capacity {
