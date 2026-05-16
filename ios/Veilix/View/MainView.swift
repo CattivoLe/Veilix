@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import AVFoundation
 
 struct MainView: View {
     // Image inputs / outputs
@@ -16,15 +17,17 @@ struct MainView: View {
     // Text I/O
     @State private var message: String = ""
     @State private var extractedMessage: String = ""
-    @State private var statusMessage: String?
+    @State private var statusBanner: StatusBanner?
 
     // Encryption / compression settings
     @State private var encryption: EncryptionAlgorithm = .aesGCM
     @State private var compression: CompressionAlgorithm = .zlib
     @State private var password: String = ""
+    @State private var settingsExpanded: Bool = true
 
     // Probed metadata of the currently-selected image
     @State private var probe: SteganographyService.ProbeResult?
+    @State private var probeTask: Task<Void, Never>?
 
     // Picker sheets
     @State private var showPhotoPicker = false
@@ -37,6 +40,11 @@ struct MainView: View {
     /// User preference: skip the "send as a file" reminder before sharing.
     @AppStorage("hideExportWarning") private var hideExportWarning = false
 
+    /// First-launch onboarding flag.
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+    @State private var showOnboarding = false
+    @State private var tourFrames: [TourTarget: CGRect] = [:]
+
     // Loader
     @State private var isLoading = false
     @State private var loadingTitle: LocalizedStringResource = L10n.Status.processing
@@ -46,14 +54,43 @@ struct MainView: View {
     @State private var usedBytes: Int = 0
     @State private var usageTask: Task<Void, Never>?
 
+    // Decode brute-force protection
+    @State private var decodeFailures: Int = 0
+    @State private var decodeLockedUntil: Date?
+
     @FocusState private var focusedField: FocusField?
 
     var body: some View {
         ZStack {
             AppBackground()
             content
+            tourOverlay
         }
         .preferredColorScheme(.dark)
+        .onAppear {
+            if !hasSeenOnboarding {
+                // Wait a beat for frames to settle before showing the tour.
+                Task {
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        showOnboarding = true
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var tourOverlay: some View {
+        if showOnboarding {
+            OnboardingTour(frames: tourFrames) {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    showOnboarding = false
+                    hasSeenOnboarding = true
+                }
+            }
+            .transition(.opacity)
+        }
     }
 
     private var content: some View {
@@ -65,6 +102,7 @@ struct MainView: View {
                     onTakePhoto: { presentPicker(.camera) },
                     onPickFile:  { presentPicker(.files) }
                 )
+                .tourTarget(.imagePicker)
 
                 if let probe, probe.hasHiddenData {
                     HiddenDataBadge(probe: probe)
@@ -75,10 +113,13 @@ struct MainView: View {
                     compression: $compression,
                     password: $password,
                     focus: $focusedField,
+                    isExpanded: $settingsExpanded,
                     probe: probe
                 )
+                .tourTarget(.settingsCard)
 
                 MessageField(message: $message, focus: $focusedField)
+                    .tourTarget(.messageField)
 
                 if capacityBytes > 0 {
                     CapacityIndicator(
@@ -91,21 +132,22 @@ struct MainView: View {
                 ActionButtons(
                     canEncode: selectedImage != nil && !message.isEmpty,
                     canDecode: probe?.hasHiddenData == true,
+                    encryptDisabled: encryption.requiresPassword && password.isEmpty,
                     decryptDisabled: (probe?.requiresPassword ?? false) && password.isEmpty,
                     isLoading: isLoading,
                     onEncode: { Task { await encodeMessage() } },
-                    onDecode: { Task { await decodeMessage() } }
+                    onDecode: { decryptTapped() }
                 )
+                .tourTarget(.actionButtons)
 
-                if let status = statusMessage {
-                    Text(status)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if let banner = statusBanner {
+                    StatusBannerView(banner: banner)
                 }
 
                 if !extractedMessage.isEmpty {
-                    ExtractedSection(text: extractedMessage)
+                    ExtractedSection(text: extractedMessage) {
+                        extractedMessage = ""
+                    }
                 }
 
                 if encodedImage != nil {
@@ -115,12 +157,13 @@ struct MainView: View {
             }
             .padding()
         }
+        .onPreferenceChange(TourFramesKey.self) { tourFrames = $0 }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .overlay { LoadingOverlay(isVisible: isLoading, title: loadingTitle) }
         .sheet(isPresented: $showPhotoPicker) {
-            PhotoLibraryPicker(image: $selectedImage) { message in
-                statusMessage = message
+            PhotoLibraryPicker(image: $selectedImage) { msg in
+                statusBanner = .error(text: msg)
             }
         }
         .fullScreenCover(isPresented: $showCamera) {
@@ -128,11 +171,11 @@ struct MainView: View {
                 .ignoresSafeArea()
         }
         .sheet(isPresented: $showFiles) {
-            FileImagePicker(image: $selectedImage) { message in
-                statusMessage = message
+            FileImagePicker(image: $selectedImage) { msg in
+                statusBanner = .error(text: msg)
             }
         }
-        .sheet(isPresented: $showShareSheet) {
+        .sheet(isPresented: $showShareSheet, onDismiss: cleanupTempExport) {
             if let url = exportFileURL {
                 ShareSheet(activityItems: [url])
             }
@@ -143,7 +186,7 @@ struct MainView: View {
                 onCancel: { showExportWarning = false },
                 onContinue: {
                     showExportWarning = false
-                    presentShareSheet()
+                    Task { await presentShareSheet() }
                 }
             )
         }
@@ -152,30 +195,24 @@ struct MainView: View {
             handleNewImage(newImage)
             capacityBytes = capacity(for: newImage)
         }
-        .onChange(of: message) { _, _ in recomputeUsedBytes() }
+        .onChange(of: message)     { _, _ in recomputeUsedBytes() }
         .onChange(of: compression) { _, _ in recomputeUsedBytes() }
-        .onChange(of: encryption) { _, _ in recomputeUsedBytes() }
+        .onChange(of: encryption)  { _, _ in recomputeUsedBytes() }
     }
 
     // MARK: - Capacity
 
     private var approxCharsRemaining: Int? {
         guard !message.isEmpty, usedBytes < capacityBytes else { return nil }
-        // Average UTF-8 bytes per character in the current message — gives a
-        // sense of how many MORE chars of the same kind would still fit.
         let totalChars = message.count
         let totalBytes = message.utf8.count
         let avg = max(1.0, Double(totalBytes) / Double(max(1, totalChars)))
-        // Conservative: ignore compression, treat remaining body bytes as raw.
         let remainingBytes = Double(capacityBytes - usedBytes)
         return Int(remainingBytes / avg)
     }
 
     private nonisolated static func capacity(for image: UIImage?) -> Int {
         guard let cg = image?.cgImage else { return 0 }
-        // Mirror the downscale that syncEncode applies — otherwise we'd show
-        // a capacity tied to the original full-resolution image but the
-        // encoder works on the resized version.
         let maxEdge = Constants.maxEncodingPixelEdge
         let longEdge = max(cg.width, cg.height)
         let scale = longEdge > maxEdge ? Double(maxEdge) / Double(longEdge) : 1.0
@@ -200,7 +237,6 @@ struct MainView: View {
             }
             let raw = Data(msg.utf8)
             let compressed = (try? CompressionService.compress(raw, using: comp)) ?? raw
-            // AEAD tag overhead (AES-GCM and ChaChaPoly both use 16-byte tags).
             let overhead = enc.requiresPassword ? 16 : 0
             let total = compressed.count + overhead
             guard !Task.isCancelled else { return }
@@ -213,24 +249,46 @@ struct MainView: View {
     private func exportTapped() {
         focusedField = nil
         if hideExportWarning {
-            presentShareSheet()
+            Task { await presentShareSheet() }
         } else {
             showExportWarning = true
         }
     }
 
-    /// Writes the encoded image as PNG to a stable temp URL and shows the
-    /// system share sheet. We share a `.png` file URL (not a UIImage) so the
-    /// system can't silently re-encode to JPEG along the way — JPEG would
-    /// destroy the LSB-embedded payload.
-    private func presentShareSheet() {
-        guard let image = encodedImage,
-              let data = image.pngData() else { return }
-        let url = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("veilix-export.png")
-        try? data.write(to: url, options: .atomic)
+    /// PNG-encodes the image off the main thread and shares the result as a
+    /// `.png` file URL so AirDrop/Files/Mail preserve the bytes exactly. A
+    /// loader is shown because pngData() on a 2048-edge image is ~50–100 ms.
+    private func presentShareSheet() async {
+        guard let image = encodedImage else { return }
+
+        loadingTitle = L10n.Action.preparingExport
+        isLoading = true
+        defer { isLoading = false }
+
+        let url: URL? = await Task.detached(priority: .userInitiated) { () -> URL? in
+            guard let data = image.pngData() else { return nil }
+            let target = URL(fileURLWithPath: NSTemporaryDirectory())
+                .appendingPathComponent("veilix-export.png")
+            do {
+                try data.write(to: target, options: .atomic)
+                return target
+            } catch {
+                return nil
+            }
+        }.value
+
+        guard let url else {
+            statusBanner = .error(L10n.Error.pngExportFailed)
+            return
+        }
         exportFileURL = url
         showShareSheet = true
+    }
+
+    private func cleanupTempExport() {
+        guard let url = exportFileURL else { return }
+        try? FileManager.default.removeItem(at: url)
+        exportFileURL = nil
     }
 
     // MARK: - Picker presentation
@@ -241,28 +299,45 @@ struct MainView: View {
         focusedField = nil
         switch kind {
         case .photoLibrary: showPhotoPicker = true
-        case .camera:       showCamera = true
+        case .camera:       presentCamera()
         case .files:        showFiles = true
+        }
+    }
+
+    private func presentCamera() {
+        let status = AVCaptureDevice.authorizationStatus(for: .video)
+        switch status {
+        case .authorized, .notDetermined:
+            showCamera = true
+        case .denied, .restricted:
+            statusBanner = .error(L10n.Error.cameraPermissionDenied)
+        @unknown default:
+            showCamera = true
         }
     }
 
     // MARK: - Actions
 
     private func handleNewImage(_ image: UIImage?) {
+        // Reset everything tied to the previous image.
         encodedImage = nil
         extractedMessage = ""
-        statusMessage = nil
+        statusBanner = nil
         probe = nil
+        decodeFailures = 0
+        decodeLockedUntil = nil
+        probeTask?.cancel()
         guard let image else { return }
 
-        Task {
+        probeTask = Task {
             loadingTitle = L10n.Status.analyzingImage
             isLoading = true
             let result = await SteganographyService.probe(image)
+            guard !Task.isCancelled else { return }
             isLoading = false
             probe = result
             if result.hasHiddenData, let enc = result.encryption, enc.requiresPassword {
-                statusMessage = String(localized: L10n.Status.enterPassword)
+                statusBanner = .info(L10n.Status.enterPassword)
             }
         }
     }
@@ -270,7 +345,7 @@ struct MainView: View {
     private func encodeMessage() async {
         guard let image = selectedImage else { return }
         focusedField = nil
-        statusMessage = nil
+        statusBanner = nil
 
         let options = StegoOptions(
             encryption: encryption,
@@ -290,17 +365,41 @@ struct MainView: View {
             )
             encodedImage = result
             message = ""
-            statusMessage = String(localized: L10n.Status.doneEmbedded)
+            statusBanner = .success(L10n.Status.doneEmbedded)
             probe = await SteganographyService.probe(result)
+            withAnimation(.snappy(duration: 0.2)) {
+                settingsExpanded = false
+            }
+        } catch let error as StegoError {
+            statusBanner = .error(text: error.localizedDescription)
         } catch {
-            statusMessage = error.localizedDescription
+            statusBanner = .error(text: error.localizedDescription)
         }
+    }
+
+    // MARK: - Decode + backoff
+
+    private func decryptTapped() {
+        focusedField = nil
+        if let until = decodeLockedUntil, until > Date() {
+            let seconds = max(1, Int(until.timeIntervalSinceNow.rounded(.up)))
+            statusBanner = .error(L10n.Error.decodeLockedOut(Self.formatLockDuration(seconds)))
+            return
+        }
+        Task { await decodeMessage() }
+    }
+
+    /// "42s", "1m", "1m 30s", "10m" — compact human-friendly lock countdown.
+    private static func formatLockDuration(_ seconds: Int) -> String {
+        if seconds < 60 { return "\(seconds)s" }
+        let m = seconds / 60
+        let s = seconds % 60
+        return s == 0 ? "\(m)m" : "\(m)m \(s)s"
     }
 
     private func decodeMessage() async {
         guard let image = encodedImage ?? selectedImage else { return }
-        focusedField = nil
-        statusMessage = nil
+        statusBanner = nil
         extractedMessage = ""
 
         loadingTitle = L10n.Status.extractingData
@@ -310,9 +409,31 @@ struct MainView: View {
         do {
             let text = try await SteganographyService.decode(from: image, password: password)
             extractedMessage = text
+            decodeFailures = 0
+            decodeLockedUntil = nil
+        } catch StegoError.noHiddenData {
+            statusBanner = .info(L10n.Error.noHiddenData)
+        } catch StegoError.wrongPasswordOrCorrupted {
+            applyDecodeFailure()
+            statusBanner = .error(L10n.Error.wrongPassword)
+        } catch let error as StegoError {
+            statusBanner = .error(text: error.localizedDescription)
         } catch {
-            statusMessage = error.localizedDescription
+            statusBanner = .error(text: error.localizedDescription)
         }
+    }
+
+    private func applyDecodeFailure() {
+        decodeFailures += 1
+        // Backoff indexed by failure count:
+        //   1st: 0s   (two typos are forgiven)
+        //   2nd: 0s
+        //   3rd: 30s  — first real lockout
+        //   4th: 1 min
+        //   5th+: 10 min (capped)
+        let delays: [TimeInterval] = [0, 0, 0, 30, 60, 600]
+        let delay = delays[min(decodeFailures, delays.count - 1)]
+        decodeLockedUntil = delay > 0 ? Date().addingTimeInterval(delay) : nil
     }
 }
 

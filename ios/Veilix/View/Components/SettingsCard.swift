@@ -3,7 +3,8 @@
 //  Veilix
 //
 //  Encryption & compression algorithm pickers, password field (when needed),
-//  and cross-platform compatibility warnings.
+//  and cross-platform compatibility warnings. Expansion state is owned by the
+//  parent so it can auto-collapse after a successful encode.
 //
 
 import SwiftUI
@@ -13,12 +14,11 @@ struct SettingsCard: View {
     @Binding var compression: CompressionAlgorithm
     @Binding var password: String
     @FocusState.Binding var focus: FocusField?
+    @Binding var isExpanded: Bool
 
     /// Probed payload metadata — used to show password field when the user
     /// hasn't yet enabled encryption locally but the image already needs it.
     let probe: SteganographyService.ProbeResult?
-
-    @State private var isExpanded = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -46,8 +46,8 @@ struct SettingsCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.gray.opacity(0.08))
-        .cornerRadius(Constants.cornerRadius)
+        .background(BrandColors.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
     }
 
     private var requiresPassword: Bool {
@@ -61,23 +61,28 @@ struct SettingsCard: View {
             }
         } label: {
             HStack(spacing: 8) {
-                Text(L10n.Settings.title).font(.headline)
+                Text(L10n.Settings.title)
+                    .font(.headline)
+                    .foregroundStyle(BrandColors.textPrimary)
                 Spacer(minLength: 8)
                 if !isExpanded {
                     Text(collapsedSummary)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(BrandColors.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 Image(systemName: "chevron.down")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(BrandColors.textSecondary)
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(isExpanded ? "expanded" : "collapsed"))
+        .accessibilityHint(Text(isExpanded ? "Collapse settings" : "Expand settings"))
     }
 
     private var collapsedSummary: String {

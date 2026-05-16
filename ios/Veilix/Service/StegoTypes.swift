@@ -115,6 +115,9 @@ nonisolated enum StegoError: LocalizedError {
     case decompressionFailed
     case encryptionFailed
     case emptyMessage
+    case pngExportFailed
+    case cameraPermissionDenied
+    case decodeLockedOut(secondsRemaining: Int)
 
     var errorDescription: String? {
         String(localized: resource)
@@ -135,6 +138,17 @@ nonisolated enum StegoError: LocalizedError {
         case .decompressionFailed:      return L10n.Error.decompressionFailed
         case .encryptionFailed:         return L10n.Error.encryptionFailed
         case .emptyMessage:             return L10n.Error.emptyMessage
+        case .pngExportFailed:          return L10n.Error.pngExportFailed
+        case .cameraPermissionDenied:   return L10n.Error.cameraPermissionDenied
+        case .decodeLockedOut(let s):   return L10n.Error.decodeLockedOut(formatLockDuration(s))
         }
+    }
+
+    /// Human-friendly compact duration: "42s", "1m", "1m 30s", "10m".
+    private func formatLockDuration(_ seconds: Int) -> String {
+        if seconds < 60 { return "\(seconds)s" }
+        let m = seconds / 60
+        let s = seconds % 60
+        return s == 0 ? "\(m)m" : "\(m)m \(s)s"
     }
 }

@@ -40,6 +40,10 @@ nonisolated enum L10n {
         static let showPassword = LocalizedStringResource("Show password")
         static let hidePassword = LocalizedStringResource("Hide password")
         static let copyPassword = LocalizedStringResource("Copy password")
+        static let copyResult  = LocalizedStringResource("Copy result")
+        static let clearResult = LocalizedStringResource("Clear result")
+        static let clearMessage = LocalizedStringResource("Clear message")
+        static let preparingExport = LocalizedStringResource("Preparing export…")
     }
 
     // MARK: - Fields
@@ -73,6 +77,26 @@ nonisolated enum L10n {
         static let dontShowAgain = LocalizedStringResource("Don't show again")
         static let cancel        = LocalizedStringResource("Cancel")
         static let `continue`    = LocalizedStringResource("Continue")
+    }
+
+    // MARK: - Onboarding tour
+
+    enum Tour {
+        static let next   = LocalizedStringResource("Next")
+        static let done   = LocalizedStringResource("Done")
+        static let skip   = LocalizedStringResource("Skip")
+
+        static let pickerTitle = LocalizedStringResource("Start with an image")
+        static let pickerBody  = LocalizedStringResource("Tap here to choose from your gallery, camera, or files. The image becomes the carrier for your hidden text.")
+
+        static let settingsTitle = LocalizedStringResource("Pick encryption")
+        static let settingsBody  = LocalizedStringResource("AES-256-GCM is the safe default. Add a password — without it, nobody can read the hidden message back.")
+
+        static let messageTitle = LocalizedStringResource("Type your secret")
+        static let messageBody  = LocalizedStringResource("Anything you write here gets compressed, encrypted, and woven into the image's pixels invisibly.")
+
+        static let actionsTitle = LocalizedStringResource("Embed and extract")
+        static let actionsBody  = LocalizedStringResource("Tap Embed text to hide your message. Later you can open any Veilix-encoded image and tap Decrypt to read it back.")
     }
 
     // MARK: - Capacity indicator
@@ -127,6 +151,11 @@ nonisolated enum L10n {
     // MARK: - Errors
 
     enum Error {
+        static let pngExportFailed = LocalizedStringResource("Couldn't prepare the image for export")
+        static let cameraPermissionDenied = LocalizedStringResource("Camera access is disabled. Enable it in Settings.")
+        static func decodeLockedOut(_ duration: String) -> LocalizedStringResource {
+            LocalizedStringResource("Too many attempts. Try again in \(duration).")
+        }
         static let imageProcessFailed = LocalizedStringResource("Failed to process image")
         static let messageTooLarge    = LocalizedStringResource("Message is too large for this image")
         static let decodeFailed       = LocalizedStringResource("Failed to decode data")

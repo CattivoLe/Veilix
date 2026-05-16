@@ -49,24 +49,25 @@ extension FileImagePicker {
                 }
             }
 
+            let loaded: UIImage?
+            let failure: String?
             do {
                 let data = try Data(contentsOf: url)
-                guard let image = UIImage(data: data) else {
-                    DispatchQueue.main.async {
-                        self.parent.onError?(String(localized: L10n.Error.imageDecodeFailed))
-                    }
-                    return
+                if let image = UIImage(data: data) {
+                    loaded = image
+                    failure = nil
+                } else {
+                    loaded = nil
+                    failure = String(localized: L10n.Error.imageDecodeFailed)
                 }
-
-                DispatchQueue.main.async {
-                    self.parent.image = image
-                }
-
             } catch {
-                let message = error.localizedDescription
-                DispatchQueue.main.async {
-                    self.parent.onError?(String(localized: L10n.Error.fileLoadingError(message)))
-                }
+                loaded = nil
+                failure = String(localized: L10n.Error.fileLoadingError(error.localizedDescription))
+            }
+
+            Task { @MainActor [parent] in
+                if let loaded { parent.image = loaded }
+                else if let failure { parent.onError?(failure) }
             }
         }
     }

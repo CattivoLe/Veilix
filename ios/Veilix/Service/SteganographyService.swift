@@ -83,10 +83,11 @@ enum SteganographyService {
             encrypted = compressed
         case .aesGCM, .chaChaPoly:
             nonce = CryptoService.randomBytes(count: CryptoService.nonceSize)
-            let key = CryptoService.deriveKey(
+            let key = try CryptoService.deriveKey(
                 password: options.password,
                 salt: salt,
-                info: "veilix.enc.v1"
+                info: "veilix.enc.v1",
+                version: PayloadHeader.currentVersion
             )
             encrypted = try CryptoService.encrypt(
                 compressed,
@@ -117,7 +118,11 @@ enum SteganographyService {
         embedSequential(bits: bits(of: headerData), into: &pixels, startOffset: 0)
 
         // 5) embed body at pseudo-random positions
-        let seed = CryptoService.deriveSeed(password: options.password, salt: salt)
+        let seed = try CryptoService.deriveSeed(
+            password: options.password,
+            salt: salt,
+            version: PayloadHeader.currentVersion
+        )
         let bodyBits = bits(of: encrypted)
         embedRandom(
             bits: bodyBits,
@@ -176,7 +181,11 @@ enum SteganographyService {
             throw StegoError.headerCorrupted
         }
 
-        let seed = CryptoService.deriveSeed(password: password, salt: header.salt)
+        let seed = try CryptoService.deriveSeed(
+            password: password,
+            salt: header.salt,
+            version: header.version
+        )
         let bodyBits = readRandom(
             from: pixels,
             rgbCount: rgbCount,
@@ -191,10 +200,11 @@ enum SteganographyService {
         case .none:
             compressed = encrypted
         case .aesGCM, .chaChaPoly:
-            let key = CryptoService.deriveKey(
+            let key = try CryptoService.deriveKey(
                 password: password,
                 salt: header.salt,
-                info: "veilix.enc.v1"
+                info: "veilix.enc.v1",
+                version: header.version
             )
             compressed = try CryptoService.decrypt(
                 encrypted,

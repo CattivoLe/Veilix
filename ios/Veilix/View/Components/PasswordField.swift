@@ -32,8 +32,8 @@ struct PasswordField: View {
             copyButton
         }
         .padding(10)
-        .background(Color.gray.opacity(0.15))
-        .cornerRadius(8)
+        .background(BrandColors.surfaceElevated)
+        .cornerRadius(10)
     }
 
     private var revealButton: some View {
@@ -50,7 +50,12 @@ struct PasswordField: View {
 
     private var copyButton: some View {
         Button {
-            UIPasteboard.general.string = password
+            // Auto-expire from clipboard after 60s so the password doesn't
+            // linger in the system pasteboard across apps.
+            UIPasteboard.general.setItems(
+                [[UIPasteboard.typeAutomatic: password]],
+                options: [.expirationDate: Date().addingTimeInterval(60)]
+            )
             didCopy = true
             Task {
                 try? await Task.sleep(nanoseconds: 1_200_000_000)

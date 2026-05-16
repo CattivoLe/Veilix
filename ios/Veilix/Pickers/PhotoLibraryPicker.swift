@@ -48,14 +48,17 @@ extension PhotoLibraryPicker {
             guard let provider = results.first?.itemProvider,
                   provider.canLoadObject(ofClass: UIImage.self) else { return }
 
-            provider.loadObject(ofClass: UIImage.self) { [weak self] reading, error in
-                DispatchQueue.main.async {
-                    if let image = reading as? UIImage {
-                        self?.parent.image = image
-                    } else {
-                        let message = error?.localizedDescription
-                            ?? String(localized: L10n.Error.imageDecodeFailed)
-                        self?.parent.onError?(message)
+            let parent = self.parent
+            provider.loadObject(ofClass: UIImage.self) { reading, error in
+                let loaded = reading as? UIImage
+                let failure: String? = loaded == nil
+                    ? (error?.localizedDescription ?? String(localized: L10n.Error.imageDecodeFailed))
+                    : nil
+                Task { @MainActor in
+                    if let loaded {
+                        parent.image = loaded
+                    } else if let failure {
+                        parent.onError?(failure)
                     }
                 }
             }

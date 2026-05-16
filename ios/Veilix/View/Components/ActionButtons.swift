@@ -8,6 +8,7 @@ import SwiftUI
 struct ActionButtons: View {
     let canEncode: Bool
     let canDecode: Bool
+    let encryptDisabled: Bool
     let decryptDisabled: Bool
     let isLoading: Bool
     let onEncode: () -> Void
@@ -18,8 +19,8 @@ struct ActionButtons: View {
             if canEncode {
                 Button(L10n.Action.embedText, action: onEncode)
                     .buttonStyle(PrimaryActionStyle())
-                    .disabled(isLoading)
-                    .opacity(isLoading ? 0.6 : 1)
+                    .disabled(isLoading || encryptDisabled)
+                    .opacity((isLoading || encryptDisabled) ? 0.55 : 1)
             }
 
             if canDecode {

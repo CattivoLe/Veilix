@@ -21,7 +21,10 @@ import Foundation
 
 nonisolated struct PayloadHeader: Sendable {
     static let magic: [UInt8] = [0x56, 0x4C, 0x58, 0x31] // "VLX1"
-    static let currentVersion: UInt8 = 1
+    /// Format version used by the encoder. `decode` still accepts v1 for
+    /// backwards-compatibility (legacy HKDF-derived keys, see CryptoService).
+    static let currentVersion: UInt8 = 2
+    static let supportedVersions: Set<UInt8> = [1, 2]
     static let size: Int = 43
     static let bitSize: Int = size * 8
 
@@ -67,7 +70,7 @@ nonisolated enum PayloadCodec {
         }
 
         let version = bytes[4]
-        guard version == PayloadHeader.currentVersion else {
+        guard PayloadHeader.supportedVersions.contains(version) else {
             throw StegoError.unsupportedVersion(version)
         }
 

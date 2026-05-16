@@ -47,6 +47,7 @@ struct CapacityIndicator: View {
         VStack(alignment: .leading, spacing: 4) {
             ProgressView(value: min(max(ratio, 0), 1))
                 .tint(color)
+                .animation(.snappy(duration: 0.25), value: ratio)
 
             HStack(spacing: 8) {
                 Text(usageLabel)

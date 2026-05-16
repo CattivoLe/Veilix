@@ -40,7 +40,7 @@ struct AlgorithmRow<Algo: LocalizedAlgorithm>: View {
                     Text(algo.displayName).tag(algo)
                 }
             }
-            .tint(BrandColors.textSecondary)
+            .tint(BrandColors.cyan)
             .labelsHidden()
             .fixedSize()
         }

@@ -37,7 +37,7 @@ struct ExportWarningSheet: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(BrandColors.surface)
-        .presentationDetents([.height(340)])
+        .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
         .presentationBackground(BrandColors.surface)
     }
