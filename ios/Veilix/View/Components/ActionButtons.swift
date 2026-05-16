@@ -17,14 +17,16 @@ struct ActionButtons: View {
         VStack(spacing: 10) {
             if canEncode {
                 Button(L10n.Action.embedText, action: onEncode)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PrimaryActionStyle())
                     .disabled(isLoading)
+                    .opacity(isLoading ? 0.6 : 1)
             }
 
             if canDecode {
                 Button(L10n.Action.decrypt, action: onDecode)
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryActionStyle())
                     .disabled(isLoading || decryptDisabled)
+                    .opacity((isLoading || decryptDisabled) ? 0.55 : 1)
             }
         }
     }

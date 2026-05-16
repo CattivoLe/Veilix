@@ -25,3 +25,7 @@ struct LoadingOverlay: View {
         }
     }
 }
+
+#Preview {
+    LoadingOverlay(isVisible: true, title: .init("Loading"))
+}

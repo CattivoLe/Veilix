@@ -32,3 +32,7 @@ struct HiddenDataBadge: View {
         return "\(enc) · \(comp)"
     }
 }
+
+#Preview {
+    HiddenDataBadge(probe: .init(hasHiddenData: true))
+}

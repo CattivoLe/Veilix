@@ -20,3 +20,7 @@ struct ExtractedSection: View {
         }
     }
 }
+
+#Preview {
+    ExtractedSection(text: "Text to extract")
+}

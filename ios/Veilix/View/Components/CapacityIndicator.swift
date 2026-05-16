@@ -76,3 +76,11 @@ struct CapacityIndicator: View {
         return String(localized: L10n.Capacity.usage(used: used, total: total))
     }
 }
+
+#Preview {
+    CapacityIndicator(
+        usedBytes: 1042,
+        capacityBytes: 2048,
+        approxCharsRemaining: 256
+    )
+}

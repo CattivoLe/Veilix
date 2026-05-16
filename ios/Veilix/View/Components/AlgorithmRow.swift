@@ -40,8 +40,18 @@ struct AlgorithmRow<Algo: LocalizedAlgorithm>: View {
                     Text(algo.displayName).tag(algo)
                 }
             }
+            .tint(BrandColors.textSecondary)
             .labelsHidden()
             .fixedSize()
         }
     }
+}
+
+#Preview {
+    AlgorithmRow(
+        title: "Title",
+        summary: "Summary",
+        selection: .constant(EncryptionAlgorithm.none)
+    )
+    .background(.gray)
 }

@@ -44,6 +44,14 @@ struct MainView: View {
     @FocusState private var focusedField: FocusField?
 
     var body: some View {
+        ZStack {
+            AppBackground()
+            content
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(spacing: 20) {
                 ImagePickerMenu(
@@ -100,10 +108,12 @@ struct MainView: View {
                         focusedField = nil
                         showShareSheet = true
                     }
+                    .buttonStyle(ExportActionStyle())
                 }
             }
             .padding()
         }
+        .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .overlay { LoadingOverlay(isVisible: isLoading, title: loadingTitle) }
         .sheet(isPresented: $showPhotoPicker) {
