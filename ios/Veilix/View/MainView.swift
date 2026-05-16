@@ -34,13 +34,12 @@ struct MainView: View {
                             } else {
                                 RoundedRectangle(cornerRadius: 16)
                                     .fill(Color.gray.opacity(0.2))
-                                    .frame(height: 300)
+                                    .frame(height: 200)
                                     .overlay(Text("Выберите изображение"))
                             }
                         }
 
                         VStack(spacing: 12) {
-
                             Button("Фото из галереи") {
                                 showPhotoPicker = true
                             }
@@ -98,14 +97,12 @@ struct MainView: View {
                     sourceType: .photoLibrary
                 )
             }
-
             .sheet(isPresented: $showCamera) {
                 ImagePicker(
                     image: $selectedImage,
                     sourceType: .camera
                 )
             }
-
             .sheet(isPresented: $showFiles) {
                 FileImagePicker(image: $selectedImage)
             }

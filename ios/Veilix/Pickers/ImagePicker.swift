@@ -9,7 +9,6 @@ import SwiftUI
 import PhotosUI
 
 struct ImagePicker: UIViewControllerRepresentable {
-
     @Binding var image: UIImage?
 
     var sourceType: UIImagePickerController.SourceType
@@ -17,12 +16,9 @@ struct ImagePicker: UIViewControllerRepresentable {
     func makeUIViewController(
         context: Context
     ) -> UIImagePickerController {
-
         let picker = UIImagePickerController()
-
         picker.delegate = context.coordinator
         picker.sourceType = sourceType
-
         return picker
     }
 
@@ -34,12 +30,12 @@ struct ImagePicker: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
+}
 
-    final class Coordinator:
-        NSObject,
-        UINavigationControllerDelegate,
-        UIImagePickerControllerDelegate {
+// MARK: - Coordinator
 
+extension ImagePicker {
+    final class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
         let parent: ImagePicker
 
         init(_ parent: ImagePicker) {
@@ -52,7 +48,6 @@ struct ImagePicker: UIViewControllerRepresentable {
                 UIImagePickerController.InfoKey : Any
             ]
         ) {
-
             if let image = info[.originalImage] as? UIImage {
                 parent.image = image
             }

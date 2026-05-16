@@ -8,9 +8,7 @@
 import UIKit
 
 extension UIImage {
-
     func normalizedImage() -> UIImage {
-
         if imageOrientation == .up {
             return self
         }
@@ -25,12 +23,9 @@ extension UIImage {
     }
 
     func pixelData() -> (data: [UInt8], width: Int, height: Int)? {
-
         let image = normalizedImage()
 
-        guard let cgImage = image.cgImage else {
-            return nil
-        }
+        guard let cgImage = image.cgImage else { return nil }
 
         let width = cgImage.width
         let height = cgImage.height
@@ -66,13 +61,7 @@ extension UIImage {
         return (pixelData, width, height)
     }
 
-    static func from(
-        pixelData: [UInt8],
-        width: Int,
-        height: Int,
-        scale: CGFloat = UIScreen.main.scale
-    ) -> UIImage? {
-
+    static func from(pixelData: [UInt8], width: Int, height: Int, scale: CGFloat = UIScreen.main.scale) -> UIImage? {
         let bytesPerPixel = 4
         let bytesPerRow = bytesPerPixel * width
         let bitsPerComponent = 8

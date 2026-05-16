@@ -9,17 +9,13 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct FileImagePicker: UIViewControllerRepresentable {
-
     @Binding var image: UIImage?
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
 
-    func makeUIViewController(
-        context: Context
-    ) -> UIDocumentPickerViewController {
-
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let picker = UIDocumentPickerViewController(
             forOpeningContentTypes: [.image],
             asCopy: true
@@ -31,32 +27,22 @@ struct FileImagePicker: UIViewControllerRepresentable {
         return picker
     }
 
-    func updateUIViewController(
-        _ uiViewController: UIDocumentPickerViewController,
-        context: Context
-    ) {}
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+}
 
-    final class Coordinator:
-        NSObject,
-        UIDocumentPickerDelegate {
+// MARK: - Coordinator
 
+extension FileImagePicker {
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
         let parent: FileImagePicker
 
         init(_ parent: FileImagePicker) {
             self.parent = parent
         }
 
-        func documentPicker(
-            _ controller: UIDocumentPickerViewController,
-            didPickDocumentsAt urls: [URL]
-        ) {
-
-            guard let url = urls.first else {
-                return
-            }
-
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            guard let url = urls.first else { return }
             let access = url.startAccessingSecurityScopedResource()
-
             defer {
                 if access {
                     url.stopAccessingSecurityScopedResource()
@@ -64,9 +50,7 @@ struct FileImagePicker: UIViewControllerRepresentable {
             }
 
             do {
-
                 let data = try Data(contentsOf: url)
-
                 guard let image = UIImage(data: data) else {
                     print("UIImage decode failed")
                     return

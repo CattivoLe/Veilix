@@ -14,25 +14,19 @@ enum StegoError: Error {
 }
 
 final class SteganographyService {
-
     static func encode(message: String, into image: UIImage) throws -> UIImage {
-
-        guard var result = image.pixelData() else {
+        guard let result = image.pixelData() else {
             throw StegoError.imageConversionFailed
         }
 
         var pixelData = result.data
-
         let messageData = message.data(using: .utf8) ?? Data()
-
         var length = UInt32(messageData.count)
-
         let lengthBytes = withUnsafeBytes(of: &length) {
             Data($0)
         }
 
         let fullData = lengthBytes + messageData
-
         let bits = fullData.flatMap { byte in
             (0..<8).reversed().map {
                 (byte >> $0) & 1
@@ -60,21 +54,15 @@ final class SteganographyService {
     }
 
     static func decode(from image: UIImage) throws -> String {
-
         guard let result = image.pixelData() else {
             throw StegoError.imageConversionFailed
         }
 
         let pixelData = result.data
-
         var bytes: [UInt8] = []
-
         var currentByte: UInt8 = 0
-
         for (index, byte) in pixelData.enumerated() {
-
             currentByte = (currentByte << 1) | (byte & 1)
-
             if index % 8 == 7 {
                 bytes.append(currentByte)
                 currentByte = 0
