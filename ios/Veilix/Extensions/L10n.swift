@@ -62,6 +62,7 @@ nonisolated enum L10n {
     enum Status {
         static let processing       = LocalizedStringResource("Processing…")
         static let analyzingImage   = LocalizedStringResource("Analyzing image…")
+        static let openingImage     = LocalizedStringResource("Opening image…")
         static let embeddingData    = LocalizedStringResource("Embedding data…")
         static let extractingData   = LocalizedStringResource("Extracting data…")
         static let hiddenDetected   = LocalizedStringResource("Hidden data detected")

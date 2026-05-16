@@ -206,6 +206,9 @@ struct MainView: View {
             )
         }
         .onTapGesture { focusedField = nil }
+        // Other apps invoke Veilix through the system share sheet ("Open in
+        // Veilix") — iOS delivers the picked image file URL here.
+        .onOpenURL { url in handleIncomingURL(url) }
         .onChange(of: selectedImage) { _, newImage in
             handleNewImage(newImage)
             capacityBytes = capacity(for: newImage)
@@ -359,6 +362,36 @@ struct MainView: View {
         guard let url = exportFileURL else { return }
         try? FileManager.default.removeItem(at: url)
         exportFileURL = nil
+    }
+
+    // MARK: - Open-in / share sheet entry point
+
+    /// Invoked when another app sends an image to Veilix via the system share
+    /// sheet ("Open in Veilix" / "Copy to Veilix"). The file URL is
+    /// security-scoped — we must wrap access in
+    /// `startAccessingSecurityScopedResource`. We read the bytes off-main and
+    /// only push the resulting UIImage to state, which triggers the normal
+    /// probe / setup pipeline through `handleNewImage`.
+    private func handleIncomingURL(_ url: URL) {
+        focusedField = nil
+        loadingTitle = L10n.Status.openingImage
+        isLoading = true
+
+        Task.detached(priority: .userInitiated) {
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+
+            let image: UIImage? = (try? Data(contentsOf: url)).flatMap(UIImage.init(data:))
+
+            await MainActor.run {
+                isLoading = false
+                if let image {
+                    selectedImage = image
+                } else {
+                    statusBanner = .error(L10n.Error.imageDecodeFailed)
+                }
+            }
+        }
     }
 
     // MARK: - Attachments

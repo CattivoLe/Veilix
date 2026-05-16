@@ -1,5 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<dict/>
+<dict>
+    <!--
+      Register Veilix as a Viewer for any image type. This makes "Open in
+      Veilix" / "Copy to Veilix" appear in the system share sheet of Photos,
+      Mail, Files, Messages, AirDrop receipts, etc.
+
+      • LSHandlerRank = Alternate — we don't try to claim default for images
+        (Photos stays the primary). We just appear in the long-press / share menu.
+      • CFBundleTypeRole = Viewer — we read the image, we don't modify the
+        original file in place.
+      • LSItemContentTypes = public.image — covers PNG/JPEG/HEIC/etc. via the
+        UTI hierarchy, with one entry.
+    -->
+    <!--
+      We don't modify the source file — we read it into our pixel buffer,
+      embed/decode, and produce a new image for export. So no need (and no
+      desire) to claim in-place editing. iOS will hand us a copy.
+    -->
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <false/>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Image</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.image</string>
+            </array>
+        </dict>
+    </array>
+</dict>
 </plist>

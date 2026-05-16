@@ -71,6 +71,13 @@
         "sr" : { "stringUnit" : { "state" : "translated", "value" : "AES-256-GCM је безбедан подразумевани избор. Поставите лозинку — без ње нико не може прочитати скривени садржај." } }
       }
     },
+    "Opening image…" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Opening image…" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Открытие изображения…" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Отварање слике…" } }
+      }
+    },
     "Analyzing image…" : {
       "localizations" : {
         "en" : {
