@@ -13,19 +13,14 @@ struct ImagePicker: UIViewControllerRepresentable {
 
     var sourceType: UIImagePickerController.SourceType
 
-    func makeUIViewController(
-        context: Context
-    ) -> UIImagePickerController {
+    func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
         picker.delegate = context.coordinator
         picker.sourceType = sourceType
         return picker
     }
 
-    func updateUIViewController(
-        _ uiViewController: UIImagePickerController,
-        context: Context
-    ) {}
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) { }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)

@@ -11,6 +11,8 @@ import UniformTypeIdentifiers
 struct FileImagePicker: UIViewControllerRepresentable {
     @Binding var image: UIImage?
 
+    var onError: ((String) -> Void)? = nil
+
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
@@ -20,14 +22,12 @@ struct FileImagePicker: UIViewControllerRepresentable {
             forOpeningContentTypes: [.image],
             asCopy: true
         )
-
         picker.delegate = context.coordinator
         picker.allowsMultipleSelection = false
-
         return picker
     }
 
-    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) { }
 }
 
 // MARK: - Coordinator
@@ -52,7 +52,9 @@ extension FileImagePicker {
             do {
                 let data = try Data(contentsOf: url)
                 guard let image = UIImage(data: data) else {
-                    print("UIImage decode failed")
+                    DispatchQueue.main.async {
+                        self.parent.onError?("Не удалось декодировать изображение")
+                    }
                     return
                 }
 
@@ -61,7 +63,10 @@ extension FileImagePicker {
                 }
 
             } catch {
-                print("File load error:", error.localizedDescription)
+                let message = error.localizedDescription
+                DispatchQueue.main.async {
+                    self.parent.onError?("Ошибка загрузки файла: \(message)")
+                }
             }
         }
     }

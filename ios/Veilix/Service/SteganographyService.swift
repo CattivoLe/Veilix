@@ -2,96 +2,340 @@
 //  SteganographyService.swift
 //  Veilix
 //
-//  Created by Alexander Omelchuk on 16. 5. 2026..
-//
 
 import UIKit
+import CryptoKit
 
-enum StegoError: Error {
-    case imageConversionFailed
-    case messageTooLarge
-    case decodingFailed
-}
+enum SteganographyService {
 
-final class SteganographyService {
-    static func encode(message: String, into image: UIImage) throws -> UIImage {
-        guard let result = image.pixelData() else {
+    // MARK: - Public async API
+
+    nonisolated static func encode(
+        message: String,
+        into image: UIImage,
+        options: StegoOptions
+    ) async throws -> UIImage {
+        try await Task.detached(priority: .userInitiated) {
+            try syncEncode(message: message, image: image, options: options)
+        }.value
+    }
+
+    nonisolated static func decode(
+        from image: UIImage,
+        password: String
+    ) async throws -> String {
+        try await Task.detached(priority: .userInitiated) {
+            try syncDecode(image: image, password: password)
+        }.value
+    }
+
+    nonisolated static func probe(_ image: UIImage) async -> ProbeResult {
+        await Task.detached(priority: .userInitiated) {
+            syncProbe(image: image)
+        }.value
+    }
+
+    struct ProbeResult: Sendable {
+        var hasHiddenData: Bool
+        var encryption: EncryptionAlgorithm?
+        var compression: CompressionAlgorithm?
+        var requiresPassword: Bool { encryption?.requiresPassword ?? false }
+    }
+
+    // MARK: - Encode
+
+    nonisolated private static func syncEncode(
+        message: String,
+        image: UIImage,
+        options: StegoOptions
+    ) throws -> UIImage {
+        guard !message.isEmpty else { throw StegoError.emptyMessage }
+        if options.encryption.requiresPassword && options.password.isEmpty {
+            throw StegoError.passwordRequired
+        }
+
+        guard let raw = image.pixelData() else {
             throw StegoError.imageConversionFailed
         }
 
-        var pixelData = result.data
-        let messageData = message.data(using: .utf8) ?? Data()
-        var length = UInt32(messageData.count)
-        let lengthBytes = withUnsafeBytes(of: &length) {
-            Data($0)
-        }
-
-        let fullData = lengthBytes + messageData
-        let bits = fullData.flatMap { byte in
-            (0..<8).reversed().map {
-                (byte >> $0) & 1
-            }
-        }
-
-        guard bits.count <= pixelData.count else {
+        var pixels = raw.data
+        let pixelCount = raw.width * raw.height
+        let rgbCount = pixelCount * 3
+        guard rgbCount > PayloadHeader.bitSize else {
             throw StegoError.messageTooLarge
         }
 
-        for i in 0..<bits.count {
-            pixelData[i] = (pixelData[i] & 0xFE) | bits[i]
+        // 1) compress
+        let messageData = Data(message.utf8)
+        let compressed = try CompressionService.compress(messageData, using: options.compression)
+
+        // 2) encrypt
+        let salt = CryptoService.randomBytes(count: CryptoService.saltSize)
+        let nonce: Data
+        let encrypted: Data
+        switch options.encryption {
+        case .none:
+            nonce = Data(count: CryptoService.nonceSize)
+            encrypted = compressed
+        case .aesGCM, .chaChaPoly:
+            nonce = CryptoService.randomBytes(count: CryptoService.nonceSize)
+            let key = CryptoService.deriveKey(
+                password: options.password,
+                salt: salt,
+                info: "veilix.enc.v1"
+            )
+            encrypted = try CryptoService.encrypt(
+                compressed,
+                algorithm: options.encryption,
+                key: key,
+                nonce: nonce
+            )
         }
 
-        guard let result = UIImage.from(
-            pixelData: pixelData,
-            width: result.width,
-            height: result.height,
+        // 3) capacity check
+        let bodyBitCount = encrypted.count * 8
+        let bodyCapacity = rgbCount - PayloadHeader.bitSize
+        if bodyBitCount > bodyCapacity * 9 / 10 {
+            // keep some slack so rejection sampling stays fast
+            throw StegoError.messageTooLarge
+        }
+
+        // 4) build & embed header (deterministic, sequential)
+        let header = PayloadHeader(
+            version: PayloadHeader.currentVersion,
+            encryption: options.encryption,
+            compression: options.compression,
+            salt: salt,
+            nonce: nonce,
+            bodyLength: UInt32(encrypted.count)
+        )
+        let headerData = PayloadCodec.encode(header)
+        embedSequential(bits: bits(of: headerData), into: &pixels, startOffset: 0)
+
+        // 5) embed body at pseudo-random positions
+        let seed = CryptoService.deriveSeed(password: options.password, salt: salt)
+        let bodyBits = bits(of: encrypted)
+        embedRandom(
+            bits: bodyBits,
+            into: &pixels,
+            rgbCount: rgbCount,
+            reservedPrefix: PayloadHeader.bitSize,
+            seed: seed
+        )
+
+        guard let out = UIImage.from(
+            pixelData: pixels,
+            width: raw.width,
+            height: raw.height,
             scale: image.scale
         ) else {
             throw StegoError.imageConversionFailed
         }
-
-        return result
+        return out
     }
 
-    static func decode(from image: UIImage) throws -> String {
-        guard let result = image.pixelData() else {
+    // MARK: - Decode
+
+    nonisolated private static func syncDecode(
+        image: UIImage,
+        password: String
+    ) throws -> String {
+        guard let raw = image.pixelData() else {
             throw StegoError.imageConversionFailed
         }
 
-        let pixelData = result.data
-        var bytes: [UInt8] = []
-        var currentByte: UInt8 = 0
-        for (index, byte) in pixelData.enumerated() {
-            currentByte = (currentByte << 1) | (byte & 1)
-            if index % 8 == 7 {
-                bytes.append(currentByte)
-                currentByte = 0
+        let pixels = raw.data
+        let pixelCount = raw.width * raw.height
+        let rgbCount = pixelCount * 3
+        guard rgbCount > PayloadHeader.bitSize else {
+            throw StegoError.noHiddenData
+        }
+
+        let headerBits = readSequential(
+            from: pixels,
+            startOffset: 0,
+            bitCount: PayloadHeader.bitSize
+        )
+        let headerData = bytes(fromBits: headerBits)
+        let header = try PayloadCodec.decode(headerData)
+
+        if header.encryption.requiresPassword && password.isEmpty {
+            throw StegoError.passwordRequired
+        }
+
+        let bodyByteCount = Int(header.bodyLength)
+        let bodyBitCount = bodyByteCount * 8
+        guard bodyBitCount <= rgbCount - PayloadHeader.bitSize else {
+            throw StegoError.headerCorrupted
+        }
+
+        let seed = CryptoService.deriveSeed(password: password, salt: header.salt)
+        let bodyBits = readRandom(
+            from: pixels,
+            rgbCount: rgbCount,
+            reservedPrefix: PayloadHeader.bitSize,
+            bitCount: bodyBitCount,
+            seed: seed
+        )
+        let encrypted = bytes(fromBits: bodyBits)
+
+        let compressed: Data
+        switch header.encryption {
+        case .none:
+            compressed = encrypted
+        case .aesGCM, .chaChaPoly:
+            let key = CryptoService.deriveKey(
+                password: password,
+                salt: header.salt,
+                info: "veilix.enc.v1"
+            )
+            compressed = try CryptoService.decrypt(
+                encrypted,
+                algorithm: header.encryption,
+                key: key,
+                nonce: header.nonce
+            )
+        }
+
+        let decompressed = try CompressionService.decompress(compressed, using: header.compression)
+
+        guard let message = String(data: decompressed, encoding: .utf8) else {
+            throw StegoError.decodingFailed
+        }
+        return message
+    }
+
+    // MARK: - Probe
+
+    nonisolated private static func syncProbe(image: UIImage) -> ProbeResult {
+        guard let raw = image.pixelData() else {
+            return ProbeResult(hasHiddenData: false, encryption: nil, compression: nil)
+        }
+        let pixelCount = raw.width * raw.height
+        let rgbCount = pixelCount * 3
+        guard rgbCount > PayloadHeader.bitSize else {
+            return ProbeResult(hasHiddenData: false, encryption: nil, compression: nil)
+        }
+        let headerBits = readSequential(
+            from: raw.data,
+            startOffset: 0,
+            bitCount: PayloadHeader.bitSize
+        )
+        let headerData = bytes(fromBits: headerBits)
+        guard let header = try? PayloadCodec.decode(headerData) else {
+            return ProbeResult(hasHiddenData: false, encryption: nil, compression: nil)
+        }
+        return ProbeResult(
+            hasHiddenData: true,
+            encryption: header.encryption,
+            compression: header.compression
+        )
+    }
+
+    // MARK: - LSB primitives (RGB-only, alpha skipped)
+
+    @inline(__always)
+    nonisolated private static func byteIndex(forRGBOffset offset: Int) -> Int {
+        let pixel = offset / 3
+        let channel = offset % 3
+        return pixel * 4 + channel
+    }
+
+    nonisolated private static func bits(of data: Data) -> [UInt8] {
+        var out = [UInt8]()
+        out.reserveCapacity(data.count * 8)
+        for byte in data {
+            for shift in stride(from: 7, through: 0, by: -1) {
+                out.append((byte >> shift) & 1)
             }
         }
+        return out
+    }
 
-        guard bytes.count >= 4 else {
-            throw StegoError.decodingFailed
+    nonisolated private static func bytes(fromBits bits: [UInt8]) -> Data {
+        var out = Data(capacity: bits.count / 8)
+        var current: UInt8 = 0
+        for (i, bit) in bits.enumerated() {
+            current = (current << 1) | (bit & 1)
+            if i % 8 == 7 {
+                out.append(current)
+                current = 0
+            }
         }
+        return out
+    }
 
-        let lengthData = Data(bytes[0..<4])
-
-        let messageLength = lengthData.withUnsafeBytes {
-            $0.load(as: UInt32.self)
+    nonisolated private static func embedSequential(
+        bits: [UInt8],
+        into pixels: inout [UInt8],
+        startOffset: Int
+    ) {
+        for (i, bit) in bits.enumerated() {
+            let idx = byteIndex(forRGBOffset: startOffset + i)
+            pixels[idx] = (pixels[idx] & 0xFE) | (bit & 1)
         }
+    }
 
-        let start = 4
-        let end = start + Int(messageLength)
-
-        guard end <= bytes.count else {
-            throw StegoError.decodingFailed
+    nonisolated private static func readSequential(
+        from pixels: [UInt8],
+        startOffset: Int,
+        bitCount: Int
+    ) -> [UInt8] {
+        var out = [UInt8](repeating: 0, count: bitCount)
+        for i in 0..<bitCount {
+            let idx = byteIndex(forRGBOffset: startOffset + i)
+            out[i] = pixels[idx] & 1
         }
+        return out
+    }
 
-        let messageData = Data(bytes[start..<end])
+    nonisolated private static func embedRandom(
+        bits: [UInt8],
+        into pixels: inout [UInt8],
+        rgbCount: Int,
+        reservedPrefix: Int,
+        seed: UInt64
+    ) {
+        let range = rgbCount - reservedPrefix
+        guard range > 0, !bits.isEmpty else { return }
 
-        guard let message = String(data: messageData, encoding: .utf8) else {
-            throw StegoError.decodingFailed
+        var rng = SplitMix64(seed: seed)
+        var used = Set<Int>()
+        used.reserveCapacity(bits.count)
+
+        for bit in bits {
+            var offset: Int
+            repeat {
+                offset = reservedPrefix + Int(rng.next() % UInt64(range))
+            } while !used.insert(offset).inserted
+            let idx = byteIndex(forRGBOffset: offset)
+            pixels[idx] = (pixels[idx] & 0xFE) | (bit & 1)
         }
+    }
 
-        return message
+    nonisolated private static func readRandom(
+        from pixels: [UInt8],
+        rgbCount: Int,
+        reservedPrefix: Int,
+        bitCount: Int,
+        seed: UInt64
+    ) -> [UInt8] {
+        let range = rgbCount - reservedPrefix
+        var out = [UInt8](repeating: 0, count: bitCount)
+        guard range > 0, bitCount > 0 else { return out }
+
+        var rng = SplitMix64(seed: seed)
+        var used = Set<Int>()
+        used.reserveCapacity(bitCount)
+
+        for i in 0..<bitCount {
+            var offset: Int
+            repeat {
+                offset = reservedPrefix + Int(rng.next() % UInt64(range))
+            } while !used.insert(offset).inserted
+            let idx = byteIndex(forRGBOffset: offset)
+            out[i] = pixels[idx] & 1
+        }
+        return out
     }
 }

@@ -8,25 +8,19 @@
 import UIKit
 
 extension UIImage {
-    func normalizedImage() -> UIImage {
-        if imageOrientation == .up {
-            return self
+    nonisolated func normalizedImage() -> UIImage {
+        if imageOrientation == .up { return self }
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = scale
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        return renderer.image { _ in
+            draw(in: CGRect(origin: .zero, size: size))
         }
-
-        UIGraphicsBeginImageContextWithOptions(size, false, scale)
-        draw(in: CGRect(origin: .zero, size: size))
-
-        let normalized = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-
-        return normalized ?? self
     }
 
-    func pixelData() -> (data: [UInt8], width: Int, height: Int)? {
-        let image = normalizedImage()
-
-        guard let cgImage = image.cgImage else { return nil }
-
+    nonisolated func pixelData() -> (data: [UInt8], width: Int, height: Int)? {
+        guard let cgImage = normalizedImage().cgImage else { return nil }
         let width = cgImage.width
         let height = cgImage.height
 
@@ -34,11 +28,7 @@ extension UIImage {
         let bytesPerRow = bytesPerPixel * width
         let bitsPerComponent = 8
 
-        var pixelData = [UInt8](
-            repeating: 0,
-            count: width * height * bytesPerPixel
-        )
-
+        var pixelData = [UInt8](repeating: 0, count: width * height * bytesPerPixel)
         let colorSpace = CGColorSpaceCreateDeviceRGB()
 
         guard let context = CGContext(
@@ -53,15 +43,11 @@ extension UIImage {
             return nil
         }
 
-        context.draw(
-            cgImage,
-            in: CGRect(x: 0, y: 0, width: width, height: height)
-        )
-
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
         return (pixelData, width, height)
     }
 
-    static func from(pixelData: [UInt8], width: Int, height: Int, scale: CGFloat = UIScreen.main.scale) -> UIImage? {
+    nonisolated static func from(pixelData: [UInt8], width: Int, height: Int, scale: CGFloat) -> UIImage? {
         let bytesPerPixel = 4
         let bytesPerRow = bytesPerPixel * width
         let bitsPerComponent = 8
