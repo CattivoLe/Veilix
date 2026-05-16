@@ -1,14 +1,41 @@
 {
   "sourceLanguage" : "en",
-  "version" : "1.0",
   "strings" : {
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Veilix"
+          }
+        }
+      }
+    },
     "NSCameraUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Veilix uses the camera to create images." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Veilix использует камеру для создания изображений." } },
-        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Veilix користи камеру за прављење слика." } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix uses the camera to create images."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix использует камеру для создания изображений."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix користи камеру за прављење слика."
+          }
+        }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }

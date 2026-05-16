@@ -65,6 +65,20 @@ nonisolated enum L10n {
         static let label = LocalizedStringResource("Result:")
     }
 
+    // MARK: - Capacity indicator
+
+    enum Capacity {
+        static let exceeded = LocalizedStringResource("Capacity exceeded")
+
+        static func usage(used: String, total: String) -> LocalizedStringResource {
+            LocalizedStringResource("\(used) of \(total) used")
+        }
+
+        static func remainingChars(_ n: Int) -> LocalizedStringResource {
+            LocalizedStringResource("~\(n) characters remaining")
+        }
+    }
+
     // MARK: - Popovers
 
     enum Popover {

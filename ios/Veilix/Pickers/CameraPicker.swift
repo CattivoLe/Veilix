@@ -1,52 +1,51 @@
 //
-//  ImagePicker.swift
+//  CameraPicker.swift
 //  Veilix
 //
-//  Created by Alexander Omelchuk on 16. 5. 2026..
+//  Thin UIImagePickerController wrapper for the camera. Camera capture isn't
+//  available through PHPickerViewController, so we keep UIImagePicker
+//  specifically for `.camera` — that path requires NSCameraUsageDescription
+//  (already set in Info.plist).
 //
 
 import SwiftUI
-import PhotosUI
 
-struct ImagePicker: UIViewControllerRepresentable {
+struct CameraPicker: UIViewControllerRepresentable {
     @Binding var image: UIImage?
-
-    var sourceType: UIImagePickerController.SourceType
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
         picker.delegate = context.coordinator
-        picker.sourceType = sourceType
+        picker.sourceType = .camera
         return picker
     }
 
     func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) { }
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
-    }
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
 }
 
 // MARK: - Coordinator
 
-extension ImagePicker {
+extension CameraPicker {
     final class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
-        let parent: ImagePicker
+        let parent: CameraPicker
 
-        init(_ parent: ImagePicker) {
+        init(_ parent: CameraPicker) {
             self.parent = parent
         }
 
         func imagePickerController(
             _ picker: UIImagePickerController,
-            didFinishPickingMediaWithInfo info: [
-                UIImagePickerController.InfoKey : Any
-            ]
+            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
         ) {
             if let image = info[.originalImage] as? UIImage {
                 parent.image = image
             }
+            picker.dismiss(animated: true)
+        }
 
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
             picker.dismiss(animated: true)
         }
     }

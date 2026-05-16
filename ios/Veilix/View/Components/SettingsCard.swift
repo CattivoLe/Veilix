@@ -18,32 +18,72 @@ struct SettingsCard: View {
     /// hasn't yet enabled encryption locally but the image already needs it.
     let probe: SteganographyService.ProbeResult?
 
+    @State private var isExpanded = true
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.Settings.title).font(.headline)
+            header
 
-            AlgorithmRow(
-                title: L10n.Settings.encryption,
-                summary: L10n.Popover.encryptionSummary,
-                selection: $encryption
-            )
+            if isExpanded {
+                AlgorithmRow(
+                    title: L10n.Settings.encryption,
+                    summary: L10n.Popover.encryptionSummary,
+                    selection: $encryption
+                )
 
-            AlgorithmRow(
-                title: L10n.Settings.compression,
-                summary: L10n.Popover.compressionSummary,
-                selection: $compression
-            )
+                AlgorithmRow(
+                    title: L10n.Settings.compression,
+                    summary: L10n.Popover.compressionSummary,
+                    selection: $compression
+                )
 
-            if encryption.requiresPassword || probe?.requiresPassword == true {
-                PasswordField(password: $password, focus: $focus)
+                if requiresPassword {
+                    PasswordField(password: $password, focus: $focus)
+                }
+
+                compatibilityWarnings
             }
-
-            compatibilityWarnings
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.gray.opacity(0.08))
         .cornerRadius(Constants.cornerRadius)
+    }
+
+    private var requiresPassword: Bool {
+        encryption.requiresPassword || probe?.requiresPassword == true
+    }
+
+    private var header: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.2)) {
+                isExpanded.toggle()
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Text(L10n.Settings.title).font(.headline)
+                Spacer(minLength: 8)
+                if !isExpanded {
+                    Text(collapsedSummary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var collapsedSummary: String {
+        let enc = String(localized: encryption.displayName)
+        let comp = String(localized: compression.displayName)
+        return "\(enc) · \(comp)"
     }
 
     @ViewBuilder

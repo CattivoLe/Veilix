@@ -42,25 +42,29 @@ struct InfoPopover: View {
     let items: [Item]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(.headline)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(title)
+                    .font(.headline)
 
-            Text(summary)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                Text(summary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
-            Divider()
+                Divider()
 
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(items) { item in
-                    itemRow(item)
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(items) { item in
+                        itemRow(item)
+                    }
                 }
             }
+            .padding(20)
+            .frame(maxWidth: 300, alignment: .leading)
         }
-        .frame(maxWidth: 280, alignment: .leading)
-        .padding(20)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.automatic)
     }
 
     @ViewBuilder

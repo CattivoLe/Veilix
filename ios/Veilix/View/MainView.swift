@@ -36,6 +36,11 @@ struct MainView: View {
     @State private var isLoading = false
     @State private var loadingTitle: LocalizedStringResource = L10n.Status.processing
 
+    // Capacity indicator
+    @State private var capacityBytes: Int = 0
+    @State private var usedBytes: Int = 0
+    @State private var usageTask: Task<Void, Never>?
+
     @FocusState private var focusedField: FocusField?
 
     var body: some View {
@@ -61,6 +66,14 @@ struct MainView: View {
                 )
 
                 MessageField(message: $message, focus: $focusedField)
+
+                if capacityBytes > 0 {
+                    CapacityIndicator(
+                        usedBytes: usedBytes,
+                        capacityBytes: capacityBytes,
+                        approxCharsRemaining: approxCharsRemaining
+                    )
+                }
 
                 ActionButtons(
                     canEncode: selectedImage != nil && !message.isEmpty,
@@ -91,12 +104,16 @@ struct MainView: View {
             }
             .padding()
         }
+        .scrollBounceBehavior(.basedOnSize)
         .overlay { LoadingOverlay(isVisible: isLoading, title: loadingTitle) }
         .sheet(isPresented: $showPhotoPicker) {
-            ImagePicker(image: $selectedImage, sourceType: .photoLibrary)
+            PhotoLibraryPicker(image: $selectedImage) { message in
+                statusMessage = message
+            }
         }
-        .sheet(isPresented: $showCamera) {
-            ImagePicker(image: $selectedImage, sourceType: .camera)
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraPicker(image: $selectedImage)
+                .ignoresSafeArea()
         }
         .sheet(isPresented: $showFiles) {
             FileImagePicker(image: $selectedImage) { message in
@@ -111,6 +128,54 @@ struct MainView: View {
         .onTapGesture { focusedField = nil }
         .onChange(of: selectedImage) { _, newImage in
             handleNewImage(newImage)
+            capacityBytes = capacity(for: newImage)
+        }
+        .onChange(of: message) { _, _ in recomputeUsedBytes() }
+        .onChange(of: compression) { _, _ in recomputeUsedBytes() }
+        .onChange(of: encryption) { _, _ in recomputeUsedBytes() }
+    }
+
+    // MARK: - Capacity
+
+    private var approxCharsRemaining: Int? {
+        guard !message.isEmpty, usedBytes < capacityBytes else { return nil }
+        // Average UTF-8 bytes per character in the current message — gives a
+        // sense of how many MORE chars of the same kind would still fit.
+        let totalChars = message.count
+        let totalBytes = message.utf8.count
+        let avg = max(1.0, Double(totalBytes) / Double(max(1, totalChars)))
+        // Conservative: ignore compression, treat remaining body bytes as raw.
+        let remainingBytes = Double(capacityBytes - usedBytes)
+        return Int(remainingBytes / avg)
+    }
+
+    private nonisolated static func capacity(for image: UIImage?) -> Int {
+        guard let cg = image?.cgImage else { return 0 }
+        let pixelCount = cg.width * cg.height
+        let rgbBits = pixelCount * 3
+        let bodyBits = max(0, rgbBits - PayloadHeader.bitSize) * 9 / 10
+        return bodyBits / 8
+    }
+
+    private func capacity(for image: UIImage?) -> Int { Self.capacity(for: image) }
+
+    private func recomputeUsedBytes() {
+        usageTask?.cancel()
+        let msg = message
+        let comp = compression
+        let enc = encryption
+        usageTask = Task.detached(priority: .userInitiated) {
+            guard !msg.isEmpty else {
+                await MainActor.run { usedBytes = 0 }
+                return
+            }
+            let raw = Data(msg.utf8)
+            let compressed = (try? CompressionService.compress(raw, using: comp)) ?? raw
+            // AEAD tag overhead (AES-GCM and ChaChaPoly both use 16-byte tags).
+            let overhead = enc.requiresPassword ? 16 : 0
+            let total = compressed.count + overhead
+            guard !Task.isCancelled else { return }
+            await MainActor.run { usedBytes = total }
         }
     }
 
