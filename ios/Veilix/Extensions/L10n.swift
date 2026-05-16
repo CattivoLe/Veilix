@@ -91,16 +91,16 @@ nonisolated enum L10n {
         static let skip   = LocalizedStringResource("Skip")
 
         static let pickerTitle = LocalizedStringResource("Start with an image")
-        static let pickerBody  = LocalizedStringResource("Tap here to choose from your gallery, camera, or files. The image becomes the carrier for your hidden text.")
+        static let pickerBody  = LocalizedStringResource("Tap here to pick from gallery, camera, or files. The image becomes the carrier for your hidden message or file.")
 
         static let settingsTitle = LocalizedStringResource("Pick encryption")
-        static let settingsBody  = LocalizedStringResource("AES-256-GCM is the safe default. Add a password — without it, nobody can read the hidden message back.")
+        static let settingsBody  = LocalizedStringResource("AES-256-GCM is the safe default. Add a password — without it, nobody can read the hidden content back.")
 
-        static let messageTitle = LocalizedStringResource("Type your secret")
-        static let messageBody  = LocalizedStringResource("Anything you write here gets compressed, encrypted, and woven into the image's pixels invisibly.")
+        static let messageTitle = LocalizedStringResource("Add your secret")
+        static let messageBody  = LocalizedStringResource("Type a message or attach a file with the paperclip — Veilix compresses, encrypts, and weaves it into the image's pixels invisibly.")
 
         static let actionsTitle = LocalizedStringResource("Embed and extract")
-        static let actionsBody  = LocalizedStringResource("Tap Embed text to hide your message. Later you can open any Veilix-encoded image and tap Decrypt to read it back.")
+        static let actionsBody  = LocalizedStringResource("Tap Embed to hide your message or file inside the image. Later you can open any Veilix-encoded image and tap Decrypt to read it back.")
     }
 
     // MARK: - Capacity indicator
@@ -121,10 +121,10 @@ nonisolated enum L10n {
 
     enum Popover {
         static let encryptionSummary = LocalizedStringResource(
-            "Protects hidden data from being read without a password. Without it, anyone who opens the picture in Veilix can extract the text."
+            "Protects hidden data from being read without a password. Without it, anyone who opens the image in Veilix can extract the contents."
         )
         static let compressionSummary = LocalizedStringResource(
-            "Reduces payload size before encryption — fewer LSB bits used, less detectable."
+            "Shrinks the payload before encryption — fewer LSB bits used, less detectable, room for larger files."
         )
     }
 
@@ -161,7 +161,7 @@ nonisolated enum L10n {
             LocalizedStringResource("Too many attempts. Try again in \(duration).")
         }
         static let imageProcessFailed = LocalizedStringResource("Failed to process image")
-        static let messageTooLarge    = LocalizedStringResource("Message is too large for this image")
+        static let messageTooLarge    = LocalizedStringResource("Payload is too large for this image")
         static let decodeFailed       = LocalizedStringResource("Failed to decode data")
         static let noHiddenData       = LocalizedStringResource("No hidden data in the image")
         static let headerCorrupted    = LocalizedStringResource("Header is corrupted")
@@ -171,7 +171,7 @@ nonisolated enum L10n {
         static let compressionFailed  = LocalizedStringResource("Failed to compress data")
         static let decompressionFailed = LocalizedStringResource("Failed to decompress data")
         static let encryptionFailed   = LocalizedStringResource("Failed to encrypt data")
-        static let emptyMessage       = LocalizedStringResource("Message is empty")
+        static let emptyMessage       = LocalizedStringResource("Nothing to embed")
         static let imageDecodeFailed  = LocalizedStringResource("Failed to decode image")
 
         static func unsupportedVersion(_ v: Int) -> LocalizedStringResource {
