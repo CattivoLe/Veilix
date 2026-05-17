@@ -93,11 +93,14 @@ nonisolated struct StegoOptions: Sendable {
     var encryption: EncryptionAlgorithm
     var compression: CompressionAlgorithm
     var password: String
+    /// Long-edge pixel cap before embedding. nil = keep original resolution.
+    var maxImageEdge: Int?
 
     static let `default` = StegoOptions(
         encryption: .aesGCM,
         compression: .zlib,
-        password: ""
+        password: "",
+        maxImageEdge: 2048
     )
 }
 

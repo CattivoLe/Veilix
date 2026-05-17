@@ -28,6 +28,19 @@ nonisolated enum L10n {
         static let title       = LocalizedStringResource("Settings")
         static let encryption  = LocalizedStringResource("Encryption")
         static let compression = LocalizedStringResource("Compression")
+        static let imageSize   = LocalizedStringResource("Image size")
+        static let imageSizeSummary = LocalizedStringResource("Limits the long edge before embedding. Bigger images carry more, but the exported PNG grows fast.")
+    }
+
+    enum ImageSize {
+        static let compact  = LocalizedStringResource("Compact (1024)")
+        static let standard = LocalizedStringResource("Standard (2048)")
+        static let large    = LocalizedStringResource("Large (4096)")
+        static let original = LocalizedStringResource("Original")
+        static let descCompact  = LocalizedStringResource("Tiny exports (~1 MB), modest capacity (~170 KB).")
+        static let descStandard = LocalizedStringResource("Sweet spot: ~3–5 MB exports, ~700 KB capacity.")
+        static let descLarge    = LocalizedStringResource("Heavier exports (~10–15 MB), ~2.7 MB capacity.")
+        static let descOriginal = LocalizedStringResource("Keeps native resolution. Exports can grow to 30–50 MB.")
     }
 
     // MARK: - Actions
@@ -57,6 +70,13 @@ nonisolated enum L10n {
         static let hiddenText = LocalizedStringResource("Enter hidden text")
     }
 
+    enum PasswordStrength {
+        static let weak      = LocalizedStringResource("Weak")
+        static let fair      = LocalizedStringResource("Fair")
+        static let strong    = LocalizedStringResource("Strong")
+        static let excellent = LocalizedStringResource("Excellent")
+    }
+
     // MARK: - Status messages / loaders
 
     enum Status {
@@ -82,6 +102,17 @@ nonisolated enum L10n {
         static let dontShowAgain = LocalizedStringResource("Don't show again")
         static let cancel        = LocalizedStringResource("Cancel")
         static let `continue`    = LocalizedStringResource("Continue")
+    }
+
+    // MARK: - Accessibility
+
+    /// VoiceOver-facing strings. Kept apart from regular UI copy because they
+    /// have different tone (state words, hints) and translation rules.
+    enum A11y {
+        static let expanded         = LocalizedStringResource("expanded")
+        static let collapsed        = LocalizedStringResource("collapsed")
+        static let collapseSettings = LocalizedStringResource("Collapse settings")
+        static let expandSettings   = LocalizedStringResource("Expand settings")
     }
 
     // MARK: - Onboarding tour
@@ -168,7 +199,7 @@ nonisolated enum L10n {
         static let headerCorrupted    = LocalizedStringResource("Header is corrupted")
         static let unsupportedAlgo    = LocalizedStringResource("Unsupported algorithm")
         static let wrongPassword      = LocalizedStringResource("Wrong password or data is corrupted")
-        static let passwordRequired   = LocalizedStringResource("Password is required")
+        static let passwordRequired   = LocalizedStringResource("Enter a password or turn off encryption")
         static let compressionFailed  = LocalizedStringResource("Failed to compress data")
         static let decompressionFailed = LocalizedStringResource("Failed to decompress data")
         static let encryptionFailed   = LocalizedStringResource("Failed to encrypt data")

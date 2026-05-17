@@ -54,10 +54,12 @@ enum SteganographyService {
             throw StegoError.passwordRequired
         }
 
-        // Downscale huge inputs first — LSB-embedded photos compress poorly
-        // as PNG, so a 12 MP camera shot would otherwise produce a 30–50 MB
-        // export file. Capping the long edge keeps output ~3–5 MB.
-        let prepared = image.downscaledForStego()
+        // Downscale huge inputs per user policy. LSB-embedded photos compress
+        // poorly as PNG, so a 12 MP camera shot at original resolution can
+        // produce a 30–50 MB export. Default 2048 long-edge keeps it ~3–5 MB.
+        let prepared = options.maxImageEdge.map {
+            image.downscaledForStego(maxEdge: $0)
+        } ?? image.downscaledForStego(maxEdge: Int.max)
         guard let raw = prepared.pixelData() else {
             throw StegoError.imageConversionFailed
         }

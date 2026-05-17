@@ -30,9 +30,11 @@ struct MainView: View {
         let data: Data
     }
 
-    // Encryption / compression settings
+    // Encryption / compression / size — `encryption` and `compression` are
+    // session-only choices; `imageSize` is a persisted user preference.
     @State private var encryption: EncryptionAlgorithm = .aesGCM
     @State private var compression: CompressionAlgorithm = .zlib
+    @AppStorage(AppStorageKeys.imageSizePolicy) private var imageSizeRaw: Int = ImageSizePolicy.standard.rawValue
     @State private var password: String = ""
     @State private var settingsExpanded: Bool = true
 
@@ -49,10 +51,10 @@ struct MainView: View {
     @State private var exportFileURL: URL?
 
     /// User preference: skip the "send as a file" reminder before sharing.
-    @AppStorage("hideExportWarning") private var hideExportWarning = false
+    @AppStorage(AppStorageKeys.hideExportWarning) private var hideExportWarning = false
 
     /// First-launch onboarding flag.
-    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+    @AppStorage(AppStorageKeys.hasSeenOnboarding) private var hasSeenOnboarding = false
     @State private var showOnboarding = false
     @State private var tourFrames: [TourTarget: CGRect] = [:]
 
@@ -65,9 +67,19 @@ struct MainView: View {
     @State private var usedBytes: Int = 0
     @State private var usageTask: Task<Void, Never>?
 
-    // Decode brute-force protection
-    @State private var decodeFailures: Int = 0
-    @State private var decodeLockedUntil: Date?
+    // Decode brute-force protection — persisted across app launches so the
+    // lock can't be bypassed by force-quitting the app.
+    @AppStorage(AppStorageKeys.decodeFailures) private var decodeFailures: Int = 0
+    @AppStorage(AppStorageKeys.decodeLockedUntilEpoch) private var decodeLockedUntilEpoch: Double = 0
+
+    private var decodeLockedUntil: Date? {
+        decodeLockedUntilEpoch > 0
+            ? Date(timeIntervalSince1970: decodeLockedUntilEpoch)
+            : nil
+    }
+    private var isDecodeLocked: Bool {
+        decodeLockedUntil.map { $0 > Date() } ?? false
+    }
 
     @FocusState private var focusedField: FocusField?
 
@@ -104,7 +116,20 @@ struct MainView: View {
         }
     }
 
+    private var imageSizeBinding: Binding<ImageSizePolicy> {
+        Binding(
+            get: { ImageSizePolicy(rawValue: imageSizeRaw) ?? .standard },
+            set: { imageSizeRaw = $0.rawValue }
+        )
+    }
+
     private var content: some View {
+        ScrollViewReader { proxy in
+            scrollContent(proxy: proxy)
+        }
+    }
+
+    private func scrollContent(proxy: ScrollViewProxy) -> some View {
         ScrollView {
             VStack(spacing: 20) {
                 ImagePickerMenu(
@@ -122,15 +147,18 @@ struct MainView: View {
                 SettingsCard(
                     encryption: $encryption,
                     compression: $compression,
+                    imageSize: imageSizeBinding,
                     password: $password,
                     focus: $focusedField,
                     isExpanded: $settingsExpanded,
                     probe: probe
                 )
                 .tourTarget(.settingsCard)
+                .id(FocusField.password)
 
                 attachmentSection
                     .tourTarget(.messageField)
+                    .id(FocusField.message)
 
                 if capacityBytes > 0 {
                     CapacityIndicator(
@@ -143,14 +171,20 @@ struct MainView: View {
                 ActionButtons(
                     canEncode: canEncode,
                     canDecode: probe?.hasHiddenData == true,
-                    encryptDisabled: encryption.requiresPassword && password.isEmpty,
-                    decryptDisabled: (probe?.requiresPassword ?? false) && password.isEmpty,
+                    decryptDisabled: ((probe?.requiresPassword ?? false) && password.isEmpty) || isDecodeLocked,
                     isLoading: isLoading,
                     embedLabel: attachedFile != nil ? L10n.Action.embedFile : L10n.Action.embedText,
                     onEncode: { Task { await encodeMessage() } },
                     onDecode: { decryptTapped() }
                 )
                 .tourTarget(.actionButtons)
+
+                // Live, persistent lockout countdown.
+                if let until = decodeLockedUntil, until > Date() {
+                    LockoutBanner(until: until) {
+                        decodeLockedUntilEpoch = 0
+                    }
+                }
 
                 if let banner = statusBanner {
                     StatusBannerView(banner: banner)
@@ -205,6 +239,7 @@ struct MainView: View {
                 }
             )
         }
+        .scrollDismissesKeyboard(.interactively)
         .onTapGesture { focusedField = nil }
         // Other apps invoke Veilix through the system share sheet ("Open in
         // Veilix") — iOS delivers the picked image file URL here.
@@ -217,6 +252,17 @@ struct MainView: View {
         .onChange(of: attachedFile) { _, _ in recomputeUsedBytes() }
         .onChange(of: compression)  { _, _ in recomputeUsedBytes() }
         .onChange(of: encryption)   { _, _ in recomputeUsedBytes() }
+        .onChange(of: imageSizeRaw) { _, _ in
+            capacityBytes = capacity(for: selectedImage)
+        }
+        // Keyboard avoidance: scroll the focused field into view (centered)
+        // when the keyboard appears.
+        .onChange(of: focusedField) { _, new in
+            guard let new else { return }
+            withAnimation(.easeOut(duration: 0.3)) {
+                proxy.scrollTo(new, anchor: .center)
+            }
+        }
     }
 
     // MARK: - Composable views
@@ -234,7 +280,7 @@ struct MainView: View {
                     focusedField = nil
                     showAttachmentImporter = true
                 } label: {
-                    Label(L10n.Action.attachFile, systemImage: "paperclip")
+                    Label(L10n.Action.attachFile, systemImage: Icons.attachment)
                         .font(.callout.weight(.medium))
                         .foregroundStyle(BrandColors.cyan)
                 }
@@ -283,11 +329,15 @@ struct MainView: View {
         return Int(remainingBytes / avg)
     }
 
-    private nonisolated static func capacity(for image: UIImage?) -> Int {
+    private nonisolated static func capacity(for image: UIImage?, maxEdge: Int?) -> Int {
         guard let cg = image?.cgImage else { return 0 }
-        let maxEdge = Constants.maxEncodingPixelEdge
         let longEdge = max(cg.width, cg.height)
-        let scale = longEdge > maxEdge ? Double(maxEdge) / Double(longEdge) : 1.0
+        let scale: Double
+        if let maxEdge, longEdge > maxEdge {
+            scale = Double(maxEdge) / Double(longEdge)
+        } else {
+            scale = 1.0
+        }
         let w = Int((Double(cg.width)  * scale).rounded(.down))
         let h = Int((Double(cg.height) * scale).rounded(.down))
         let rgbBits = w * h * 3
@@ -295,7 +345,10 @@ struct MainView: View {
         return bodyBits / 8
     }
 
-    private func capacity(for image: UIImage?) -> Int { Self.capacity(for: image) }
+    private func capacity(for image: UIImage?) -> Int {
+        let policy = ImageSizePolicy(rawValue: imageSizeRaw) ?? .standard
+        return Self.capacity(for: image, maxEdge: policy.maxEdge)
+    }
 
     private func recomputeUsedBytes() {
         usageTask?.cancel()
@@ -469,13 +522,13 @@ struct MainView: View {
     // MARK: - Actions
 
     private func handleNewImage(_ image: UIImage?) {
-        // Reset everything tied to the previous image.
+        // Reset per-image state. Decode failure counters are NOT reset here
+        // (they live in @AppStorage) — otherwise brute-force protection would
+        // be bypassable by picking another image.
         encodedImage = nil
         extractedPayload = nil
         statusBanner = nil
         probe = nil
-        decodeFailures = 0
-        decodeLockedUntil = nil
         probeTask?.cancel()
         guard let image else { return }
 
@@ -488,6 +541,13 @@ struct MainView: View {
             probe = result
             if result.hasHiddenData, let enc = result.encryption, enc.requiresPassword {
                 statusBanner = .info(L10n.Status.enterPassword)
+                // Auto-expand settings so the password field is reachable
+                // without an extra tap (it lives inside SettingsCard).
+                if !settingsExpanded {
+                    withAnimation(.snappy(duration: 0.2)) {
+                        settingsExpanded = true
+                    }
+                }
             }
         }
     }
@@ -497,10 +557,12 @@ struct MainView: View {
         focusedField = nil
         statusBanner = nil
 
+        let policy = ImageSizePolicy(rawValue: imageSizeRaw) ?? .standard
         let options = StegoOptions(
             encryption: encryption,
             compression: compression,
-            password: password
+            password: password,
+            maxImageEdge: policy.maxEdge
         )
 
         loadingTitle = L10n.Status.embeddingData
@@ -532,20 +594,11 @@ struct MainView: View {
 
     private func decryptTapped() {
         focusedField = nil
-        if let until = decodeLockedUntil, until > Date() {
-            let seconds = max(1, Int(until.timeIntervalSinceNow.rounded(.up)))
-            statusBanner = .error(L10n.Error.decodeLockedOut(Self.formatLockDuration(seconds)))
-            return
-        }
+        // Live LockoutBanner already shows the countdown when locked, and the
+        // Decrypt button is disabled too — so a tap here usually means user
+        // managed to fire just at the boundary. Bail silently.
+        if isDecodeLocked { return }
         Task { await decodeMessage() }
-    }
-
-    /// "42s", "1m", "1m 30s", "10m" — compact human-friendly lock countdown.
-    private static func formatLockDuration(_ seconds: Int) -> String {
-        if seconds < 60 { return "\(seconds)s" }
-        let m = seconds / 60
-        let s = seconds % 60
-        return s == 0 ? "\(m)m" : "\(m)m \(s)s"
     }
 
     private func decodeMessage() async {
@@ -561,7 +614,7 @@ struct MainView: View {
             let payload = try await SteganographyService.decode(from: image, password: password)
             extractedPayload = payload
             decodeFailures = 0
-            decodeLockedUntil = nil
+            decodeLockedUntilEpoch = 0
         } catch StegoError.noHiddenData {
             statusBanner = .info(L10n.Error.noHiddenData)
         } catch StegoError.wrongPasswordOrCorrupted {
@@ -584,7 +637,9 @@ struct MainView: View {
         //   5th+: 10 min (capped)
         let delays: [TimeInterval] = [0, 0, 0, 30, 60, 600]
         let delay = delays[min(decodeFailures, delays.count - 1)]
-        decodeLockedUntil = delay > 0 ? Date().addingTimeInterval(delay) : nil
+        decodeLockedUntilEpoch = delay > 0
+            ? Date().addingTimeInterval(delay).timeIntervalSince1970
+            : 0
     }
 }
 

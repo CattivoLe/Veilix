@@ -15,25 +15,32 @@ struct PasswordField: View {
     @State private var didCopy = false
 
     var body: some View {
-        HStack(spacing: 8) {
-            Group {
-                if isVisible {
-                    TextField(L10n.Field.password, text: $password)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                } else {
-                    SecureField(L10n.Field.password, text: $password)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Group {
+                    if isVisible {
+                        TextField(L10n.Field.password, text: $password)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    } else {
+                        SecureField(L10n.Field.password, text: $password)
+                    }
                 }
-            }
-            .focused($focus, equals: .password)
-            .textContentType(.password)
+                .focused($focus, equals: .password)
+                .textContentType(.password)
 
-            revealButton
-            copyButton
+                revealButton
+                copyButton
+            }
+            .padding(10)
+            .background(BrandColors.surfaceElevated)
+            .cornerRadius(10)
+
+            if !password.isEmpty {
+                PasswordStrengthMeter(password: password)
+                    .padding(.horizontal, 4)
+            }
         }
-        .padding(10)
-        .background(BrandColors.surfaceElevated)
-        .cornerRadius(10)
     }
 
     private var revealButton: some View {

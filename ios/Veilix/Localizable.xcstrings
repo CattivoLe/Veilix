@@ -179,6 +179,136 @@
         "sr" : { "stringUnit" : { "state" : "translated", "value" : "Сачувај фајл" } }
       }
     },
+    "Image size" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Image size" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Размер картинки" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Величина слике" } }
+      }
+    },
+    "Limits the long edge before embedding. Bigger images carry more, but the exported PNG grows fast." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Limits the long edge before embedding. Bigger images carry more, but the exported PNG grows fast." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Ограничивает длинную сторону перед внедрением. Чем больше картинка — тем выше ёмкость, но и экспортный PNG растёт быстро." } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Ограничава дужу страну пре уграђивања. Веће слике носе више, али извезени PNG нагло расте." } }
+      }
+    },
+    "Compact (1024)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Compact (1024)" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Компактно (1024)" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Компактно (1024)" } }
+      }
+    },
+    "Standard (2048)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Standard (2048)" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Стандарт (2048)" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Стандардно (2048)" } }
+      }
+    },
+    "Large (4096)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Large (4096)" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Большая (4096)" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Велико (4096)" } }
+      }
+    },
+    "Original" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Original" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Оригинал" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Оригинал" } }
+      }
+    },
+    "Tiny exports (~1 MB), modest capacity (~170 KB)." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tiny exports (~1 MB), modest capacity (~170 KB)." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Малый файл (~1 МБ), скромная ёмкость (~170 КБ)." } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Мали извоз (~1 MB), скромни капацитет (~170 KB)." } }
+      }
+    },
+    "Sweet spot: ~3–5 MB exports, ~700 KB capacity." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sweet spot: ~3–5 MB exports, ~700 KB capacity." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Золотая середина: экспорт ~3–5 МБ, ёмкость ~700 КБ." } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Златна средина: извоз ~3–5 MB, капацитет ~700 KB." } }
+      }
+    },
+    "Heavier exports (~10–15 MB), ~2.7 MB capacity." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Heavier exports (~10–15 MB), ~2.7 MB capacity." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Тяжёлый файл (~10–15 МБ), ёмкость ~2,7 МБ." } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Тежи извоз (~10–15 MB), капацитет ~2,7 MB." } }
+      }
+    },
+    "Keeps native resolution. Exports can grow to 30–50 MB." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keeps native resolution. Exports can grow to 30–50 MB." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сохраняет исходное разрешение. Экспорт может дойти до 30–50 МБ." } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Чува изворну резолуцију. Извоз може порасти на 30–50 MB." } }
+      }
+    },
+    "Weak" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Weak" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Слабый" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Слаба" } }
+      }
+    },
+    "Fair" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fair" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Средний" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Осредња" } }
+      }
+    },
+    "Strong" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Strong" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Сильный" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Јака" } }
+      }
+    },
+    "Excellent" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Excellent" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Отличный" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Одлична" } }
+      }
+    },
+    "expanded" : {
+      "comment" : "VoiceOver value spoken when a collapsible section is open.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "expanded" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "развёрнуто" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "проширено" } }
+      }
+    },
+    "collapsed" : {
+      "comment" : "VoiceOver value spoken when a collapsible section is closed.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "collapsed" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "свёрнуто" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "скупљено" } }
+      }
+    },
+    "Collapse settings" : {
+      "comment" : "VoiceOver hint for the settings header when section is expanded.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Collapse settings" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Свернуть параметры" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Скупи подешавања" } }
+      }
+    },
+    "Expand settings" : {
+      "comment" : "VoiceOver hint for the settings header when section is collapsed.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expand settings" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Развернуть параметры" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Прошири подешавања" } }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "en" : {
@@ -1255,26 +1385,11 @@
         }
       }
     },
-    "Password is required" : {
+    "Enter a password or turn off encryption" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Password is required"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Требуется пароль"
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лозинка је обавезна"
-          }
-        }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a password or turn off encryption" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Введите пароль или отключите шифрование" } },
+        "sr" : { "stringUnit" : { "state" : "translated", "value" : "Унесите лозинку или искључите шифровање" } }
       }
     },
     "Photo from gallery" : {

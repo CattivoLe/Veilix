@@ -12,6 +12,7 @@ import SwiftUI
 struct SettingsCard: View {
     @Binding var encryption: EncryptionAlgorithm
     @Binding var compression: CompressionAlgorithm
+    @Binding var imageSize: ImageSizePolicy
     @Binding var password: String
     @FocusState.Binding var focus: FocusField?
     @Binding var isExpanded: Bool
@@ -35,6 +36,12 @@ struct SettingsCard: View {
                     title: L10n.Settings.compression,
                     summary: L10n.Popover.compressionSummary,
                     selection: $compression
+                )
+
+                AlgorithmRow(
+                    title: L10n.Settings.imageSize,
+                    summary: L10n.Settings.imageSizeSummary,
+                    selection: $imageSize
                 )
 
                 if requiresPassword {
@@ -72,7 +79,7 @@ struct SettingsCard: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
-                Image(systemName: "chevron.down")
+                Image(systemName: Icons.disclosure)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(BrandColors.textSecondary)
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
@@ -81,8 +88,8 @@ struct SettingsCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(isExpanded ? "expanded" : "collapsed"))
-        .accessibilityHint(Text(isExpanded ? "Collapse settings" : "Expand settings"))
+        .accessibilityValue(Text(isExpanded ? L10n.A11y.expanded : L10n.A11y.collapsed))
+        .accessibilityHint(Text(isExpanded ? L10n.A11y.collapseSettings : L10n.A11y.expandSettings))
     }
 
     private var collapsedSummary: String {

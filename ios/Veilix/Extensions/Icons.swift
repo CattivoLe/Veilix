@@ -30,4 +30,10 @@ nonisolated enum Icons {
 
     /// "Copied!" confirmation state of the copy button.
     static let copied = "checkmark"
+
+    /// "Attach a file" affordance under the message field.
+    static let attachment = "paperclip"
+
+    /// Disclosure chevron used by collapsible sections (rotated 180° when expanded).
+    static let disclosure = "chevron.down"
 }

@@ -8,7 +8,6 @@ import SwiftUI
 struct ActionButtons: View {
     let canEncode: Bool
     let canDecode: Bool
-    let encryptDisabled: Bool
     let decryptDisabled: Bool
     let isLoading: Bool
     /// Label for the embed action — changes to "Embed file" when an attachment
@@ -20,10 +19,13 @@ struct ActionButtons: View {
     var body: some View {
         VStack(spacing: 10) {
             if canEncode {
+                // Intentionally NOT disabled when password is missing — tapping
+                // surfaces a clear "Enter a password or turn off encryption"
+                // banner, which is much friendlier than a silently dead button.
                 Button(embedLabel, action: onEncode)
                     .buttonStyle(PrimaryActionStyle())
-                    .disabled(isLoading || encryptDisabled)
-                    .opacity((isLoading || encryptDisabled) ? 0.55 : 1)
+                    .disabled(isLoading)
+                    .opacity(isLoading ? 0.55 : 1)
             }
 
             if canDecode {
