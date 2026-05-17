@@ -10,6 +10,10 @@ import SwiftUI
 struct PasswordField: View {
     @Binding var password: String
     @FocusState.Binding var focus: FocusField?
+    /// Hide the strength meter when the user is typing an *existing* password
+    /// (decryption flow) — judging a known password's entropy is irrelevant
+    /// and confusing.
+    var showStrengthMeter: Bool = true
 
     @State private var isVisible = false
     @State private var didCopy = false
@@ -36,7 +40,7 @@ struct PasswordField: View {
             .background(BrandColors.surfaceElevated)
             .cornerRadius(10)
 
-            if !password.isEmpty {
+            if showStrengthMeter && !password.isEmpty {
                 PasswordStrengthMeter(password: password)
                     .padding(.horizontal, 4)
             }

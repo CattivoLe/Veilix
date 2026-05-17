@@ -45,7 +45,15 @@ struct SettingsCard: View {
                 )
 
                 if requiresPassword {
-                    PasswordField(password: $password, focus: $focus)
+                    PasswordField(
+                        password: $password,
+                        focus: $focus,
+                        // When the probe says the image already needs a
+                        // password, we're in decrypt mode — the strength of
+                        // someone else's password is meaningless to the
+                        // typist.
+                        showStrengthMeter: !(probe?.requiresPassword ?? false)
+                    )
                 }
 
                 compatibilityWarnings

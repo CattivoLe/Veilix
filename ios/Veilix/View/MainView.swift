@@ -156,16 +156,22 @@ struct MainView: View {
                 .tourTarget(.settingsCard)
                 .id(FocusField.password)
 
-                attachmentSection
-                    .tourTarget(.messageField)
-                    .id(FocusField.message)
+                // In decrypt mode (the image already carries hidden data) the
+                // embed-side UI is irrelevant — and showing it suggests
+                // re-encoding would be a routine action when it actually
+                // destroys the existing payload. Hide it.
+                if probe?.hasHiddenData != true {
+                    attachmentSection
+                        .tourTarget(.messageField)
+                        .id(FocusField.message)
 
-                if capacityBytes > 0 {
-                    CapacityIndicator(
-                        usedBytes: usedBytes,
-                        capacityBytes: capacityBytes,
-                        approxCharsRemaining: approxCharsRemaining
-                    )
+                    if capacityBytes > 0 {
+                        CapacityIndicator(
+                            usedBytes: usedBytes,
+                            capacityBytes: capacityBytes,
+                            approxCharsRemaining: approxCharsRemaining
+                        )
+                    }
                 }
 
                 ActionButtons(
