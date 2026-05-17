@@ -11,7 +11,7 @@ struct MessageField: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            TextField(L10n.Field.hiddenText, text: $message, axis: .vertical)
+            TextField(String(localized: L10n.Field.hiddenText), text: $message, axis: .vertical)
                 .focused($focus, equals: .message)
                 .multilineTextAlignment(.leading)
                 .padding(14)

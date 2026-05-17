@@ -21,13 +21,18 @@ struct PasswordField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
+                // Placeholder is wrapped in `String(localized:)` to dodge an
+                // iOS 26-only TextField init that takes LocalizedStringResource
+                // directly. The verbatim String overload has been around since
+                // iOS 13 and yields the same localized text.
+                let placeholder = String(localized: L10n.Field.password)
                 Group {
                     if isVisible {
-                        TextField(L10n.Field.password, text: $password)
+                        TextField(placeholder, text: $password)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     } else {
-                        SecureField(L10n.Field.password, text: $password)
+                        SecureField(placeholder, text: $password)
                     }
                 }
                 .focused($focus, equals: .password)
