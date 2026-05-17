@@ -19,6 +19,18 @@
       embed/decode, and produce a new image for export. So no need (and no
       desire) to claim in-place editing. iOS will hand us a copy.
     -->
+    <!--
+      Export compliance. Veilix uses standard encryption (AES-256-GCM,
+      ChaCha20-Poly1305 via Apple CryptoKit + PBKDF2-HMAC-SHA256 implemented
+      in-app on top of CryptoKit's HMAC primitive). Self-classified as mass
+      market under EAR 740.17(b), ECCN 5D992.c. Annual self-classification
+      report filed with BIS (crypt@bis.doc.gov) and NSA (enc@nsa.gov).
+      Setting this to YES tells App Store Connect to stop asking the export
+      compliance question on each submission.
+    -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <true/>
+
     <key>LSSupportsOpeningDocumentsInPlace</key>
     <false/>
     <key>CFBundleDocumentTypes</key>
