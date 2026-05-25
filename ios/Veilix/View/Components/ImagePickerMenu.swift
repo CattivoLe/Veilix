@@ -19,19 +19,25 @@ struct ImagePickerMenu: View {
     @State private var showOptions = false
 
     var body: some View {
-        ZStack {
-            BrandColors.surface
-
+        Group {
             if let image = displayedImage {
+                // Container adapts to the image's aspect ratio at full
+                // screen width. Portrait photos get a tall card, landscape a
+                // short one — the image fills the entire view without
+                // letterboxing.
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
+                    .frame(maxWidth: .infinity)
             } else {
-                Placeholder()
+                ZStack {
+                    BrandColors.surface
+                    Placeholder()
+                }
+                .frame(height: Constants.imageHeight)
+                .frame(maxWidth: .infinity)
             }
         }
-        .frame(height: Constants.imageHeight)
-        .frame(maxWidth: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
         .overlay(
             RoundedRectangle(cornerRadius: Constants.cornerRadius)
