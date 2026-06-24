@@ -20,16 +20,26 @@
       desire) to claim in-place editing. iOS will hand us a copy.
     -->
     <!--
-      Export compliance. Veilix uses standard encryption (AES-256-GCM,
-      ChaCha20-Poly1305 via Apple CryptoKit + PBKDF2-HMAC-SHA256 implemented
-      in-app on top of CryptoKit's HMAC primitive). Self-classified as mass
-      market under EAR 740.17(b), ECCN 5D992.c. Annual self-classification
-      report filed with BIS (crypt@bis.doc.gov) and NSA (enc@nsa.gov).
-      Setting this to YES tells App Store Connect to stop asking the export
-      compliance question on each submission.
+      Export compliance declaration.
+
+      Veilix only uses encryption that the operating system itself
+      supplies — AES-256-GCM, ChaCha20-Poly1305, HMAC-SHA256, HKDF-SHA256
+      via Apple CryptoKit. The application-level PBKDF2 implementation is
+      a thin iteration loop on top of CryptoKit's HMAC primitive; it is a
+      key derivation utility, not an additional encryption algorithm.
+
+      Under Apple's published guidance, an app that uses only encryption
+      provided by Apple's OS may declare itself exempt from compliance
+      documentation. Setting this key to NO tells App Store Connect to
+      stop asking the export-compliance question on each submission.
+
+      Independent of this declaration, an annual mass-market
+      self-classification report (EAR 740.17(b)(1), ECCN 5D992.c) is filed
+      with BIS (crypt@bis.doc.gov) and NSA (enc@nsa.gov) as a
+      belt-and-suspenders measure. See Compliance/ in the repo.
     -->
     <key>ITSAppUsesNonExemptEncryption</key>
-    <true/>
+    <false/>
 
     <key>LSSupportsOpeningDocumentsInPlace</key>
     <false/>
