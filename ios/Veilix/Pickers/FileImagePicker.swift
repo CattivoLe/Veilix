@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 
 struct FileImagePicker: UIViewControllerRepresentable {
     @Binding var image: UIImage?
+    @Binding var isPresented: Bool
 
     var onError: ((String) -> Void)? = nil
 
@@ -41,6 +42,8 @@ extension FileImagePicker {
         }
 
         func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            parent.isPresented = false
+
             guard let url = urls.first else { return }
             let access = url.startAccessingSecurityScopedResource()
             defer {
@@ -69,6 +72,10 @@ extension FileImagePicker {
                 if let loaded { parent.image = loaded }
                 else if let failure { parent.onError?(failure) }
             }
+        }
+
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            parent.isPresented = false
         }
     }
 }

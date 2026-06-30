@@ -210,16 +210,16 @@ struct MainView: View {
         .scrollBounceBehavior(.basedOnSize)
         .overlay { LoadingOverlay(isVisible: isLoading, title: loadingTitle) }
         .sheet(isPresented: $showPhotoPicker) {
-            PhotoLibraryPicker(image: $selectedImage) { msg in
+            PhotoLibraryPicker(image: $selectedImage, isPresented: $showPhotoPicker) { msg in
                 statusBanner = .error(text: msg)
             }
         }
         .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker(image: $selectedImage)
+            CameraPicker(image: $selectedImage, isPresented: $showCamera)
                 .ignoresSafeArea()
         }
         .sheet(isPresented: $showFiles) {
-            FileImagePicker(image: $selectedImage) { msg in
+            FileImagePicker(image: $selectedImage, isPresented: $showFiles) { msg in
                 statusBanner = .error(text: msg)
             }
         }

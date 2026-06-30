@@ -12,6 +12,7 @@ import SwiftUI
 
 struct CameraPicker: UIViewControllerRepresentable {
     @Binding var image: UIImage?
+    @Binding var isPresented: Bool
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
@@ -42,11 +43,11 @@ extension CameraPicker {
             if let image = info[.originalImage] as? UIImage {
                 parent.image = image
             }
-            picker.dismiss(animated: true)
+            parent.isPresented = false
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            picker.dismiss(animated: true)
+            parent.isPresented = false
         }
     }
 }

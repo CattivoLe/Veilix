@@ -12,6 +12,7 @@ import PhotosUI
 
 struct PhotoLibraryPicker: UIViewControllerRepresentable {
     @Binding var image: UIImage?
+    @Binding var isPresented: Bool
     var onError: ((String) -> Void)? = nil
 
     func makeUIViewController(context: Context) -> PHPickerViewController {
@@ -43,7 +44,7 @@ extension PhotoLibraryPicker {
         }
 
         func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-            picker.dismiss(animated: true)
+            parent.isPresented = false
 
             guard let provider = results.first?.itemProvider,
                   provider.canLoadObject(ofClass: UIImage.self) else { return }
