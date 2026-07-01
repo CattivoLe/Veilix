@@ -31,19 +31,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix uses the camera to create images."
+            "value" : "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix использует камеру для создания изображений."
+            "value" : "Veilix использует камеру, чтобы сделать снимок, который становится изображением-контейнером для скрытия вашего зашифрованного сообщения или файла. Например, вы можете сфотографировать что-нибудь и спрятать внутри снимка личную заметку, которую сможет раскрыть только тот, у кого есть пароль."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix користи камеру за прављење слика."
+            "value" : "Veilix користи камеру да направи фотографију која постаје носилац за скривање ваше шифроване поруке или датотеке. На пример, можете снимити фотографију и у њу сакрити приватну белешку коју може открити само неко ко зна вашу лозинку."
           }
         }
       }
