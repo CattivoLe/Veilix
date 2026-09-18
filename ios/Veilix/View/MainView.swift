@@ -250,20 +250,20 @@ struct MainView: View {
         // Other apps invoke Veilix through the system share sheet ("Open in
         // Veilix") — iOS delivers the picked image file URL here.
         .onOpenURL { url in handleIncomingURL(url) }
-        .onChange(of: selectedImage) { _, newImage in
+        .onChangeCompat(of: selectedImage) { newImage in
             handleNewImage(newImage)
             capacityBytes = capacity(for: newImage)
         }
-        .onChange(of: message)      { _, _ in recomputeUsedBytes() }
-        .onChange(of: attachedFile) { _, _ in recomputeUsedBytes() }
-        .onChange(of: compression)  { _, _ in recomputeUsedBytes() }
-        .onChange(of: encryption)   { _, _ in recomputeUsedBytes() }
-        .onChange(of: imageSizeRaw) { _, _ in
+        .onChangeCompat(of: message)      { _ in recomputeUsedBytes() }
+        .onChangeCompat(of: attachedFile) { _ in recomputeUsedBytes() }
+        .onChangeCompat(of: compression)  { _ in recomputeUsedBytes() }
+        .onChangeCompat(of: encryption)   { _ in recomputeUsedBytes() }
+        .onChangeCompat(of: imageSizeRaw) { _ in
             capacityBytes = capacity(for: selectedImage)
         }
         // Keyboard avoidance: scroll the focused field into view (centered)
         // when the keyboard appears.
-        .onChange(of: focusedField) { _, new in
+        .onChangeCompat(of: focusedField) { new in
             guard let new else { return }
             withAnimation(.easeOut(duration: 0.3)) {
                 proxy.scrollTo(new, anchor: .center)
