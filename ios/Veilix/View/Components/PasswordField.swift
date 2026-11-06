@@ -66,12 +66,7 @@ struct PasswordField: View {
 
     private var copyButton: some View {
         Button {
-            // Auto-expire from clipboard after 60s so the password doesn't
-            // linger in the system pasteboard across apps.
-            UIPasteboard.general.setItems(
-                [[UIPasteboard.typeAutomatic: password]],
-                options: [.expirationDate: Date().addingTimeInterval(60)]
-            )
+            SensitivePasteboard.copy(password)
             didCopy = true
             Task {
                 try? await Task.sleep(nanoseconds: 1_200_000_000)

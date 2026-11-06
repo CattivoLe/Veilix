@@ -1,0 +1,36 @@
+//
+//  TempExportStore.swift
+//  Veilix
+//
+//  Short-lived files handed to the share sheet. Decrypted attachments pass
+//  through here, so they get full file protection and their own subfolder (no
+//  collisions between exports), and anything left behind when the app was
+//  killed mid-share is removed on the next launch.
+//
+
+import Foundation
+
+nonisolated enum TempExportStore {
+    private static var root: URL {
+        URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+            .appendingPathComponent("veilix-exports", isDirectory: true)
+    }
+
+    /// `fileName` must already be a single path component — see
+    /// `PayloadEnvelope.sanitizedFileName`.
+    static func write(_ data: Data, fileName: String) throws -> URL {
+        let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let target = folder.appendingPathComponent(fileName)
+        try data.write(to: target, options: [.atomic, .completeFileProtection])
+        return target
+    }
+
+    static func remove(_ url: URL) {
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+    }
+
+    static func removeAll() {
+        try? FileManager.default.removeItem(at: root)
+    }
+}

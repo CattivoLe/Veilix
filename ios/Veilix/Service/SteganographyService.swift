@@ -39,6 +39,9 @@ enum SteganographyService {
         var hasHiddenData: Bool
         var encryption: EncryptionAlgorithm?
         var compression: CompressionAlgorithm?
+        /// Random per-embed value from the header. Identifies "this image" for
+        /// the decode back-off without touching the payload.
+        var salt: Data?
         var requiresPassword: Bool { encryption?.requiresPassword ?? false }
     }
 
@@ -65,6 +68,7 @@ enum SteganographyService {
         }
 
         var pixels = raw.data
+        flattenToOpaque(&pixels)
         let pixelCount = raw.width * raw.height
         let rgbCount = pixelCount * 3
         guard rgbCount > PayloadHeader.bitSize else {
@@ -73,6 +77,11 @@ enum SteganographyService {
 
         // 1) wrap in envelope (v3) and compress
         let messageData = PayloadEnvelope.encode(payload)
+        // The decoder refuses to inflate past this limit, so never produce a
+        // payload the recipient would be unable to open.
+        guard messageData.count <= CompressionService.maxDecompressedSize else {
+            throw StegoError.messageTooLarge
+        }
         let compressed = try CompressionService.compress(messageData, using: options.compression)
 
         // 2) encrypt
@@ -119,9 +128,11 @@ enum SteganographyService {
         let headerData = PayloadCodec.encode(header)
         embedSequential(bits: bits(of: headerData), into: &pixels, startOffset: 0)
 
-        // 5) embed body at pseudo-random positions
+        // 5) embed body at pseudo-random positions. Without encryption the
+        // recipient is never asked for a password, so a password left in the
+        // (hidden) field must not influence where the bits go.
         let seed = try CryptoService.deriveSeed(
-            password: options.password,
+            password: options.encryption.requiresPassword ? options.password : "",
             salt: salt,
             version: PayloadHeader.currentVersion
         )
@@ -145,7 +156,47 @@ enum SteganographyService {
         ) else {
             throw StegoError.imageConversionFailed
         }
+        try verifyExportRoundTrip(of: out, expected: pixels)
         return out
+    }
+
+    /// Composites any transparency onto white and makes every pixel opaque.
+    /// Colour is stored premultiplied in memory but straight in PNG, so with
+    /// alpha < 255 the RGB bytes change on the way through export and the LSBs
+    /// are lost — at alpha 0 the colour is not stored at all. Opaque pixels are
+    /// left untouched.
+    nonisolated private static func flattenToOpaque(_ pixels: inout [UInt8]) {
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            let alpha = pixels[i + 3]
+            guard alpha != 255 else { continue }
+            let white = 255 - Int(alpha)
+            pixels[i]     = UInt8(min(255, Int(pixels[i]) + white))
+            pixels[i + 1] = UInt8(min(255, Int(pixels[i + 1]) + white))
+            pixels[i + 2] = UInt8(min(255, Int(pixels[i + 2]) + white))
+            pixels[i + 3] = 255
+        }
+    }
+
+    /// Runs the embedded image through the same PNG path the export uses and
+    /// compares every carrier bit, so a result the recipient couldn't read is
+    /// reported here rather than discovered after it has been sent.
+    nonisolated private static func verifyExportRoundTrip(
+        of image: UIImage,
+        expected: [UInt8]
+    ) throws {
+        guard
+            let png = image.pngData(),
+            let reloaded = UIImage(data: png)?.pixelData(),
+            reloaded.data.count == expected.count
+        else {
+            throw StegoError.pngExportFailed
+        }
+        for i in stride(from: 0, to: expected.count, by: 4) {
+            let difference = (reloaded.data[i] ^ expected[i])
+                | (reloaded.data[i + 1] ^ expected[i + 1])
+                | (reloaded.data[i + 2] ^ expected[i + 2])
+            guard difference & 1 == 0 else { throw StegoError.pngExportFailed }
+        }
     }
 
     // MARK: - Decode
@@ -183,6 +234,46 @@ enum SteganographyService {
             throw StegoError.headerCorrupted
         }
 
+        guard header.encryption == .none else {
+            return try decodeBody(
+                header: header,
+                pixels: pixels,
+                rgbCount: rgbCount,
+                bodyBitCount: bodyBitCount,
+                password: password
+            )
+        }
+
+        // Unencrypted payloads are keyed to the empty password. Images exported
+        // by earlier builds may be keyed to a password that was left in the
+        // hidden field, so whatever is typed now is tried as a fallback.
+        do {
+            return try decodeBody(
+                header: header,
+                pixels: pixels,
+                rgbCount: rgbCount,
+                bodyBitCount: bodyBitCount,
+                password: ""
+            )
+        } catch {
+            guard !password.isEmpty else { throw error }
+            return try decodeBody(
+                header: header,
+                pixels: pixels,
+                rgbCount: rgbCount,
+                bodyBitCount: bodyBitCount,
+                password: password
+            )
+        }
+    }
+
+    nonisolated private static func decodeBody(
+        header: PayloadHeader,
+        pixels: [UInt8],
+        rgbCount: Int,
+        bodyBitCount: Int,
+        password: String
+    ) throws -> Payload {
         let seed = try CryptoService.deriveSeed(
             password: password,
             salt: header.salt,
@@ -255,7 +346,8 @@ enum SteganographyService {
         return ProbeResult(
             hasHiddenData: true,
             encryption: header.encryption,
-            compression: header.compression
+            compression: header.compression,
+            salt: header.salt
         )
     }
 
@@ -327,15 +419,14 @@ enum SteganographyService {
         guard range > 0, !bits.isEmpty else { return }
 
         var rng = SplitMix64(seed: seed)
-        var used = Set<Int>()
-        used.reserveCapacity(bits.count)
+        var used = PositionSet(count: range)
 
         for bit in bits {
-            var offset: Int
+            var position: Int
             repeat {
-                offset = reservedPrefix + Int(rng.next() % UInt64(range))
-            } while !used.insert(offset).inserted
-            let idx = byteIndex(forRGBOffset: offset)
+                position = Int(rng.next() % UInt64(range))
+            } while !used.insert(position)
+            let idx = byteIndex(forRGBOffset: reservedPrefix + position)
             pixels[idx] = (pixels[idx] & 0xFE) | (bit & 1)
         }
     }
@@ -352,17 +443,37 @@ enum SteganographyService {
         guard range > 0, bitCount > 0 else { return out }
 
         var rng = SplitMix64(seed: seed)
-        var used = Set<Int>()
-        used.reserveCapacity(bitCount)
+        var used = PositionSet(count: range)
 
         for i in 0..<bitCount {
-            var offset: Int
+            var position: Int
             repeat {
-                offset = reservedPrefix + Int(rng.next() % UInt64(range))
-            } while !used.insert(offset).inserted
-            let idx = byteIndex(forRGBOffset: offset)
+                position = Int(rng.next() % UInt64(range))
+            } while !used.insert(position)
+            let idx = byteIndex(forRGBOffset: reservedPrefix + position)
             out[i] = pixels[idx] & 1
         }
         return out
+    }
+}
+
+/// Tracks which carrier positions are taken, one bit per position. A
+/// `Set<Int>` of the same positions needs over 500 MB for a full 12 MP image.
+/// The membership answers are identical, so the embedding order — and with it
+/// the image format — stays the same.
+nonisolated private struct PositionSet {
+    private var words: [UInt64]
+
+    init(count: Int) {
+        words = [UInt64](repeating: 0, count: count / 64 + 1)
+    }
+
+    /// Returns `true` if the position was free and is now taken.
+    @inline(__always)
+    mutating func insert(_ position: Int) -> Bool {
+        let mask = UInt64(1) << UInt64(position & 63)
+        guard words[position >> 6] & mask == 0 else { return false }
+        words[position >> 6] |= mask
+        return true
     }
 }

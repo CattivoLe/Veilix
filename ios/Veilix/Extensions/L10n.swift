@@ -88,6 +88,7 @@ nonisolated enum L10n {
         static let hiddenDetected   = LocalizedStringResource("Hidden data detected")
         static let doneEmbedded     = LocalizedStringResource("Done. Data embedded.")
         static let enterPassword    = LocalizedStringResource("Enter the password and tap Decrypt.")
+        static let secretsCleared   = LocalizedStringResource("Password and secret data were cleared after inactivity.")
     }
 
     enum Result {

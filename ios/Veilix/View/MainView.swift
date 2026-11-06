@@ -67,19 +67,34 @@ struct MainView: View {
     @State private var usedBytes: Int = 0
     @State private var usageTask: Task<Void, Never>?
 
-    // Decode brute-force protection — persisted across app launches so the
-    // lock can't be bypassed by force-quitting the app.
+    // Decode back-off. This slows down guessing on this device only: anyone who
+    // has the image can attack it elsewhere, so the real protection against
+    // brute force is the key derivation. It therefore applies per image and
+    // forgets old failures rather than locking the user out of everything.
     @AppStorage(AppStorageKeys.decodeFailures) private var decodeFailures: Int = 0
     @AppStorage(AppStorageKeys.decodeLockedUntilEpoch) private var decodeLockedUntilEpoch: Double = 0
+    @AppStorage(AppStorageKeys.decodeFailureImageID) private var decodeFailureImageID: String = ""
+    @AppStorage(AppStorageKeys.decodeLastFailureEpoch) private var decodeLastFailureEpoch: Double = 0
 
+    /// Failures older than this no longer count towards the back-off.
+    private static let decodeFailureWindow: TimeInterval = 60 * 60
+
+    private var currentImageID: String? {
+        probe?.salt?.base64EncodedString()
+    }
     private var decodeLockedUntil: Date? {
-        decodeLockedUntilEpoch > 0
-            ? Date(timeIntervalSince1970: decodeLockedUntilEpoch)
-            : nil
+        guard decodeLockedUntilEpoch > 0, currentImageID == decodeFailureImageID else { return nil }
+        return Date(timeIntervalSince1970: decodeLockedUntilEpoch)
     }
     private var isDecodeLocked: Bool {
         decodeLockedUntil.map { $0 > Date() } ?? false
     }
+
+    // Secrets are wiped if the app stays in the background this long. A short
+    // grace period lets the user switch apps to fetch a password or some text.
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var backgroundedAt: Date?
+    private static let secretsClearDelay: TimeInterval = 60
 
     @FocusState private var focusedField: FocusField?
 
@@ -88,9 +103,14 @@ struct MainView: View {
             AppBackground()
             content
             tourOverlay
+            if scenePhase != .active {
+                PrivacyCover()
+            }
         }
         .preferredColorScheme(.dark)
+        .onChangeCompat(of: scenePhase) { phase in handleScenePhase(phase) }
         .onAppear {
+            forgetExpiredDecodeFailures()
             if !hasSeenOnboarding {
                 // Wait a beat for frames to settle before showing the tour.
                 Task {
@@ -399,14 +419,7 @@ struct MainView: View {
 
         let url: URL? = await Task.detached(priority: .userInitiated) { () -> URL? in
             guard let data = image.pngData() else { return nil }
-            let target = URL(fileURLWithPath: NSTemporaryDirectory())
-                .appendingPathComponent("veilix-export.png")
-            do {
-                try data.write(to: target, options: .atomic)
-                return target
-            } catch {
-                return nil
-            }
+            return try? TempExportStore.write(data, fileName: "veilix-export.png")
         }.value
 
         guard let url else {
@@ -419,7 +432,7 @@ struct MainView: View {
 
     private func cleanupTempExport() {
         guard let url = exportFileURL else { return }
-        try? FileManager.default.removeItem(at: url)
+        TempExportStore.remove(url)
         exportFileURL = nil
     }
 
@@ -489,11 +502,11 @@ struct MainView: View {
         isLoading = true
         defer { isLoading = false }
 
-        let url = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent(name.isEmpty ? "veilix-payload" : name)
         do {
-            try data.write(to: url, options: .atomic)
-            exportFileURL = url
+            exportFileURL = try TempExportStore.write(
+                data,
+                fileName: PayloadEnvelope.sanitizedFileName(name)
+            )
             showShareSheet = true
         } catch {
             statusBanner = .error(text: error.localizedDescription)
@@ -528,9 +541,8 @@ struct MainView: View {
     // MARK: - Actions
 
     private func handleNewImage(_ image: UIImage?) {
-        // Reset per-image state. Decode failure counters are NOT reset here
-        // (they live in @AppStorage) — otherwise brute-force protection would
-        // be bypassable by picking another image.
+        // Reset per-image state. The decode back-off is keyed by image, so it
+        // needs no reset here and returns if the same image is picked again.
         encodedImage = nil
         extractedPayload = nil
         statusBanner = nil
@@ -596,6 +608,34 @@ struct MainView: View {
         }
     }
 
+    // MARK: - App lifecycle
+
+    private func handleScenePhase(_ phase: ScenePhase) {
+        switch phase {
+        case .background:
+            if backgroundedAt == nil { backgroundedAt = Date() }
+        case .active:
+            if let backgroundedAt,
+               Date().timeIntervalSince(backgroundedAt) >= Self.secretsClearDelay {
+                clearSecrets()
+            }
+            backgroundedAt = nil
+        default:
+            break
+        }
+    }
+
+    private func clearSecrets() {
+        let hadSecrets = !password.isEmpty || !message.isEmpty
+            || attachedFile != nil || extractedPayload != nil
+        guard hadSecrets else { return }
+        password = ""
+        message = ""
+        attachedFile = nil
+        extractedPayload = nil
+        statusBanner = .info(L10n.Status.secretsCleared)
+    }
+
     // MARK: - Decode + backoff
 
     private func decryptTapped() {
@@ -619,8 +659,7 @@ struct MainView: View {
         do {
             let payload = try await SteganographyService.decode(from: image, password: password)
             extractedPayload = payload
-            decodeFailures = 0
-            decodeLockedUntilEpoch = 0
+            resetDecodeFailures()
         } catch StegoError.noHiddenData {
             statusBanner = .info(L10n.Error.noHiddenData)
         } catch StegoError.wrongPasswordOrCorrupted {
@@ -633,7 +672,28 @@ struct MainView: View {
         }
     }
 
+    private func resetDecodeFailures() {
+        decodeFailures = 0
+        decodeLockedUntilEpoch = 0
+        decodeLastFailureEpoch = 0
+        decodeFailureImageID = ""
+    }
+
+    private func forgetExpiredDecodeFailures() {
+        let age = Date().timeIntervalSince1970 - decodeLastFailureEpoch
+        if age > Self.decodeFailureWindow, decodeLockedUntilEpoch < Date().timeIntervalSince1970 {
+            resetDecodeFailures()
+        }
+    }
+
     private func applyDecodeFailure() {
+        forgetExpiredDecodeFailures()
+        let imageID = currentImageID ?? ""
+        if imageID != decodeFailureImageID {
+            decodeFailures = 0
+            decodeFailureImageID = imageID
+        }
+        decodeLastFailureEpoch = Date().timeIntervalSince1970
         decodeFailures += 1
         // Backoff indexed by failure count:
         //   1st: 0s   (two typos are forgiven)

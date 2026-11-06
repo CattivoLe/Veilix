@@ -36,7 +36,7 @@ struct ExtractedSection: View {
 
     private var copyButton: some View {
         Button {
-            UIPasteboard.general.string = text
+            SensitivePasteboard.copy(text)
             didCopy = true
             Task {
                 try? await Task.sleep(nanoseconds: 1_200_000_000)

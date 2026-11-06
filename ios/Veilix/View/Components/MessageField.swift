@@ -13,6 +13,8 @@ struct MessageField: View {
         ZStack(alignment: .topTrailing) {
             TextField(String(localized: L10n.Field.hiddenText), text: $message, axis: .vertical)
                 .focused($focus, equals: .message)
+                // Keeps secret text out of the keyboard's learned vocabulary.
+                .autocorrectionDisabled()
                 .multilineTextAlignment(.leading)
                 .padding(14)
                 .padding(.trailing, message.isEmpty ? 14 : 36)

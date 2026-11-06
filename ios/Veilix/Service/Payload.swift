@@ -37,6 +37,35 @@ nonisolated enum PayloadEnvelope {
     /// Filename byte length is stored in a single byte, so names must fit in 255
     /// bytes of UTF-8. iOS filenames in practice are way below that.
     static let maxNameBytes = 255
+    /// Used when a stored file name has nothing usable left after sanitizing.
+    static let fallbackFileName = "veilix-payload"
+
+    /// The stored name comes from the image, so it is untrusted input that ends
+    /// up in a file path and on screen. Keeps it to a single plain path
+    /// component: no separators, control characters or text-direction overrides
+    /// (which can disguise an extension), and no leading dots.
+    static func sanitizedFileName(_ raw: String) -> String {
+        let directionControls: ClosedRange<UInt32> = 0x202A...0x202E
+        let isolateControls: ClosedRange<UInt32> = 0x2066...0x2069
+
+        var scalars = String.UnicodeScalarView()
+        for scalar in raw.unicodeScalars {
+            if directionControls.contains(scalar.value)
+                || isolateControls.contains(scalar.value)
+                || scalar.value == 0x200E
+                || scalar.value == 0x200F {
+                continue
+            }
+            let isSeparator = scalar == "/" || scalar == "\\" || scalar == ":"
+            let isControl = scalar.properties.generalCategory == .control
+            scalars.append(isSeparator || isControl ? "_" : scalar)
+        }
+
+        let trimmed = String(scalars)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return trimmed.isEmpty ? fallbackFileName : trimmed
+    }
 
     static func encode(_ payload: Payload) -> Data {
         switch payload {
@@ -77,7 +106,7 @@ nonisolated enum PayloadEnvelope {
             guard let name = String(data: nameBytes, encoding: .utf8) else {
                 throw StegoError.decodingFailed
             }
-            return .file(name: name, data: Data(fileBytes))
+            return .file(name: sanitizedFileName(name), data: Data(fileBytes))
 
         default:
             throw StegoError.decodingFailed

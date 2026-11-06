@@ -7,6 +7,10 @@ import Foundation
 import Compression
 
 nonisolated enum CompressionService {
+    /// Upper bound for an unpacked payload. A few hundred KB hidden in an image
+    /// can otherwise expand to gigabytes and get the app killed for memory use.
+    static let maxDecompressedSize = 256 * 1024 * 1024
+
     static func compress(_ data: Data, using algo: CompressionAlgorithm) throws -> Data {
         guard let raw = algo.rawAlgorithm else { return data }
         return try perform(data: data, operation: COMPRESSION_STREAM_ENCODE, algorithm: raw)
@@ -14,7 +18,12 @@ nonisolated enum CompressionService {
 
     static func decompress(_ data: Data, using algo: CompressionAlgorithm) throws -> Data {
         guard let raw = algo.rawAlgorithm else { return data }
-        return try perform(data: data, operation: COMPRESSION_STREAM_DECODE, algorithm: raw)
+        return try perform(
+            data: data,
+            operation: COMPRESSION_STREAM_DECODE,
+            algorithm: raw,
+            maxOutputSize: maxDecompressedSize
+        )
     }
 
     private static let bufferSize = 64 * 1024
@@ -22,7 +31,8 @@ nonisolated enum CompressionService {
     private static func perform(
         data: Data,
         operation: compression_stream_operation,
-        algorithm: compression_algorithm
+        algorithm: compression_algorithm,
+        maxOutputSize: Int? = nil
     ) throws -> Data {
         guard !data.isEmpty else { return Data() }
 
@@ -58,6 +68,9 @@ nonisolated enum CompressionService {
                 switch status {
                 case COMPRESSION_STATUS_OK, COMPRESSION_STATUS_END:
                     let written = bufferSize - streamPtr.pointee.dst_size
+                    if let maxOutputSize, output.count + written > maxOutputSize {
+                        throw StegoError.decompressionFailed
+                    }
                     if written > 0 {
                         output.append(destBuffer, count: written)
                     }

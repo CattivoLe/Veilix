@@ -1620,6 +1620,28 @@
         }
       }
     },
+    "Password and secret data were cleared after inactivity." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password and secret data were cleared after inactivity."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль и секретные данные очищены после бездействия."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лозинка и тајни подаци су обрисани након неактивности."
+          }
+        }
+      }
+    },
     "Payload is too large for this image" : {
       "localizations" : {
         "en" : {

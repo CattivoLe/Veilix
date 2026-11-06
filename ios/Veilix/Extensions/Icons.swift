@@ -25,6 +25,9 @@ nonisolated enum Icons {
     /// Password visibility toggle — when password is currently visible.
     static let passwordHide = "eye.slash"
 
+    /// Shown over the content while the app is in the app switcher.
+    static let privacyCover = "eye.slash.fill"
+
     /// Idle state of the copy-to-clipboard button.
     static let copy = "doc.on.doc"
 
