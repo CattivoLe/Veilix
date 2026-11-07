@@ -11,19 +11,19 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		FABD1BE12FB8B499004F9A59 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = FABD1BAB2FB8B498004F9A59 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = FABD1BE02FB8B499004F9A59;
-			remoteInfo = VeilixShare;
-		};
 		FABD1BD12FB8B499004F9A59 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = FABD1BAB2FB8B498004F9A59 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = FABD1BB22FB8B498004F9A59;
 			remoteInfo = Veilix;
+		};
+		FABD1BE12FB8B499004F9A59 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FABD1BAB2FB8B498004F9A59 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FABD1BE02FB8B499004F9A59;
+			remoteInfo = VeilixShare;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -65,12 +65,12 @@
 				Extensions/SensitivePasteboard.swift,
 				"Extensions/UIImage+PixelData.swift",
 				Localizable.xcstrings,
-				Service/CRC32.swift,
 				Service/CompressionService.swift,
+				Service/CRC32.swift,
 				Service/CryptoService.swift,
+				Service/PasswordTools.swift,
 				Service/Payload.swift,
 				Service/PayloadCodec.swift,
-				Service/PasswordTools.swift,
 				Service/PickedImage.swift,
 				Service/SeededRNG.swift,
 				Service/StealthFormat.swift,
