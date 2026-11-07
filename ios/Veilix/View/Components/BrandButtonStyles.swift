@@ -17,11 +17,14 @@ struct PrimaryActionStyle: ButtonStyle {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
+            // A shape filled with the gradient, not the gradient itself: wrapping
+            // the gradient directly in an animated `.opacity` could leave the
+            // button with no fill at all after it was pressed.
             .background(
-                BrandColors.accentGradient
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(BrandColors.accentGradient)
                     .opacity(configuration.isPressed ? 0.85 : 1.0)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 14))
             .shadow(
                 color: BrandColors.violet.opacity(configuration.isPressed ? 0.25 : 0.45),
                 radius: configuration.isPressed ? 4 : 12,

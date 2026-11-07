@@ -11,8 +11,8 @@ nonisolated enum CryptoService {
     static let saltSize = 16
     static let keySize = 32
 
-    /// PBKDF2 work factor for version-2 key derivation. ~120 ms on iPhone 15
-    /// in release; balances UX latency with brute-force resistance.
+    /// PBKDF2 work factor of formats v2 and v3. Kept only so existing images
+    /// still open; new images use `StealthFormat.kdfRounds`.
     static let pbkdf2Rounds = 200_000
 
     static func randomBytes(count: Int) -> Data {
@@ -113,7 +113,8 @@ nonisolated enum CryptoService {
         _ data: Data,
         algorithm: EncryptionAlgorithm,
         key: SymmetricKey,
-        nonce: Data
+        nonce: Data,
+        authenticating associatedData: Data = Data()
     ) throws -> Data {
         switch algorithm {
         case .none:
@@ -121,7 +122,12 @@ nonisolated enum CryptoService {
         case .aesGCM:
             do {
                 let gcmNonce = try AES.GCM.Nonce(data: nonce)
-                let sealed = try AES.GCM.seal(data, using: key, nonce: gcmNonce)
+                let sealed = try AES.GCM.seal(
+                    data,
+                    using: key,
+                    nonce: gcmNonce,
+                    authenticating: associatedData
+                )
                 return sealed.ciphertext + sealed.tag
             } catch {
                 throw StegoError.encryptionFailed
@@ -129,7 +135,12 @@ nonisolated enum CryptoService {
         case .chaChaPoly:
             do {
                 let chaNonce = try ChaChaPoly.Nonce(data: nonce)
-                let sealed = try ChaChaPoly.seal(data, using: key, nonce: chaNonce)
+                let sealed = try ChaChaPoly.seal(
+                    data,
+                    using: key,
+                    nonce: chaNonce,
+                    authenticating: associatedData
+                )
                 return sealed.ciphertext + sealed.tag
             } catch {
                 throw StegoError.encryptionFailed
@@ -141,7 +152,8 @@ nonisolated enum CryptoService {
         _ data: Data,
         algorithm: EncryptionAlgorithm,
         key: SymmetricKey,
-        nonce: Data
+        nonce: Data,
+        authenticating associatedData: Data = Data()
     ) throws -> Data {
         switch algorithm {
         case .none:
@@ -154,7 +166,7 @@ nonisolated enum CryptoService {
             do {
                 let gcmNonce = try AES.GCM.Nonce(data: nonce)
                 let sealed = try AES.GCM.SealedBox(nonce: gcmNonce, ciphertext: ciphertext, tag: tag)
-                return try AES.GCM.open(sealed, using: key)
+                return try AES.GCM.open(sealed, using: key, authenticating: associatedData)
             } catch {
                 throw StegoError.wrongPasswordOrCorrupted
             }
@@ -166,7 +178,7 @@ nonisolated enum CryptoService {
             do {
                 let chaNonce = try ChaChaPoly.Nonce(data: nonce)
                 let sealed = try ChaChaPoly.SealedBox(nonce: chaNonce, ciphertext: ciphertext, tag: tag)
-                return try ChaChaPoly.open(sealed, using: key)
+                return try ChaChaPoly.open(sealed, using: key, authenticating: associatedData)
             } catch {
                 throw StegoError.wrongPasswordOrCorrupted
             }

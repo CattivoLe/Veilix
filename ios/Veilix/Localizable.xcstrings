@@ -38,6 +38,292 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затвори"
+          }
+        }
+      }
+    },
+    "For messengers: a ZIP file is delivered as is, without compression. Veilix opens it directly." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For messengers: a ZIP file is delivered as is, without compression. Veilix opens it directly."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для мессенджеров: ZIP-файл доставляется как есть, без сжатия. Veilix открывает его напрямую."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За апликације за поруке: ZIP датотека стиже непромењена, без компресије. Veilix је отвара директно."
+          }
+        }
+      }
+    },
+    "Generate password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generate password"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать пароль"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Генериши лозинку"
+          }
+        }
+      }
+    },
+    "Hiding your own message? Go ahead: the result is saved as PNG. But a %@ image received from someone can't contain a message: compression destroys it, so ask them to send the image as a file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiding your own message? Go ahead: the result is saved as PNG. But a %@ image received from someone can't contain a message: compression destroys it, so ask them to send the image as a file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прячете своё сообщение? Продолжайте: результат сохранится в PNG. Но в полученной от кого-то картинке %@ сообщения быть не может: его уничтожает сжатие, поэтому попросите отправить картинку файлом."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кријете своју поруку? Наставите: резултат се чува као PNG. Али у %@ слици коју сте од некога добили порука не може да постоји: компресија је уништава, па замолите да вам пошаљу слику као датотеку."
+          }
+        }
+      }
+    },
+    "It can't be recovered later, so make sure there's no typo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can't be recovered later, so make sure there's no typo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Его нельзя будет восстановить, поэтому проверьте, нет ли опечатки."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не може се касније вратити, па проверите да нема грешке у куцању."
+          }
+        }
+      }
+    },
+    "Large payloads are easier to detect. For better stealth, use a larger image or hide less." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large payloads are easier to detect. For better stealth, use a larger image or hide less."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Большой объём легче обнаружить. Для лучшей скрытности возьмите картинку крупнее или спрячьте меньше."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Велику количину података је лакше открити. За бољу скривеност узмите већу слику или сакријте мање."
+          }
+        }
+      }
+    },
+    "Received an image with a hidden message? Enter the password and tap Decrypt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received an image with a hidden message? Enter the password and tap Decrypt."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получили картинку со скрытым сообщением? Введите пароль и нажмите «Расшифровать»."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добили сте слику са скривеном поруком? Унесите лозинку и притисните „Дешифруј“."
+          }
+        }
+      }
+    },
+    "Repeat the password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat the password"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторите пароль"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поновите лозинку"
+          }
+        }
+      }
+    },
+    "Save this password somewhere safe. Without it, the message can't be recovered." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save this password somewhere safe. Without it, the message can't be recovered."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраните этот пароль в надёжном месте: без него сообщение не восстановить."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сачувајте ову лозинку на сигурном месту: без ње се порука не може вратити."
+          }
+        }
+      }
+    },
+    "Share as ZIP" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share as ZIP"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить как ZIP"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошаљи као ZIP"
+          }
+        }
+      }
+    },
+    "The passwords don't match. Nothing was embedded." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The passwords don't match. Nothing was embedded."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароли не совпадают. Данные не внедрены."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лозинке се не поклапају. Подаци нису уграђени."
+          }
+        }
+      }
+    },
+    "This image is too large to open here. Open it in the Veilix app instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image is too large to open here. Open it in the Veilix app instead."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта картинка слишком большая, чтобы открыть её здесь. Откройте её в приложении Veilix."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ова слика је превелика да бисте је отворили овде. Отворите је у апликацији Veilix."
+          }
+        }
+      }
+    },
+    "Wrong password, or this image has no hidden data. Images sent as photos through messengers lose it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong password, or this image has no hidden data. Images sent as photos through messengers lose it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверный пароль, или в этой картинке нет скрытых данных. Картинки, отправленные через мессенджеры как фото, их теряют."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погрешна лозинка или на овој слици нема скривених података. Слике послате као фотографије преко апликација за поруке их губе."
+          }
+        }
+      }
+    },
     "~%lld characters remaining" : {
       "localizations" : {
         "en" : {
@@ -488,24 +774,24 @@
         }
       }
     },
-    "Data is embedded as-is — anyone can extract it." : {
+    "Data is embedded as-is with a visible marker — anyone can find and extract it." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Data is embedded as-is — anyone can extract it."
+            "value" : "Data is embedded as-is with a visible marker — anyone can find and extract it."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Данные внедряются как есть — извлечь сможет любой."
+            "value" : "Данные внедряются как есть, с заметной меткой — найти и извлечь их сможет любой."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подаци се уграђују какви јесу — свако их може извући."
+            "value" : "Подаци се уграђују какви јесу, са видљивом ознаком — свако их може пронаћи и извући."
           }
         }
       }

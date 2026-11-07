@@ -14,8 +14,10 @@ struct SettingsCard: View {
     @Binding var compression: CompressionAlgorithm
     @Binding var imageSize: ImageSizePolicy
     @Binding var password: String
+    @Binding var isPasswordVisible: Bool
     @FocusState.Binding var focus: FocusField?
     @Binding var isExpanded: Bool
+    let onGeneratePassword: () -> Void
 
     /// Probed payload metadata — used to show password field when the user
     /// hasn't yet enabled encryption locally but the image already needs it.
@@ -45,14 +47,17 @@ struct SettingsCard: View {
                 )
 
                 if requiresPassword {
+                    // When the probe says the image already needs a password,
+                    // we're in decrypt mode — the strength of someone else's
+                    // password is meaningless to the typist, and there's no
+                    // new one to generate.
+                    let isChoosingPassword = probe?.requiresPassword != true
                     PasswordField(
                         password: $password,
+                        isVisible: $isPasswordVisible,
                         focus: $focus,
-                        // When the probe says the image already needs a
-                        // password, we're in decrypt mode — the strength of
-                        // someone else's password is meaningless to the
-                        // typist.
-                        showStrengthMeter: !(probe?.requiresPassword ?? false)
+                        showStrengthMeter: isChoosingPassword,
+                        onGenerate: isChoosingPassword ? onGeneratePassword : nil
                     )
                 }
 

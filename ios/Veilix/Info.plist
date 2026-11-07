@@ -24,9 +24,10 @@
 
       Veilix only uses encryption that the operating system itself
       supplies — AES-256-GCM, ChaCha20-Poly1305, HMAC-SHA256, HKDF-SHA256
-      via Apple CryptoKit. The application-level PBKDF2 implementation is
-      a thin iteration loop on top of CryptoKit's HMAC primitive; it is a
-      key derivation utility, not an additional encryption algorithm.
+      via Apple CryptoKit, and PBKDF2 via Apple CommonCrypto. Images from
+      earlier versions are opened with an application-level PBKDF2 loop on
+      top of CryptoKit's HMAC primitive; it is a key derivation utility, not
+      an additional encryption algorithm.
 
       Under Apple's published guidance, an app that uses only encryption
       provided by Apple's OS may declare itself exempt from compliance
@@ -55,6 +56,19 @@
             <key>LSItemContentTypes</key>
             <array>
                 <string>public.image</string>
+            </array>
+        </dict>
+        <!-- A PNG sent through a messenger inside a ZIP, to survive the trip. -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>ZIP archive</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.zip-archive</string>
             </array>
         </dict>
     </array>

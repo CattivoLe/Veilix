@@ -21,7 +21,9 @@ import Foundation
 
 nonisolated struct PayloadHeader: Sendable {
     static let magic: [UInt8] = [0x56, 0x4C, 0x58, 0x31] // "VLX1"
-    /// Format version used by the encoder.
+    /// Version written for this marked format, which new images now use only
+    /// when there is no password. Password-protected images use v4, which has
+    /// no such header at all — see `StealthFormat`.
     ///   v1 — HKDF-derived keys, raw UTF-8 text body
     ///   v2 — PBKDF2-derived keys, raw UTF-8 text body
     ///   v3 — PBKDF2-derived keys, PayloadEnvelope body (supports files)

@@ -53,6 +53,8 @@ nonisolated enum L10n {
         static let saveFile    = LocalizedStringResource("Save file")
         static let decrypt     = LocalizedStringResource("Decrypt")
         static let exportImage = LocalizedStringResource("Export image")
+        static let shareZip    = LocalizedStringResource("Share as ZIP")
+        static let generatePassword = LocalizedStringResource("Generate password")
         static let moreInfo    = LocalizedStringResource("More info")
         static let showPassword = LocalizedStringResource("Show password")
         static let hidePassword = LocalizedStringResource("Hide password")
@@ -68,6 +70,8 @@ nonisolated enum L10n {
     enum Field {
         static let password   = LocalizedStringResource("Password")
         static let hiddenText = LocalizedStringResource("Enter hidden text")
+        static let repeatPassword = LocalizedStringResource("Repeat the password")
+        static let repeatPasswordReason = LocalizedStringResource("It can't be recovered later, so make sure there's no typo.")
     }
 
     enum PasswordStrength {
@@ -89,6 +93,12 @@ nonisolated enum L10n {
         static let doneEmbedded     = LocalizedStringResource("Done. Data embedded.")
         static let enterPassword    = LocalizedStringResource("Enter the password and tap Decrypt.")
         static let secretsCleared   = LocalizedStringResource("Password and secret data were cleared after inactivity.")
+        static let stealthHint      = LocalizedStringResource("Received an image with a hidden message? Enter the password and tap Decrypt.")
+        static let savePassword     = LocalizedStringResource("Save this password somewhere safe. Without it, the message can't be recovered.")
+
+        static func cannotCarryData(_ format: String) -> LocalizedStringResource {
+            LocalizedStringResource("Hiding your own message? Go ahead: the result is saved as PNG. But a \(format) image received from someone can't contain a message: compression destroys it, so ask them to send the image as a file.")
+        }
     }
 
     enum Result {
@@ -103,6 +113,7 @@ nonisolated enum L10n {
         static let dontShowAgain = LocalizedStringResource("Don't show again")
         static let cancel        = LocalizedStringResource("Cancel")
         static let `continue`    = LocalizedStringResource("Continue")
+        static let zipHint       = LocalizedStringResource("For messengers: a ZIP file is delivered as is, without compression. Veilix opens it directly.")
     }
 
     // MARK: - Accessibility
@@ -136,10 +147,18 @@ nonisolated enum L10n {
         static let actionsBody  = LocalizedStringResource("Tap Embed to hide your message or file inside the image. Later you can open any Veilix-encoded image and tap Decrypt to read it back.")
     }
 
+    // MARK: - Share extension
+
+    enum Share {
+        static let close = LocalizedStringResource("Close")
+        static let tooLarge = LocalizedStringResource("This image is too large to open here. Open it in the Veilix app instead.")
+    }
+
     // MARK: - Capacity indicator
 
     enum Capacity {
         static let exceeded = LocalizedStringResource("Capacity exceeded")
+        static let detectable = LocalizedStringResource("Large payloads are easier to detect. For better stealth, use a larger image or hide less.")
 
         static func usage(used: String, total: String) -> LocalizedStringResource {
             LocalizedStringResource("\(used) of \(total) used")
@@ -165,7 +184,7 @@ nonisolated enum L10n {
 
     enum Encryption {
         static let none        = LocalizedStringResource("No encryption")
-        static let descNone    = LocalizedStringResource("Data is embedded as-is — anyone can extract it.")
+        static let descNone    = LocalizedStringResource("Data is embedded as-is with a visible marker — anyone can find and extract it.")
         static let descAES     = LocalizedStringResource("Industry standard with hardware acceleration on iPhone.")
         static let descChaCha  = LocalizedStringResource("Modern cipher, efficient without AES hardware.")
         static let noteChaCha  = LocalizedStringResource("On Android available from API 28 (Android 9); below — via Tink/Conscrypt.")
@@ -200,7 +219,9 @@ nonisolated enum L10n {
         static let headerCorrupted    = LocalizedStringResource("Header is corrupted")
         static let unsupportedAlgo    = LocalizedStringResource("Unsupported algorithm")
         static let wrongPassword      = LocalizedStringResource("Wrong password or data is corrupted")
+        static let wrongPasswordOrNoData = LocalizedStringResource("Wrong password, or this image has no hidden data. Images sent as photos through messengers lose it.")
         static let passwordRequired   = LocalizedStringResource("Enter a password or turn off encryption")
+        static let passwordsDontMatch = LocalizedStringResource("The passwords don't match. Nothing was embedded.")
         static let compressionFailed  = LocalizedStringResource("Failed to compress data")
         static let decompressionFailed = LocalizedStringResource("Failed to decompress data")
         static let encryptionFailed   = LocalizedStringResource("Failed to encrypt data")

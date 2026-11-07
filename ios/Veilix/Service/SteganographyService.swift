@@ -39,8 +39,8 @@ enum SteganographyService {
         var hasHiddenData: Bool
         var encryption: EncryptionAlgorithm?
         var compression: CompressionAlgorithm?
-        /// Random per-embed value from the header. Identifies "this image" for
-        /// the decode back-off without touching the payload.
+        /// Identifies "this image" for the decode back-off: the header's salt,
+        /// or the bytes a v4 salt would occupy when no header is readable.
         var salt: Data?
         var requiresPassword: Bool { encryption?.requiresPassword ?? false }
     }
@@ -84,66 +84,24 @@ enum SteganographyService {
         }
         let compressed = try CompressionService.compress(messageData, using: options.compression)
 
-        // 2) encrypt
-        let salt = CryptoService.randomBytes(count: CryptoService.saltSize)
-        let nonce: Data
-        let encrypted: Data
-        switch options.encryption {
-        case .none:
-            nonce = Data(count: CryptoService.nonceSize)
-            encrypted = compressed
-        case .aesGCM, .chaChaPoly:
-            nonce = CryptoService.randomBytes(count: CryptoService.nonceSize)
-            let key = try CryptoService.deriveKey(
-                password: options.password,
-                salt: salt,
-                info: "veilix.enc.v1",
-                version: PayloadHeader.currentVersion
-            )
-            encrypted = try CryptoService.encrypt(
+        // 2) embed: hidden format with a password, marked format without one
+        if options.encryption.requiresPassword {
+            try StealthFormat.embed(
                 compressed,
-                algorithm: options.encryption,
-                key: key,
-                nonce: nonce
+                encryption: options.encryption,
+                compression: options.compression,
+                password: options.password,
+                into: &pixels,
+                rgbCount: rgbCount
+            )
+        } else {
+            try embedMarked(
+                compressed,
+                compression: options.compression,
+                into: &pixels,
+                rgbCount: rgbCount
             )
         }
-
-        // 3) capacity check
-        let bodyBitCount = encrypted.count * 8
-        let bodyCapacity = rgbCount - PayloadHeader.bitSize
-        if bodyBitCount > bodyCapacity * 9 / 10 {
-            // keep some slack so rejection sampling stays fast
-            throw StegoError.messageTooLarge
-        }
-
-        // 4) build & embed header (deterministic, sequential)
-        let header = PayloadHeader(
-            version: PayloadHeader.currentVersion,
-            encryption: options.encryption,
-            compression: options.compression,
-            salt: salt,
-            nonce: nonce,
-            bodyLength: UInt32(encrypted.count)
-        )
-        let headerData = PayloadCodec.encode(header)
-        embedSequential(bits: bits(of: headerData), into: &pixels, startOffset: 0)
-
-        // 5) embed body at pseudo-random positions. Without encryption the
-        // recipient is never asked for a password, so a password left in the
-        // (hidden) field must not influence where the bits go.
-        let seed = try CryptoService.deriveSeed(
-            password: options.encryption.requiresPassword ? options.password : "",
-            salt: salt,
-            version: PayloadHeader.currentVersion
-        )
-        let bodyBits = bits(of: encrypted)
-        embedRandom(
-            bits: bodyBits,
-            into: &pixels,
-            rgbCount: rgbCount,
-            reservedPrefix: PayloadHeader.bitSize,
-            seed: seed
-        )
 
         // Use scale 1 — the prepared image was rendered at 1x, and we want the
         // resulting UIImage's point-size to match its pixel-size so export
@@ -158,6 +116,47 @@ enum SteganographyService {
         }
         try verifyExportRoundTrip(of: out, expected: pixels)
         return out
+    }
+
+    /// Format v3 for payloads without a password. Nothing protects these and
+    /// anyone may read them, so the header stays readable: it is how the
+    /// recipient's app finds the data without being given anything.
+    nonisolated private static func embedMarked(
+        _ body: Data,
+        compression: CompressionAlgorithm,
+        into pixels: inout [UInt8],
+        rgbCount: Int
+    ) throws {
+        // Keep some slack so rejection sampling stays fast.
+        guard body.count * 8 <= (rgbCount - PayloadHeader.bitSize) * 9 / 10 else {
+            throw StegoError.messageTooLarge
+        }
+
+        let salt = CryptoService.randomBytes(count: CryptoService.saltSize)
+        let header = PayloadHeader(
+            version: PayloadHeader.currentVersion,
+            encryption: .none,
+            compression: compression,
+            salt: salt,
+            nonce: Data(count: CryptoService.nonceSize),
+            bodyLength: UInt32(body.count)
+        )
+        embedSequential(bits: bits(of: PayloadCodec.encode(header)), into: &pixels, startOffset: 0)
+
+        // The recipient is never asked for a password here, so positions are
+        // always keyed to the empty one.
+        let seed = try CryptoService.deriveSeed(
+            password: "",
+            salt: salt,
+            version: PayloadHeader.currentVersion
+        )
+        embedRandom(
+            bits: bits(of: body),
+            into: &pixels,
+            rgbCount: rgbCount,
+            reservedPrefix: PayloadHeader.bitSize,
+            seed: seed
+        )
     }
 
     /// Composites any transparency onto white and makes every pixel opaque.
@@ -222,7 +221,28 @@ enum SteganographyService {
             bitCount: PayloadHeader.bitSize
         )
         let headerData = bytes(fromBits: headerBits)
-        let header = try PayloadCodec.decode(headerData)
+        let header: PayloadHeader
+        do {
+            header = try PayloadCodec.decode(headerData)
+        } catch StegoError.unsupportedVersion(let version) {
+            throw StegoError.unsupportedVersion(version)
+        } catch StegoError.unsupportedAlgorithm {
+            throw StegoError.unsupportedAlgorithm
+        } catch {
+            // No readable header: either nothing is here or it's a v4 payload,
+            // and only the password can tell which.
+            guard !password.isEmpty else { throw error }
+            let extracted = try StealthFormat.extract(
+                from: pixels,
+                rgbCount: rgbCount,
+                password: password
+            )
+            let message = try CompressionService.decompress(
+                extracted.plaintext,
+                using: extracted.compression
+            )
+            return try PayloadEnvelope.decode(message)
+        }
 
         if header.encryption.requiresPassword && password.isEmpty {
             throw StegoError.passwordRequired
@@ -341,7 +361,12 @@ enum SteganographyService {
         )
         let headerData = bytes(fromBits: headerBits)
         guard let header = try? PayloadCodec.decode(headerData) else {
-            return ProbeResult(hasHiddenData: false, encryption: nil, compression: nil)
+            return ProbeResult(
+                hasHiddenData: false,
+                encryption: nil,
+                compression: nil,
+                salt: StealthFormat.candidateSalt(in: raw.data, rgbCount: rgbCount)
+            )
         }
         return ProbeResult(
             hasHiddenData: true,
@@ -354,7 +379,7 @@ enum SteganographyService {
     // MARK: - LSB primitives (RGB-only, alpha skipped)
 
     @inline(__always)
-    nonisolated private static func byteIndex(forRGBOffset offset: Int) -> Int {
+    nonisolated static func byteIndex(forRGBOffset offset: Int) -> Int {
         let pixel = offset / 3
         let channel = offset % 3
         return pixel * 4 + channel
@@ -454,26 +479,5 @@ enum SteganographyService {
             out[i] = pixels[idx] & 1
         }
         return out
-    }
-}
-
-/// Tracks which carrier positions are taken, one bit per position. A
-/// `Set<Int>` of the same positions needs over 500 MB for a full 12 MP image.
-/// The membership answers are identical, so the embedding order — and with it
-/// the image format — stays the same.
-nonisolated private struct PositionSet {
-    private var words: [UInt64]
-
-    init(count: Int) {
-        words = [UInt64](repeating: 0, count: count / 64 + 1)
-    }
-
-    /// Returns `true` if the position was free and is now taken.
-    @inline(__always)
-    mutating func insert(_ position: Int) -> Bool {
-        let mask = UInt64(1) << UInt64(position & 63)
-        guard words[position >> 6] & mask == 0 else { return false }
-        words[position >> 6] |= mask
-        return true
     }
 }

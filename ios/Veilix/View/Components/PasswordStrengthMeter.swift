@@ -2,8 +2,8 @@
 //  PasswordStrengthMeter.swift
 //  Veilix
 //
-//  Lightweight informational meter — does NOT block weak passwords. Estimates
-//  Shannon entropy from length × log2(charset size), bucketed into four tiers.
+//  Lightweight informational meter — does NOT block weak passwords. Shows
+//  `PasswordStrength`'s estimate, bucketed into four tiers.
 //
 
 import SwiftUI
@@ -71,25 +71,11 @@ struct PasswordStrengthMeter: View {
     }
 
     private var strength: Strength {
-        let bits = entropyBits(of: password)
-        switch bits {
+        switch PasswordStrength.estimatedBits(password) {
         case ..<35:  return .weak
         case ..<60:  return .fair
         case ..<90:  return .strong
         default:     return .excellent
         }
-    }
-
-    /// Conservative entropy estimate: charset size × length, in bits.
-    /// Doesn't penalize repeats or dictionary matches — that's zxcvbn territory.
-    private func entropyBits(of pw: String) -> Double {
-        guard !pw.isEmpty else { return 0 }
-        var charset = 0
-        if pw.contains(where: \.isLowercase) { charset += 26 }
-        if pw.contains(where: \.isUppercase) { charset += 26 }
-        if pw.contains(where: \.isNumber)    { charset += 10 }
-        if pw.contains(where: { !$0.isLetter && !$0.isNumber }) { charset += 32 }
-        guard charset > 1 else { return 0 }
-        return Double(pw.count) * log2(Double(charset))
     }
 }

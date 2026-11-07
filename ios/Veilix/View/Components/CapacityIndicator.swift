@@ -23,6 +23,14 @@ struct CapacityIndicator: View {
     /// there's no message yet (avg unknown).
     let approxCharsRemaining: Int?
 
+    /// Whether the embed is meant to stay undetected. Without a password the
+    /// image carries a readable marker, so fill level doesn't matter.
+    var warnsAboutDetectability = false
+
+    /// Capacity is 90% of all carrier bits, so this is roughly 10% of them —
+    /// past it, statistical detection gets noticeably easier.
+    private static let detectableRatio = 0.11
+
     private var ratio: Double {
         guard capacityBytes > 0 else { return 0 }
         return Double(usedBytes) / Double(capacityBytes)
@@ -67,6 +75,13 @@ struct CapacityIndicator: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
+            }
+
+            if warnsAboutDetectability, ratio > Self.detectableRatio, ratio <= 1 {
+                Text(L10n.Capacity.detectable)
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

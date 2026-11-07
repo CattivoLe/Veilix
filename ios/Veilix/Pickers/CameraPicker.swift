@@ -11,8 +11,8 @@
 import SwiftUI
 
 struct CameraPicker: UIViewControllerRepresentable {
-    @Binding var image: UIImage?
     @Binding var isPresented: Bool
+    let onPick: (PickedImage) -> Void
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
@@ -41,7 +41,7 @@ extension CameraPicker {
             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
         ) {
             if let image = info[.originalImage] as? UIImage {
-                parent.image = image
+                parent.onPick(PickedImage(image: image, format: .camera))
             }
             parent.isPresented = false
         }

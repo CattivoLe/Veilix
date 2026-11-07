@@ -12,6 +12,7 @@ import AVFoundation
 struct MainView: View {
     // Image inputs / outputs
     @State private var selectedImage: UIImage?
+    @State private var selectedImageFormat: ImageSourceFormat = .unknown
     @State private var encodedImage: UIImage?
 
     // Text / attachment input
@@ -36,7 +37,14 @@ struct MainView: View {
     @State private var compression: CompressionAlgorithm = .zlib
     @AppStorage(AppStorageKeys.imageSizePolicy) private var imageSizeRaw: Int = ImageSizePolicy.standard.rawValue
     @State private var password: String = ""
+    @State private var isPasswordVisible = false
     @State private var settingsExpanded: Bool = true
+
+    // A typo in a hidden password would make the message unrecoverable, so it's
+    // typed twice unless the user could see it or it was generated.
+    @State private var showPasswordConfirmation = false
+    @State private var repeatedPassword = ""
+    @State private var confirmedPassword: String?
 
     // Probed metadata of the currently-selected image
     @State private var probe: SteganographyService.ProbeResult?
@@ -169,8 +177,10 @@ struct MainView: View {
                     compression: $compression,
                     imageSize: imageSizeBinding,
                     password: $password,
+                    isPasswordVisible: $isPasswordVisible,
                     focus: $focusedField,
                     isExpanded: $settingsExpanded,
+                    onGeneratePassword: generatePassword,
                     probe: probe
                 )
                 .tourTarget(.settingsCard)
@@ -189,18 +199,20 @@ struct MainView: View {
                         CapacityIndicator(
                             usedBytes: usedBytes,
                             capacityBytes: capacityBytes,
-                            approxCharsRemaining: approxCharsRemaining
+                            approxCharsRemaining: approxCharsRemaining,
+                            warnsAboutDetectability: encryption.requiresPassword
                         )
                     }
                 }
 
                 ActionButtons(
                     canEncode: canEncode,
-                    canDecode: probe?.hasHiddenData == true,
-                    decryptDisabled: ((probe?.requiresPassword ?? false) && password.isEmpty) || isDecodeLocked,
+                    canDecode: probe?.hasHiddenData == true || mayHoldProtectedData,
+                    decryptDisabled: decodeNeedsPassword && password.isEmpty || isDecodeLocked,
+                    decodeHint: decodeHint,
                     isLoading: isLoading,
                     embedLabel: attachedFile != nil ? L10n.Action.embedFile : L10n.Action.embedText,
-                    onEncode: { Task { await encodeMessage() } },
+                    onEncode: embedTapped,
                     onDecode: { decryptTapped() }
                 )
                 .tourTarget(.actionButtons)
@@ -221,6 +233,20 @@ struct MainView: View {
                 if encodedImage != nil {
                     Button(L10n.Action.exportImage, action: exportTapped)
                         .buttonStyle(ExportActionStyle())
+
+                    VStack(spacing: 6) {
+                        Button(L10n.Action.shareZip) {
+                            focusedField = nil
+                            Task { await presentShareSheet(asZip: true) }
+                        }
+                        .buttonStyle(ExportActionStyle())
+
+                        Text(L10n.Export.zipHint)
+                            .font(.caption)
+                            .foregroundStyle(BrandColors.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .padding()
@@ -230,16 +256,16 @@ struct MainView: View {
         .scrollBounceBehavior(.basedOnSize)
         .overlay { LoadingOverlay(isVisible: isLoading, title: loadingTitle) }
         .sheet(isPresented: $showPhotoPicker) {
-            PhotoLibraryPicker(image: $selectedImage, isPresented: $showPhotoPicker) { msg in
+            PhotoLibraryPicker(isPresented: $showPhotoPicker, onPick: use) { msg in
                 statusBanner = .error(text: msg)
             }
         }
         .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker(image: $selectedImage, isPresented: $showCamera)
+            CameraPicker(isPresented: $showCamera, onPick: use)
                 .ignoresSafeArea()
         }
         .sheet(isPresented: $showFiles) {
-            FileImagePicker(image: $selectedImage, isPresented: $showFiles) { msg in
+            FileImagePicker(isPresented: $showFiles, onPick: use) { msg in
                 statusBanner = .error(text: msg)
             }
         }
@@ -264,6 +290,13 @@ struct MainView: View {
                     Task { await presentShareSheet() }
                 }
             )
+        }
+        .alert(Text(L10n.Field.repeatPassword), isPresented: $showPasswordConfirmation) {
+            SecureField(String(localized: L10n.Field.password), text: $repeatedPassword)
+            Button(L10n.Export.cancel, role: .cancel) { repeatedPassword = "" }
+            Button(L10n.Export.continue, action: passwordRepeated)
+        } message: {
+            Text(L10n.Field.repeatPasswordReason)
         }
         .scrollDismissesKeyboard(.interactively)
         .onTapGesture { focusedField = nil }
@@ -331,6 +364,33 @@ struct MainView: View {
         case nil:
             EmptyView()
         }
+    }
+
+    /// An image with no readable marker, while the user isn't composing anything
+    /// of their own. Decode-side guidance would only compete with embedding then.
+    private var isIdleOnUnmarkedImage: Bool {
+        probe?.hasHiddenData == false
+            && message.isEmpty
+            && attachedFile == nil
+            && extractedPayload == nil
+    }
+
+    /// A password-protected image gives no sign of what it holds, so any image
+    /// in a format that could carry data might be one.
+    private var mayHoldProtectedData: Bool {
+        isIdleOnUnmarkedImage
+            && encryption.requiresPassword
+            && selectedImageFormat.canCarryData
+    }
+
+    private var decodeHint: LocalizedStringResource? {
+        guard isIdleOnUnmarkedImage else { return nil }
+        if mayHoldProtectedData { return L10n.Status.stealthHint }
+        return selectedImageFormat.lossyName.map(L10n.Status.cannotCarryData)
+    }
+
+    private var decodeNeedsPassword: Bool {
+        probe?.hasHiddenData != true || probe?.requiresPassword == true
     }
 
     private var canEncode: Bool {
@@ -408,9 +468,10 @@ struct MainView: View {
     }
 
     /// PNG-encodes the image off the main thread and shares the result as a
-    /// `.png` file URL so AirDrop/Files/Mail preserve the bytes exactly. A
-    /// loader is shown because pngData() on a 2048-edge image is ~50–100 ms.
-    private func presentShareSheet() async {
+    /// file URL so AirDrop/Files/Mail preserve the bytes exactly. A loader is
+    /// shown because pngData() on a 2048-edge image is ~50–100 ms. Messengers
+    /// recompress images, so for them the PNG goes inside a ZIP.
+    private func presentShareSheet(asZip: Bool = false) async {
         guard let image = encodedImage else { return }
 
         loadingTitle = L10n.Action.preparingExport
@@ -418,8 +479,18 @@ struct MainView: View {
         defer { isLoading = false }
 
         let url: URL? = await Task.detached(priority: .userInitiated) { () -> URL? in
-            guard let data = image.pngData() else { return nil }
-            return try? TempExportStore.write(data, fileName: "veilix-export.png")
+            guard let png = image.pngData() else { return nil }
+            let pngName = TempExportStore.neutralFileName(extension: "png")
+            guard asZip else {
+                return try? TempExportStore.write(png, fileName: pngName)
+            }
+            guard let zip = ZipArchive.makeStored(fileName: pngName, contents: png) else {
+                return nil
+            }
+            return try? TempExportStore.write(
+                zip,
+                fileName: TempExportStore.neutralFileName(extension: "zip")
+            )
         }.value
 
         guard let url else {
@@ -453,12 +524,12 @@ struct MainView: View {
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
 
-            let image: UIImage? = (try? Data(contentsOf: url)).flatMap(UIImage.init(data:))
+            let picked = (try? Data(contentsOf: url)).flatMap(PickedImage.init(data:))
 
             await MainActor.run {
                 isLoading = false
-                if let image {
-                    selectedImage = image
+                if let picked {
+                    use(picked)
                 } else {
                     statusBanner = .error(L10n.Error.imageDecodeFailed)
                 }
@@ -540,6 +611,45 @@ struct MainView: View {
 
     // MARK: - Actions
 
+    private func generatePassword() {
+        let generated = PasswordGenerator.generate()
+        password = generated
+        confirmedPassword = generated
+        // Shown so it can be read and copied, because nobody else knows it yet.
+        isPasswordVisible = true
+        statusBanner = .info(L10n.Status.savePassword)
+    }
+
+    private func embedTapped() {
+        focusedField = nil
+        let needsConfirmation = encryption.requiresPassword
+            && !password.isEmpty
+            && !isPasswordVisible
+            && password != confirmedPassword
+        if needsConfirmation {
+            repeatedPassword = ""
+            showPasswordConfirmation = true
+        } else {
+            Task { await encodeMessage() }
+        }
+    }
+
+    private func passwordRepeated() {
+        let matches = repeatedPassword == password
+        repeatedPassword = ""
+        guard matches else {
+            statusBanner = .error(L10n.Error.passwordsDontMatch)
+            return
+        }
+        confirmedPassword = password
+        Task { await encodeMessage() }
+    }
+
+    private func use(_ picked: PickedImage) {
+        selectedImageFormat = picked.format
+        selectedImage = picked.image
+    }
+
     private func handleNewImage(_ image: UIImage?) {
         // Reset per-image state. The decode back-off is keyed by image, so it
         // needs no reset here and returns if the same image is picked again.
@@ -559,12 +669,13 @@ struct MainView: View {
             probe = result
             if result.hasHiddenData, let enc = result.encryption, enc.requiresPassword {
                 statusBanner = .info(L10n.Status.enterPassword)
-                // Auto-expand settings so the password field is reachable
-                // without an extra tap (it lives inside SettingsCard).
-                if !settingsExpanded {
-                    withAnimation(.snappy(duration: 0.2)) {
-                        settingsExpanded = true
-                    }
+            }
+            // Auto-expand settings so the password field is reachable without
+            // an extra tap (it lives inside SettingsCard). Any image without a
+            // readable marker may be a protected one, so that includes those.
+            if result.requiresPassword || !result.hasHiddenData, !settingsExpanded {
+                withAnimation(.snappy(duration: 0.2)) {
+                    settingsExpanded = true
                 }
             }
         }
@@ -597,7 +708,13 @@ struct MainView: View {
             message = ""
             attachedFile = nil
             statusBanner = .success(L10n.Status.doneEmbedded)
-            probe = await SteganographyService.probe(result)
+            // A protected image can't be recognized by reading it, but here we
+            // know what was just embedded.
+            var embedded = await SteganographyService.probe(result)
+            embedded.hasHiddenData = true
+            embedded.encryption = encryption
+            embedded.compression = compression
+            probe = embedded
             withAnimation(.snappy(duration: 0.2)) {
                 settingsExpanded = false
             }
@@ -630,6 +747,9 @@ struct MainView: View {
             || attachedFile != nil || extractedPayload != nil
         guard hadSecrets else { return }
         password = ""
+        confirmedPassword = nil
+        repeatedPassword = ""
+        isPasswordVisible = false
         message = ""
         attachedFile = nil
         extractedPayload = nil
@@ -664,7 +784,9 @@ struct MainView: View {
             statusBanner = .info(L10n.Error.noHiddenData)
         } catch StegoError.wrongPasswordOrCorrupted {
             applyDecodeFailure()
-            statusBanner = .error(L10n.Error.wrongPassword)
+            statusBanner = .error(
+                probe?.hasHiddenData == true ? L10n.Error.wrongPassword : L10n.Error.wrongPasswordOrNoData
+            )
         } catch let error as StegoError {
             statusBanner = .error(text: error.localizedDescription)
         } catch {

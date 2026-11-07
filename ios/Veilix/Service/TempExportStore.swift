@@ -16,6 +16,12 @@ nonisolated enum TempExportStore {
             .appendingPathComponent("veilix-exports", isDirectory: true)
     }
 
+    /// A file name like a camera's. The file leaves the device and its name
+    /// travels with it, so it mustn't announce what made the image.
+    static func neutralFileName(extension fileExtension: String) -> String {
+        "IMG_\(Int.random(in: 1000...9999)).\(fileExtension)"
+    }
+
     /// `fileName` must already be a single path component — see
     /// `PayloadEnvelope.sanitizedFileName`.
     static func write(_ data: Data, fileName: String) throws -> URL {

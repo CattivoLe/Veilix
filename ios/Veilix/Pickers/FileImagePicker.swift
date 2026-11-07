@@ -9,8 +9,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct FileImagePicker: UIViewControllerRepresentable {
-    @Binding var image: UIImage?
     @Binding var isPresented: Bool
+    let onPick: (PickedImage) -> Void
 
     var onError: ((String) -> Void)? = nil
 
@@ -20,7 +20,7 @@ struct FileImagePicker: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let picker = UIDocumentPickerViewController(
-            forOpeningContentTypes: [.image],
+            forOpeningContentTypes: [.image, .zip],
             asCopy: true
         )
         picker.delegate = context.coordinator
@@ -52,12 +52,12 @@ extension FileImagePicker {
                 }
             }
 
-            let loaded: UIImage?
+            let loaded: PickedImage?
             let failure: String?
             do {
                 let data = try Data(contentsOf: url)
-                if let image = UIImage(data: data) {
-                    loaded = image
+                if let picked = PickedImage(data: data) {
+                    loaded = picked
                     failure = nil
                 } else {
                     loaded = nil
@@ -69,7 +69,7 @@ extension FileImagePicker {
             }
 
             Task { @MainActor [parent] in
-                if let loaded { parent.image = loaded }
+                if let loaded { parent.onPick(loaded) }
                 else if let failure { parent.onError?(failure) }
             }
         }

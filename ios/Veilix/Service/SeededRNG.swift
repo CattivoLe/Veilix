@@ -28,3 +28,24 @@ nonisolated struct SplitMix64: RandomNumberGenerator {
         Int(next() % UInt64(upper))
     }
 }
+
+/// Tracks which carrier positions are taken, one bit per position. A
+/// `Set<Int>` of the same positions needs over 500 MB for a full 12 MP image.
+/// The membership answers are identical, so the embedding order — and with it
+/// the image format — stays the same.
+nonisolated struct PositionSet {
+    private var words: [UInt64]
+
+    init(count: Int) {
+        words = [UInt64](repeating: 0, count: count / 64 + 1)
+    }
+
+    /// Returns `true` if the position was free and is now taken.
+    @inline(__always)
+    mutating func insert(_ position: Int) -> Bool {
+        let mask = UInt64(1) << UInt64(position & 63)
+        guard words[position >> 6] & mask == 0 else { return false }
+        words[position >> 6] |= mask
+        return true
+    }
+}
