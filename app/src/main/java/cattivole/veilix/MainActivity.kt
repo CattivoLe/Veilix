@@ -35,7 +35,10 @@ class MainActivity : ComponentActivity() {
             override fun onStop(owner: LifecycleOwner) = vm.onAppBackgrounded()
             override fun onStart(owner: LifecycleOwner) = vm.onAppForegrounded()
         })
-        handleIncomingIntent(intent)
+        // Only on a fresh start: after a configuration change (the system
+        // theme switching, rotation) the same intent comes back here and
+        // would reload the image over the user's work.
+        if (savedInstanceState == null) handleIncomingIntent(intent)
         setContent {
             VeilixTheme {
                 MainScreen(vm = vm)
