@@ -114,7 +114,10 @@ final class ProStore: ObservableObject {
 
     private func refreshAppTransaction() async {
         if case .verified(let app)? = try? await AppTransaction.shared {
-            originalPurchaseDate = app.originalPurchaseDate
+            // Outside the App Store (Xcode, sandbox, TestFlight) the original
+            // purchase date is a placeholder far in the past, which would
+            // unlock Pro for every tester.
+            originalPurchaseDate = app.environment == .production ? app.originalPurchaseDate : nil
             checkedAppTransaction = true
         }
         updateUnlocked()

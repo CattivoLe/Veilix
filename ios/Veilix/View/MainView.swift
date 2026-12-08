@@ -38,6 +38,8 @@ struct MainView: View {
     @State private var showProSheet = false
     /// Record was tapped without Pro; the recording sheet opens once Pro arrives.
     @State private var voiceAfterPro = false
+    /// Between the tap on Record and the sheet: Pro and permission checks.
+    @State private var isOpeningVoice = false
 
     struct AttachedFile: Equatable {
         let name: String
@@ -706,8 +708,19 @@ struct MainView: View {
 
     private func recordVoiceTapped() {
         focusedField = nil
+        // The checks below can wait on the App Store; a second tap meanwhile
+        // must not start a second recording sheet.
+        guard !isOpeningVoice, voiceNote == nil else { return }
+        isOpeningVoice = true
         Task {
-            guard await pro.ensureAccess() else {
+            defer { isOpeningVoice = false }
+            if !pro.isUnlocked {
+                loadingTitle = L10n.Status.processing
+                isLoading = true
+            }
+            let allowed = await pro.ensureAccess()
+            isLoading = false
+            guard allowed else {
                 voiceAfterPro = true
                 showProSheet = true
                 return
@@ -742,6 +755,7 @@ struct MainView: View {
 
     private func openVoiceNote(existing: VoiceRecorder.Recording?) {
         focusedField = nil
+        guard voiceNote == nil else { return }
         voiceNote = VoiceNoteModel(
             capacityBytes: capacityBytes,
             requiresPassword: encryption.requiresPassword,
