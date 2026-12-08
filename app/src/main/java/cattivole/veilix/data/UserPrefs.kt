@@ -42,6 +42,16 @@ class UserPrefs(context: Context) {
         get() = sp.getLong(KEY_DECODE_LAST_FAILURE_MS, 0L)
         set(value) { sp.edit().putLong(KEY_DECODE_LAST_FAILURE_MS, value).apply() }
 
+    /** Long edge of a photo recompressed for attaching. Checked by the caller. */
+    var photoAttachmentMaxEdge: Int
+        get() = sp.getInt(KEY_PHOTO_ATTACHMENT_MAX_EDGE, 0)
+        set(value) { sp.edit().putInt(KEY_PHOTO_ATTACHMENT_MAX_EDGE, value).apply() }
+
+    /** JPEG quality in percent for an attached photo. Checked by the caller. */
+    var photoAttachmentQuality: Int
+        get() = sp.getInt(KEY_PHOTO_ATTACHMENT_QUALITY, 0)
+        set(value) { sp.edit().putInt(KEY_PHOTO_ATTACHMENT_QUALITY, value).apply() }
+
     var hasSeenOnboarding: Boolean
         get() = sp.getBoolean(KEY_HAS_SEEN_ONBOARDING, false)
         set(value) { sp.edit().putBoolean(KEY_HAS_SEEN_ONBOARDING, value).apply() }
@@ -55,5 +65,7 @@ class UserPrefs(context: Context) {
         private const val KEY_HAS_SEEN_ONBOARDING   = "hasSeenOnboarding"
         private const val KEY_DECODE_FAILURE_IMAGE_ID = "decodeFailureImageId"
         private const val KEY_DECODE_LAST_FAILURE_MS  = "decodeLastFailureMs"
+        private const val KEY_PHOTO_ATTACHMENT_MAX_EDGE = "photoAttachmentMaxEdge"
+        private const val KEY_PHOTO_ATTACHMENT_QUALITY  = "photoAttachmentQuality"
     }
 }
