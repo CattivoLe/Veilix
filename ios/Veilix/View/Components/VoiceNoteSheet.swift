@@ -128,7 +128,7 @@ struct VoiceNoteSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: DS.Spacing.xl) {
                     switch model.phase {
                     case .ready:
                         readyContent
@@ -147,33 +147,38 @@ struct VoiceNoteSheet: View {
                     if let message = model.message {
                         Text(message)
                             .font(.footnote)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(DS.Palette.warning)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(20)
+                .padding(DS.Spacing.xl)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .background(BrandColors.surface)
+            .background(AppBackground())
             .navigationTitle(Text(L10n.Voice.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.Export.cancel, action: onCancel)
+                    // Icons keep the toolbar narrow so long titles (ru, sr)
+                    // fit; the text stays as the VoiceOver label.
+                    Button(action: onCancel) {
+                        Label(L10n.Export.cancel, systemImage: Icons.close)
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L10n.Photo.confirm) {
+                    Button {
                         if let recording = model.recording { onAttach(recording) }
+                    } label: {
+                        Label(L10n.Photo.confirm, systemImage: Icons.confirm)
                     }
                     .disabled(!model.canAttach)
                 }
             }
         }
-        .tint(BrandColors.cyan)
+        .tint(DS.Palette.accent)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(BrandColors.surface)
-        .preferredColorScheme(.dark)
+        .dsSheetBackground()
         .interactiveDismissDisabled(model.phase == .recording || model.phase == .processing)
     }
 
@@ -192,7 +197,6 @@ struct VoiceNoteSheet: View {
             }
             .buttonStyle(PrimaryActionStyle())
             .disabled(!model.canRecord)
-            .opacity(model.canRecord ? 1 : 0.55)
         }
     }
 
@@ -201,23 +205,23 @@ struct VoiceNoteSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             if model.capacityBytes == 0 {
                 Text(L10n.Voice.upTo(VoiceNoteBudget.formatted(TimeInterval(model.maxSeconds))))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(BrandColors.textPrimary)
+                    .font(DS.Typography.sheetTitle)
+                    .foregroundStyle(DS.Palette.textPrimary)
                 Text(L10n.Voice.noCarrierHint)
                     .font(.footnote)
-                    .foregroundStyle(BrandColors.textSecondary)
+                    .foregroundStyle(DS.Palette.textSecondary)
             } else if !model.canRecord {
                 Text(L10n.Photo.doesNotFit)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.red)
+                    .font(DS.Typography.sheetTitle)
+                    .foregroundStyle(DS.Palette.danger)
             } else {
                 Text(L10n.Voice.fitsUpTo(VoiceNoteBudget.formatted(TimeInterval(model.maxSeconds))))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(BrandColors.textPrimary)
+                    .font(DS.Typography.sheetTitle)
+                    .foregroundStyle(DS.Palette.textPrimary)
                 if let quiet = model.quietSeconds {
                     Text(L10n.Voice.quietUpTo(VoiceNoteBudget.formatted(TimeInterval(quiet))))
                         .font(.callout)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(DS.Palette.warning)
                 }
             }
         }
@@ -248,18 +252,18 @@ struct VoiceNoteSheet: View {
                     Text(L10n.Photo.doesNotFit).fontWeight(.semibold)
                 }
                 .font(.callout)
-                .foregroundStyle(.red)
+                .foregroundStyle(DS.Palette.danger)
             } else {
                 let percent = max(1, Int((ratio * 100).rounded(.up)))
                 let detectable = model.requiresPassword && ratio > Constants.detectableFillRatio
                 Text(L10n.Photo.sizeWithShare(size, percent))
                     .font(.callout)
-                    .foregroundStyle(detectable ? .orange : BrandColors.textPrimary)
+                    .foregroundStyle(detectable ? DS.Palette.warning : DS.Palette.textPrimary)
             }
         } else {
             Text(verbatim: size)
                 .font(.callout)
-                .foregroundStyle(BrandColors.textPrimary)
+                .foregroundStyle(DS.Palette.textPrimary)
         }
     }
 }
@@ -283,10 +287,10 @@ private struct RecordingPanel: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: VoiceNoteBudget.formatted(recorder.elapsed))
                     .font(.system(size: 44, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(isPastQuiet ? .orange : BrandColors.textPrimary)
+                    .foregroundStyle(isPastQuiet ? DS.Palette.warning : DS.Palette.textPrimary)
                 Text(verbatim: "/ \(VoiceNoteBudget.formatted(TimeInterval(maxSeconds)))")
                     .font(.title3.monospacedDigit())
-                    .foregroundStyle(BrandColors.textSecondary)
+                    .foregroundStyle(DS.Palette.textSecondary)
                 Spacer()
             }
 
@@ -296,7 +300,7 @@ private struct RecordingPanel: View {
             if quietSeconds != nil {
                 Text(L10n.Voice.quietMark)
                     .font(.footnote)
-                    .foregroundStyle(isPastQuiet ? .orange : BrandColors.textSecondary)
+                    .foregroundStyle(isPastQuiet ? DS.Palette.warning : DS.Palette.textSecondary)
             }
 
             Button(action: onStop) {
@@ -304,7 +308,7 @@ private struct RecordingPanel: View {
                     Text(L10n.Voice.stop)
                 } icon: {
                     if isProcessing {
-                        ProgressView().tint(BrandColors.textPrimary)
+                        ProgressView().tint(DS.Palette.onAccent)
                     } else {
                         Image(systemName: Icons.stop)
                     }
@@ -318,7 +322,7 @@ private struct RecordingPanel: View {
     private var levelMeter: some View {
         GeometryReader { geo in
             Capsule()
-                .fill(BrandColors.cyan)
+                .fill(DS.Palette.accent)
                 .frame(width: max(6, geo.size.width * recorder.level))
                 .animation(.linear(duration: 0.1), value: recorder.level)
         }
@@ -331,13 +335,13 @@ private struct RecordingPanel: View {
             let width = geo.size.width
             let fraction = min(1, recorder.elapsed / Double(max(1, maxSeconds)))
             ZStack(alignment: .leading) {
-                Capsule().fill(BrandColors.surfaceElevated)
+                Capsule().fill(DS.Palette.track)
                 Capsule()
-                    .fill(isPastQuiet ? Color.orange : BrandColors.violet)
+                    .fill(isPastQuiet ? DS.Palette.warning : DS.Palette.accent)
                     .frame(width: width * fraction)
                 if let quietSeconds {
                     Rectangle()
-                        .fill(Color.orange)
+                        .fill(DS.Palette.warning)
                         .frame(width: 2, height: 16)
                         .offset(x: width * min(1, Double(quietSeconds) / Double(max(1, maxSeconds))) - 1)
                 }

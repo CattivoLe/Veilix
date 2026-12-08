@@ -58,7 +58,7 @@
 		FABD1BED2FB8B499004F9A59 /* Exceptions for "Veilix" folder in "VeilixShare" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Extensions/BrandColors.swift,
+				Extensions/DesignTokens.swift,
 				Extensions/Constants.swift,
 				Extensions/Icons.swift,
 				Extensions/L10n.swift,
@@ -95,6 +95,7 @@
 				View/Components/PasswordStrengthMeter.swift,
 				View/Components/PrivacyCover.swift,
 				View/Components/StatusBanner.swift,
+				View/Components/Surface.swift,
 			);
 			target = FABD1BE02FB8B499004F9A59 /* VeilixShare */;
 		};

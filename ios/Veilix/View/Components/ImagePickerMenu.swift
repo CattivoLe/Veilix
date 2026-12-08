@@ -2,16 +2,18 @@
 //  ImagePickerMenu.swift
 //  Veilix
 //
-//  Fixed-size container with brand-styled placeholder. Avoids Button entirely
-//  (its press highlight in iOS 26 overdraws clipShape on the corners). The
-//  ZStack ensures the rounded background is always full-width, so a portrait
-//  image doesn't leave un-clipped gray "wings" on the sides.
+//  The carrier: an empty card that asks for an image, or the chosen image at
+//  full width with a round "Replace" button and, when the image carries hidden
+//  data, a lock tag. Tapping anywhere on it opens the source chooser. Avoids
+//  Button for the image itself (its press highlight in iOS 26 overdraws the
+//  clip shape on the corners).
 //
 
 import SwiftUI
 
 struct ImagePickerMenu: View {
     let displayedImage: UIImage?
+    var hasHiddenData = false
     let onPickPhoto: () -> Void
     let onTakePhoto: () -> Void
     let onPickFile: () -> Void
@@ -29,31 +31,29 @@ struct ImagePickerMenu: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle.dsCard)
+                    .overlay(RoundedRectangle.dsCard.strokeBorder(DS.Palette.surfaceStroke, lineWidth: 1))
+                    .overlay(alignment: .topTrailing) { replaceButton }
+                    .overlay(alignment: .bottomLeading) {
+                        if hasHiddenData {
+                            HiddenDataTag().padding(DS.Spacing.m)
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
             } else {
-                ZStack {
-                    BrandColors.surface
-                    Placeholder()
-                }
-                .frame(height: Constants.imageHeight)
-                .frame(maxWidth: .infinity)
+                Placeholder()
+                    .frame(height: DS.Size.carrierPlaceholder)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle.dsCard.fill(DS.Palette.surface))
+                    .overlay(
+                        RoundedRectangle.dsCard
+                            .strokeBorder(DS.Palette.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+                    )
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
-        .overlay(
-            RoundedRectangle(cornerRadius: Constants.cornerRadius)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            BrandColors.violet.opacity(0.45),
-                            BrandColors.cyan.opacity(0.25)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .contentShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+        .contentShape(RoundedRectangle.dsCard)
         .onTapGesture { showOptions = true }
         .confirmationDialog("", isPresented: $showOptions, titleVisibility: .hidden) {
             Button(L10n.Picker.fromGallery, action: onPickPhoto)
@@ -61,51 +61,38 @@ struct ImagePickerMenu: View {
             Button(L10n.Picker.loadFromFiles, action: onPickFile)
         }
     }
+
+    private var replaceButton: some View {
+        Button {
+            showOptions = true
+        } label: {
+            Image(systemName: Icons.replaceImage)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .background(.ultraThinMaterial, in: Circle())
+                .environment(\.colorScheme, .dark)
+        }
+        .buttonStyle(.plain)
+        .padding(DS.Spacing.m)
+        .accessibilityLabel(Text(L10n.Picker.replaceImage))
+    }
 }
 
 // MARK: - Placeholder
 
 private struct Placeholder: View {
     var body: some View {
-        ZStack {
-            VStack(spacing: 14) {
-                Image(systemName: "eye")
-                    .font(.system(size: 38, weight: .light))
-                    .foregroundStyle(BrandColors.accentGradient)
-                    .shadow(color: BrandColors.violet.opacity(0.6), radius: 8)
+        VStack(spacing: DS.Spacing.m) {
+            Image(systemName: Icons.carrierPlaceholder)
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(DS.Palette.accent)
+                .frame(width: 56, height: 56)
+                .background(Circle().fill(DS.Palette.chip))
 
-                Text(L10n.Picker.chooseImage)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(BrandColors.textSecondary)
-            }
-        }
-    }
-}
-
-/// Grid of small squares transitioning violet → cyan, echoing the dissolve
-/// effect on the right of the app icon.
-private struct DissolveDots: View {
-    var body: some View {
-        Canvas { context, size in
-            let cols = 6, rows = 4
-            let cell: CGFloat = 6
-            let gap: CGFloat = 4
-            for r in 0..<rows {
-                for c in 0..<cols {
-                    // Drop fewer dots on the inner side, denser toward the
-                    // outer edge — mimics the icon's pixel dissolve gradient.
-                    let progress = Double(c) / Double(cols - 1)
-                    if progress < 0.35 && (r * 7 + c) % 3 == 0 { continue }
-                    let x = CGFloat(c) * (cell + gap)
-                    let y = CGFloat(r) * (cell + gap)
-                    let color = (c >= cols / 2 ? BrandColors.cyan : BrandColors.violet)
-                        .opacity(0.45 + progress * 0.5)
-                    context.fill(
-                        Path(CGRect(x: x, y: y, width: cell, height: cell)),
-                        with: .color(color)
-                    )
-                }
-            }
+            Text(L10n.Picker.chooseImage)
+                .font(DS.Typography.cardTitle)
+                .foregroundStyle(DS.Palette.textPrimary)
         }
     }
 }

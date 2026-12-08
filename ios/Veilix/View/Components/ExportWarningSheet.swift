@@ -15,49 +15,50 @@ struct ExportWarningSheet: View {
     let onContinue: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: DS.Spacing.l) {
             header
 
             Text(L10n.Export.warningBody)
                 .font(.subheadline)
-                .foregroundStyle(BrandColors.textSecondary)
+                .foregroundStyle(DS.Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Toggle(isOn: $dontShowAgain) {
                 Text(L10n.Export.dontShowAgain)
                     .font(.callout)
-                    .foregroundStyle(BrandColors.textPrimary)
+                    .foregroundStyle(DS.Palette.textPrimary)
             }
-            .tint(BrandColors.violet)
+            .tint(DS.Palette.accent)
 
             Spacer(minLength: 4)
 
             buttons
         }
-        .padding(24)
+        .padding(DS.Spacing.xxl)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(BrandColors.surface)
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
-        .presentationBackground(BrandColors.surface)
+        .dsSheetBackground()
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.Spacing.m) {
             Image(systemName: Icons.warning)
-                .font(.title2)
-                .foregroundStyle(BrandColors.accentGradient)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(DS.Palette.warning)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(DS.Palette.tint(DS.Palette.warning)))
 
             Text(L10n.Export.warningTitle)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(BrandColors.textPrimary)
+                .font(DS.Typography.sheetTitle)
+                .foregroundStyle(DS.Palette.textPrimary)
         }
     }
 
     private var buttons: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.Spacing.m) {
             Button(L10n.Export.cancel, action: onCancel)
-                .buttonStyle(ExportActionStyle())
+                .buttonStyle(SecondaryActionStyle(prominent: true))
 
             Button(L10n.Export.continue, action: onContinue)
                 .buttonStyle(PrimaryActionStyle())

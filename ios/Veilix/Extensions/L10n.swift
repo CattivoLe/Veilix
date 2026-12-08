@@ -20,6 +20,7 @@ nonisolated enum L10n {
         static let takePhoto     = LocalizedStringResource("Take a photo")
         static let loadFromFiles = LocalizedStringResource("Load from files")
         static let chooseImage   = LocalizedStringResource("Choose an image")
+        static let replaceImage  = LocalizedStringResource("Replace image")
     }
 
     // MARK: - Settings card
@@ -29,6 +30,8 @@ nonisolated enum L10n {
         static let encryption  = LocalizedStringResource("Encryption")
         static let compression = LocalizedStringResource("Compression")
         static let imageSize   = LocalizedStringResource("Image size")
+        /// Row label in the settings card: "Image size" wraps in ru/sr.
+        static let imageSizeShort = LocalizedStringResource("Size")
         static let imageSizeSummary = LocalizedStringResource("Limits the long edge before embedding. Bigger images carry more, but the exported PNG grows fast.")
     }
 
@@ -63,6 +66,17 @@ nonisolated enum L10n {
         static let clearResult = LocalizedStringResource("Clear result")
         static let clearMessage = LocalizedStringResource("Clear message")
         static let preparingExport = LocalizedStringResource("Preparing export…")
+    }
+
+    // MARK: - Message card
+
+    enum Message {
+        static let title = LocalizedStringResource("Message")
+        /// Attachment chips under the message field. Their VoiceOver labels
+        /// keep the longer "Attach file / Attach photo / Record voice".
+        static let file  = LocalizedStringResource("File")
+        static let photo = LocalizedStringResource("Photo")
+        static let voice = LocalizedStringResource("Voice")
     }
 
     // MARK: - Photo attachment
@@ -122,6 +136,8 @@ nonisolated enum L10n {
         static let alwaysFree = LocalizedStringResource("Extracting and listening are always free.")
         static let restore  = LocalizedStringResource("Restore purchases")
         static let unavailable = LocalizedStringResource("The App Store is unavailable. Try again later.")
+        /// Purchase button label while the price can't be loaded.
+        static let buyUnavailable = LocalizedStringResource("Purchase unavailable")
         static let pending  = LocalizedStringResource("The purchase is waiting for approval.")
         static let failed   = LocalizedStringResource("The purchase didn't go through.")
         static let nothingToRestore = LocalizedStringResource("No purchases to restore.")
@@ -168,7 +184,7 @@ nonisolated enum L10n {
     }
 
     enum Result {
-        static let label = LocalizedStringResource("Result:")
+        static let label = LocalizedStringResource("Hidden message")
     }
 
     // MARK: - Export warning

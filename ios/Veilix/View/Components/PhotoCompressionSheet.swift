@@ -160,7 +160,7 @@ struct PhotoCompressionSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: DS.Spacing.xl) {
                     previewCard
 
                     Label {
@@ -169,7 +169,7 @@ struct PhotoCompressionSheet: View {
                         Image(systemName: Icons.metadataRemoved)
                     }
                     .font(.footnote)
-                    .foregroundStyle(BrandColors.textSecondary)
+                    .foregroundStyle(DS.Palette.textSecondary)
 
                     edgeSection
                     qualitySection
@@ -178,51 +178,55 @@ struct PhotoCompressionSheet: View {
                     Button(L10n.Photo.fit, action: model.fit)
                         .buttonStyle(SecondaryActionStyle())
                         .disabled(!model.canFit)
-                        .opacity(model.canFit ? 1 : 0.55)
 
                     if model.fitFailed {
                         Text(L10n.Photo.doesNotFitMessage)
                             .font(.footnote)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(DS.Palette.warning)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(20)
+                .padding(DS.Spacing.xl)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .background(BrandColors.surface)
+            .background(AppBackground())
             .navigationTitle(Text(L10n.Photo.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.Export.cancel, action: onCancel)
+                    // Icons keep the toolbar narrow so long titles (ru, sr)
+                    // fit; the text stays as the VoiceOver label.
+                    Button(action: onCancel) {
+                        Label(L10n.Export.cancel, systemImage: Icons.close)
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L10n.Photo.confirm) {
+                    Button {
                         if let data = model.result { onAttach(model.settings, data) }
+                    } label: {
+                        Label(L10n.Photo.confirm, systemImage: Icons.confirm)
                     }
                     .disabled(!model.canAttach)
                 }
             }
         }
-        .tint(BrandColors.cyan)
+        .tint(DS.Palette.accent)
         .presentationDragIndicator(.visible)
-        .presentationBackground(BrandColors.surface)
-        .preferredColorScheme(.dark)
+        .dsSheetBackground()
     }
 
     // MARK: - Sections
 
     private var previewCard: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: Constants.cornerRadius)
-                .fill(BrandColors.surfaceElevated)
+            RoundedRectangle.dsField
+                .fill(DS.Palette.field)
 
             if let preview = model.preview {
                 Image(uiImage: preview)
                     .resizable()
                     .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+                    .clipShape(RoundedRectangle.dsField)
             } else if model.sourceUnreadable {
                 Label {
                     Text(L10n.Error.imageDecodeFailed)
@@ -230,12 +234,12 @@ struct PhotoCompressionSheet: View {
                     Image(systemName: Icons.warning)
                 }
                 .font(.callout)
-                .foregroundStyle(BrandColors.textSecondary)
+                .foregroundStyle(DS.Palette.textSecondary)
             }
 
             if model.isWorking {
                 ProgressView()
-                    .tint(BrandColors.textPrimary)
+                    .tint(DS.Palette.textPrimary)
                     .padding(12)
                     .background(.ultraThinMaterial, in: Circle())
             }
@@ -248,7 +252,7 @@ struct PhotoCompressionSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.Photo.size)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(BrandColors.textPrimary)
+                .foregroundStyle(DS.Palette.textPrimary)
 
             Picker(selection: Binding(
                 get: { model.settings.maxEdge },
@@ -269,11 +273,11 @@ struct PhotoCompressionSheet: View {
             HStack {
                 Text(L10n.Photo.quality)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(BrandColors.textPrimary)
+                    .foregroundStyle(DS.Palette.textPrimary)
                 Spacer()
                 Text(verbatim: "\(model.settings.quality) %")
                     .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(BrandColors.textSecondary)
+                    .foregroundStyle(DS.Palette.textSecondary)
             }
 
             Slider(
@@ -286,7 +290,7 @@ struct PhotoCompressionSheet: View {
             ) {
                 Text(L10n.Photo.quality)
             }
-            .tint(BrandColors.violet)
+            .tint(DS.Palette.accent)
         }
     }
 
@@ -303,18 +307,18 @@ struct PhotoCompressionSheet: View {
                         Text(L10n.Photo.doesNotFit).fontWeight(.semibold)
                     }
                     .font(.callout)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(DS.Palette.danger)
                 } else {
                     let percent = max(1, Int((ratio * 100).rounded(.up)))
                     let detectable = model.requiresPassword && ratio > Constants.detectableFillRatio
                     Text(L10n.Photo.sizeWithShare(size, percent))
                         .font(.callout)
-                        .foregroundStyle(detectable ? .orange : BrandColors.textPrimary)
+                        .foregroundStyle(detectable ? DS.Palette.warning : DS.Palette.textPrimary)
                 }
             } else {
                 Text(verbatim: size)
                     .font(.callout)
-                    .foregroundStyle(BrandColors.textPrimary)
+                    .foregroundStyle(DS.Palette.textPrimary)
             }
         }
     }

@@ -16,18 +16,18 @@ struct MessageField: View {
                 // Keeps secret text out of the keyboard's learned vocabulary.
                 .autocorrectionDisabled()
                 .multilineTextAlignment(.leading)
-                .padding(14)
-                .padding(.trailing, message.isEmpty ? 14 : 36)
-                .background(BrandColors.surfaceElevated)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .foregroundStyle(BrandColors.textPrimary)
+                .lineLimit(2...8)
+                .padding(DS.Spacing.cardPadding)
+                .padding(.trailing, message.isEmpty ? 0 : 22)
+                .foregroundStyle(DS.Palette.textPrimary)
+                .dsField()
 
             if !message.isEmpty {
                 Button {
                     message = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(BrandColors.textSecondary)
+                    Image(systemName: Icons.clear)
+                        .foregroundStyle(DS.Palette.textSecondary)
                         .padding(10)
                 }
                 .buttonStyle(.plain)

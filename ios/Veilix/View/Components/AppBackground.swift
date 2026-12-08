@@ -2,29 +2,39 @@
 //  AppBackground.swift
 //  Veilix
 //
-//  Layered backdrop echoing the app icon: deep indigo diagonal gradient with a
-//  soft violet glow in the upper-right (mirrors the eye's iris) and a sparse
-//  pixel-dust accent (mirrors the dissolve effect). Intentionally subtle —
-//  content must remain the focus.
+//  The "Aurora" backdrop: a flat base color with two soft glows, violet at
+//  the top right and cyan at the bottom left. The dark theme keeps a sparse
+//  pixel dust that echoes the icon's dissolve; the light theme drops it.
 //
 
 import SwiftUI
 
 struct AppBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [BrandColors.bgTop, BrandColors.bgBottom],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+            DS.Palette.background
+
+            RadialGradient(
+                colors: [DS.Palette.glowPrimary, .clear],
+                center: UnitPoint(x: 0.85, y: -0.05),
+                startRadius: 0,
+                endRadius: 420
             )
 
-            BrandColors.glowGradient
-                .blendMode(.screen)
+            RadialGradient(
+                colors: [DS.Palette.glowSecondary, .clear],
+                center: UnitPoint(x: 0.0, y: 1.0),
+                startRadius: 0,
+                endRadius: 380
+            )
 
-            PixelDust()
-                .blendMode(.screen)
-                .opacity(0.10)
+            if colorScheme == .dark {
+                PixelDust()
+                    .blendMode(.screen)
+                    .opacity(0.10)
+            }
         }
         .ignoresSafeArea()
     }
@@ -46,7 +56,7 @@ private struct PixelDust: View {
                     + CGFloat(Double(rng.next() % 1000) / 1000.0) * size.height * 0.55
                 let pickCyan = (rng.next() & 1) == 0
                 let alpha = 0.15 + Double(rng.next() % 1000) / 1000.0 * 0.55
-                let color = (pickCyan ? BrandColors.cyan : BrandColors.violet)
+                let color = (pickCyan ? DS.Palette.gradientEnd : DS.Palette.gradientStart)
                     .opacity(alpha)
                 let rect = CGRect(x: x, y: y, width: pixelSize, height: pixelSize)
                 context.fill(Path(rect), with: .color(color))

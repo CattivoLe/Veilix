@@ -18,13 +18,14 @@ struct ShareDecryptView: View {
             AppBackground()
 
             ScrollView {
-                VStack(spacing: 20) {
-                    header
+                VStack(spacing: DS.Spacing.cardGap) {
                     content
                 }
-                .padding()
+                .padding(.horizontal, DS.Spacing.screen)
+                .padding(.vertical, DS.Spacing.m)
             }
             .scrollDismissesKeyboard(.interactively)
+            .dsTopBar { header }
 
             LoadingOverlay(isVisible: model.isWorking, title: L10n.Status.extractingData)
 
@@ -32,7 +33,6 @@ struct ShareDecryptView: View {
                 PrivacyCover()
             }
         }
-        .preferredColorScheme(.dark)
         .onAppear { model.load(from: provider) }
         .onReceive(NotificationCenter.default.publisher(for: .NSExtensionHostWillResignActive)) { _ in
             model.hostWillResignActive()
@@ -50,14 +50,19 @@ struct ShareDecryptView: View {
     }
 
     private var header: some View {
-        HStack {
+        ZStack {
             Text(verbatim: "Veilix")
-                .font(.headline)
-                .foregroundStyle(BrandColors.textPrimary)
-            Spacer()
-            Button(L10n.Share.close, action: onClose)
-                .foregroundStyle(BrandColors.cyan)
+                .font(DS.Typography.screenTitle)
+                .foregroundStyle(DS.Palette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Spacer()
+                Button(L10n.Share.close, action: onClose)
+                    .buttonStyle(TertiaryActionStyle())
+            }
         }
+        .frame(height: 44)
+        .padding(.horizontal, DS.Spacing.xs)
     }
 
     @ViewBuilder
@@ -65,13 +70,16 @@ struct ShareDecryptView: View {
         switch model.phase {
         case .loading:
             ProgressView()
+                .tint(DS.Palette.accent)
                 .padding(.top, 40)
         case .failed(let message):
             StatusBannerView(banner: .error(message))
         case .ready(let picked, let probe):
-            preview(of: picked.image)
-            if probe.hasHiddenData {
-                HiddenDataBadge(probe: probe)
+            VStack(spacing: DS.Spacing.s) {
+                preview(of: picked.image, hasHiddenData: probe.hasHiddenData)
+                if probe.hasHiddenData {
+                    HiddenDataSummary(probe: probe)
+                }
             }
             if !probe.hasHiddenData, !picked.format.canCarryData, let name = picked.format.lossyName {
                 StatusBannerView(banner: .info(L10n.Status.cannotCarryData(name)))
@@ -81,12 +89,18 @@ struct ShareDecryptView: View {
         }
     }
 
-    private func preview(of image: UIImage) -> some View {
+    private func preview(of image: UIImage, hasHiddenData: Bool) -> some View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
-            .frame(maxHeight: Constants.imageHeight)
-            .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+            .frame(maxHeight: DS.Size.carrierImage)
+            .clipShape(RoundedRectangle.dsCard)
+            .overlay(RoundedRectangle.dsCard.strokeBorder(DS.Palette.surfaceStroke, lineWidth: 1))
+            .overlay(alignment: .bottomLeading) {
+                if hasHiddenData {
+                    HiddenDataTag().padding(DS.Spacing.m)
+                }
+            }
     }
 
     @ViewBuilder
@@ -96,11 +110,11 @@ struct ShareDecryptView: View {
         let needsPassword = !probe.hasHiddenData || probe.requiresPassword
 
         if needsPassword {
-            PasswordField(
+            PasswordCard(
                 password: $model.password,
                 isVisible: $isPasswordVisible,
                 focus: $focus,
-                showStrengthMeter: false
+                isChoosingPassword: false
             )
         }
 
@@ -108,9 +122,8 @@ struct ShareDecryptView: View {
             focus = nil
             Task { await model.decrypt() }
         }
-        .buttonStyle(SecondaryActionStyle())
+        .buttonStyle(PrimaryActionStyle())
         .disabled(model.isWorking || (needsPassword && model.password.isEmpty))
-        .opacity(model.isWorking || (needsPassword && model.password.isEmpty) ? 0.55 : 1)
 
         if let banner = model.banner {
             StatusBannerView(banner: banner)

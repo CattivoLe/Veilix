@@ -12,11 +12,9 @@ struct ExtractedSection: View {
     @State private var didCopy = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Text(L10n.Result.label)
-                    .font(.headline)
-                    .foregroundStyle(BrandColors.textPrimary)
+        VStack(alignment: .leading, spacing: DS.Spacing.s) {
+            HStack(spacing: DS.Spacing.xs) {
+                CardLabel(text: String(localized: L10n.Result.label), systemImage: Icons.hiddenData)
 
                 Spacer()
 
@@ -25,13 +23,13 @@ struct ExtractedSection: View {
             }
 
             Text(text)
-                .foregroundStyle(BrandColors.textPrimary)
-                .padding(14)
+                .foregroundStyle(DS.Palette.textPrimary)
+                .padding(DS.Spacing.cardPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(BrandColors.surface)
-                .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+                .dsField()
                 .textSelection(.enabled)
         }
+        .dsCard()
     }
 
     private var copyButton: some View {
@@ -44,8 +42,8 @@ struct ExtractedSection: View {
             }
         } label: {
             Image(systemName: didCopy ? Icons.copied : Icons.copy)
-                .foregroundStyle(didCopy ? .green : BrandColors.cyan)
-                .frame(width: 28, height: 28)
+                .foregroundStyle(didCopy ? DS.Palette.success : DS.Palette.accent)
+                .frame(width: DS.Size.iconButton, height: DS.Size.iconButton)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(L10n.Action.copyResult))
@@ -53,9 +51,9 @@ struct ExtractedSection: View {
 
     private var clearButton: some View {
         Button(action: onClear) {
-            Image(systemName: "xmark.circle.fill")
-                .foregroundStyle(BrandColors.textSecondary)
-                .frame(width: 28, height: 28)
+            Image(systemName: Icons.clear)
+                .foregroundStyle(DS.Palette.textSecondary)
+                .frame(width: DS.Size.iconButton, height: DS.Size.iconButton)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(L10n.Action.clearResult))

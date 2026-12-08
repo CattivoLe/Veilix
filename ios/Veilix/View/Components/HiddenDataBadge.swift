@@ -2,28 +2,43 @@
 //  HiddenDataBadge.swift
 //  Veilix
 //
+//  The mark for an image that carries hidden data: a tag laid over the image
+//  and a line with the detected algorithms under it.
+//
 
 import SwiftUI
 
-struct HiddenDataBadge: View {
+/// "Hidden data" capsule placed over the bottom-left corner of the carrier.
+struct HiddenDataTag: View {
+    var body: some View {
+        Label {
+            Text(L10n.Status.hiddenDetected)
+        } icon: {
+            Image(systemName: Icons.hiddenData)
+        }
+        .font(DS.Typography.label)
+        .foregroundStyle(.white)
+        .lineLimit(1)
+        .padding(.horizontal, DS.Spacing.m)
+        .padding(.vertical, DS.Spacing.s - 2)
+        .background(.ultraThinMaterial, in: Capsule())
+        .environment(\.colorScheme, .dark)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The algorithms found in the hidden data, shown under the carrier.
+struct HiddenDataSummary: View {
     let probe: SteganographyService.ProbeResult
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: Icons.hiddenData)
-                .foregroundStyle(.tint)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.Status.hiddenDetected)
-                    .font(.subheadline.weight(.semibold))
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-        }
-        .padding()
-        .background(Color.accentColor.opacity(0.1))
-        .cornerRadius(Constants.cornerRadius)
+        Text(subtitle)
+            .font(.caption)
+            .foregroundStyle(DS.Palette.textSecondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, DS.Spacing.xs)
     }
 
     private var subtitle: String {
@@ -34,5 +49,10 @@ struct HiddenDataBadge: View {
 }
 
 #Preview {
-    HiddenDataBadge(probe: .init(hasHiddenData: true))
+    VStack {
+        HiddenDataTag()
+        HiddenDataSummary(probe: .init(hasHiddenData: true))
+    }
+    .padding()
+    .background(AppBackground())
 }

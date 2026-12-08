@@ -61,12 +61,12 @@ struct OnboardingTour: View {
         .init(target: .imagePicker,
               title: L10n.Tour.pickerTitle,
               body:  L10n.Tour.pickerBody),
-        .init(target: .settingsCard,
-              title: L10n.Tour.settingsTitle,
-              body:  L10n.Tour.settingsBody),
         .init(target: .messageField,
               title: L10n.Tour.messageTitle,
               body:  L10n.Tour.messageBody),
+        .init(target: .settingsCard,
+              title: L10n.Tour.settingsTitle,
+              body:  L10n.Tour.settingsBody),
         .init(target: .actionButtons,
               title: L10n.Tour.actionsTitle,
               body:  L10n.Tour.actionsBody)
@@ -83,10 +83,13 @@ struct OnboardingTour: View {
                     .contentShape(Rectangle())
                     .onTapGesture { advance() }
 
-                if let frame = highlightFrame {
-                    tooltip
-                        .position(tooltipPosition(for: frame, screen: geo.size))
-                }
+                // A target that isn't on screen (the dock is hidden until
+                // there's an action) gets a centered tooltip.
+                tooltip
+                    .position(
+                        highlightFrame.map { tooltipPosition(for: $0, screen: geo.size) }
+                            ?? CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+                    )
             }
             .animation(.snappy(duration: 0.3), value: stepIndex)
         }
@@ -112,7 +115,7 @@ struct OnboardingTour: View {
                 let inset = frame.insetBy(dx: -6, dy: -6)
                 context.blendMode = .destinationOut
                 context.fill(
-                    Path(roundedRect: inset, cornerRadius: 14),
+                    Path(roundedRect: inset, cornerRadius: DS.Radius.card, style: .continuous),
                     with: .color(.white)
                 )
             }
@@ -127,20 +130,20 @@ struct OnboardingTour: View {
             HStack(spacing: 8) {
                 Text("\(stepIndex + 1) / \(steps.count)")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(BrandColors.cyan)
+                    .foregroundStyle(DS.Palette.accent)
                 Spacer()
                 Button(L10n.Tour.skip, action: onFinish)
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(BrandColors.textSecondary)
+                    .foregroundStyle(DS.Palette.textSecondary)
             }
 
             Text(current.title)
-                .font(.headline)
-                .foregroundStyle(BrandColors.textPrimary)
+                .font(DS.Typography.sheetTitle)
+                .foregroundStyle(DS.Palette.textPrimary)
 
             Text(current.body)
                 .font(.subheadline)
-                .foregroundStyle(BrandColors.textSecondary)
+                .foregroundStyle(DS.Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button(action: advance) {
@@ -148,14 +151,11 @@ struct OnboardingTour: View {
             }
             .buttonStyle(PrimaryActionStyle())
         }
-        .padding(16)
+        .padding(DS.Spacing.l)
         .frame(maxWidth: 320, alignment: .leading)
-        .background(BrandColors.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(BrandColors.violet.opacity(0.5), lineWidth: 1)
-        )
+        .background(DS.Palette.surface, in: RoundedRectangle.dsCard)
+        .background(DS.Palette.background, in: RoundedRectangle.dsCard)
+        .overlay(RoundedRectangle.dsCard.strokeBorder(DS.Palette.surfaceStroke, lineWidth: 1))
         .shadow(color: .black.opacity(0.5), radius: 16, y: 8)
     }
 

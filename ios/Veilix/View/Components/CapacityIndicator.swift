@@ -33,11 +33,12 @@ struct CapacityIndicator: View {
         return Double(usedBytes) / Double(capacityBytes)
     }
 
-    private var color: Color {
+    /// Below 70% the bar uses the accent gradient, then turns warning and danger.
+    private var stateColor: Color? {
         switch ratio {
-        case ..<0.7: return .green
-        case ..<0.9: return .orange
-        default:     return .red
+        case ..<0.7: return nil
+        case ..<0.9: return DS.Palette.warning
+        default:     return DS.Palette.danger
         }
     }
 
@@ -50,37 +51,74 @@ struct CapacityIndicator: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ProgressView(value: min(max(ratio, 0), 1))
-                .tint(color)
+            bar
                 .animation(.snappy(duration: 0.25), value: ratio)
 
-            HStack(spacing: 8) {
-                Text(usageLabel)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-
-                Spacer()
-
-                if ratio > 1 {
-                    Text(L10n.Capacity.exceeded)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.red)
-                } else if let approxCharsRemaining, approxCharsRemaining > 0 {
-                    Text(L10n.Capacity.remainingChars(approxCharsRemaining))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+            // On narrow screens in long languages the two parts don't fit
+            // one line; the remainder then moves below instead of truncating.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: DS.Spacing.s) {
+                    usageText
+                    Spacer(minLength: 0)
+                    remainderText
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    usageText
+                    remainderText
                 }
             }
 
             if warnsAboutDetectability, ratio > Constants.detectableFillRatio, ratio <= 1 {
                 Text(L10n.Capacity.detectable)
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(DS.Palette.warning)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private var usageText: some View {
+        Text(usageLabel)
+            .font(.caption2)
+            .monospacedDigit()
+            .foregroundStyle(DS.Palette.textSecondary)
+            .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private var remainderText: some View {
+        if ratio > 1 {
+            Text(L10n.Capacity.exceeded)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(DS.Palette.danger)
+                .lineLimit(1)
+        } else if let approxCharsRemaining, approxCharsRemaining > 0 {
+            Text(L10n.Capacity.remainingChars(approxCharsRemaining))
+                .font(.caption2)
+                .monospacedDigit()
+                .foregroundStyle(DS.Palette.textSecondary)
+                .lineLimit(1)
+        }
+    }
+
+    private var bar: some View {
+        GeometryReader { proxy in
+            let fill = proxy.size.width * min(max(ratio, 0), 1)
+            ZStack(alignment: .leading) {
+                Capsule().fill(DS.Palette.track)
+                Group {
+                    if let stateColor {
+                        Capsule().fill(stateColor)
+                    } else {
+                        Capsule().fill(DS.Palette.accentGradient)
+                    }
+                }
+                .frame(width: fill)
+            }
+        }
+        .frame(height: 4)
+        .accessibilityElement()
+        .accessibilityValue(Text(ratio, format: .percent.precision(.fractionLength(0))))
     }
 
     private var usageLabel: String {

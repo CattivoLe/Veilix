@@ -63,7 +63,7 @@ struct MainView: View {
     @AppStorage(AppStorageKeys.imageSizePolicy) private var imageSizeRaw: Int = ImageSizePolicy.standard.rawValue
     @State private var password: String = ""
     @State private var isPasswordVisible = false
-    @State private var settingsExpanded: Bool = true
+    @State private var settingsExpanded: Bool = false
 
     // A typo in a hidden password would make the message unrecoverable, so it's
     // typed twice unless the user could see it or it was generated.
@@ -140,7 +140,6 @@ struct MainView: View {
                 PrivacyCover()
             }
         }
-        .preferredColorScheme(.dark)
         .onChangeCompat(of: scenePhase) { phase in handleScenePhase(phase) }
         .onAppear {
             forgetExpiredDecodeFailures()
@@ -184,63 +183,56 @@ struct MainView: View {
 
     private func scrollContent(proxy: ScrollViewProxy) -> some View {
         ScrollView {
-            VStack(spacing: 20) {
-                ImagePickerMenu(
-                    displayedImage: encodedImage ?? selectedImage,
-                    onPickPhoto: { presentPicker(.photoLibrary) },
-                    onTakePhoto: { presentPicker(.camera) },
-                    onPickFile:  { presentPicker(.files) }
-                )
-                .tourTarget(.imagePicker)
+            VStack(spacing: DS.Spacing.cardGap) {
+                VStack(spacing: DS.Spacing.s) {
+                    ImagePickerMenu(
+                        displayedImage: encodedImage ?? selectedImage,
+                        hasHiddenData: probe?.hasHiddenData == true,
+                        onPickPhoto: { presentPicker(.photoLibrary) },
+                        onTakePhoto: { presentPicker(.camera) },
+                        onPickFile:  { presentPicker(.files) }
+                    )
+                    .tourTarget(.imagePicker)
 
-                if let probe, probe.hasHiddenData {
-                    HiddenDataBadge(probe: probe)
+                    if let probe, probe.hasHiddenData {
+                        HiddenDataSummary(probe: probe)
+                    }
                 }
-
-                SettingsCard(
-                    encryption: $encryption,
-                    compression: $compression,
-                    imageSize: imageSizeBinding,
-                    password: $password,
-                    isPasswordVisible: $isPasswordVisible,
-                    focus: $focusedField,
-                    isExpanded: $settingsExpanded,
-                    onGeneratePassword: generatePassword,
-                    probe: probe
-                )
-                .tourTarget(.settingsCard)
-                .id(FocusField.password)
 
                 // In decrypt mode (the image already carries hidden data) the
                 // embed-side UI is irrelevant — and showing it suggests
                 // re-encoding would be a routine action when it actually
                 // destroys the existing payload. Hide it.
                 if probe?.hasHiddenData != true {
-                    attachmentSection
+                    messageCard
                         .tourTarget(.messageField)
                         .id(FocusField.message)
-
-                    if capacityBytes > 0 {
-                        CapacityIndicator(
-                            usedBytes: usedBytes,
-                            capacityBytes: capacityBytes,
-                            approxCharsRemaining: approxCharsRemaining,
-                            warnsAboutDetectability: encryption.requiresPassword
-                        )
-                    }
                 }
 
-                ActionButtons(
-                    canEncode: canEncode,
-                    canDecode: probe?.hasHiddenData == true || mayHoldProtectedData,
-                    decryptDisabled: decodeNeedsPassword && password.isEmpty || isDecodeLocked,
-                    decodeHint: decodeHint,
-                    isLoading: isLoading,
-                    embedLabel: attachedFile != nil ? L10n.Action.embedFile : L10n.Action.embedText,
-                    onEncode: embedTapped,
-                    onDecode: { decryptTapped() }
-                )
-                .tourTarget(.actionButtons)
+                VStack(spacing: DS.Spacing.cardGap) {
+                    if requiresPassword {
+                        // When the probe says the image already needs a password,
+                        // we're in decrypt mode — the strength of someone else's
+                        // password is meaningless to the typist, and there's no
+                        // new one to generate.
+                        PasswordCard(
+                            password: $password,
+                            isVisible: $isPasswordVisible,
+                            focus: $focusedField,
+                            isChoosingPassword: probe?.requiresPassword != true,
+                            onGenerate: generatePassword
+                        )
+                        .id(FocusField.password)
+                    }
+
+                    SettingsCard(
+                        encryption: $encryption,
+                        compression: $compression,
+                        imageSize: imageSizeBinding,
+                        isExpanded: $settingsExpanded
+                    )
+                }
+                .tourTarget(.settingsCard)
 
                 // Live, persistent lockout countdown.
                 if let until = decodeLockedUntil, until > Date() {
@@ -253,28 +245,44 @@ struct MainView: View {
                     StatusBannerView(banner: banner)
                 }
 
+                if let decodeHint {
+                    hintText(decodeHint)
+                }
+
                 extractedResultView
 
                 if encodedImage != nil {
-                    Button(L10n.Action.exportImage, action: exportTapped)
-                        .buttonStyle(ExportActionStyle())
+                    hintText(L10n.Export.zipHint)
 
-                    VStack(spacing: 6) {
-                        Button(L10n.Action.shareZip) {
-                            focusedField = nil
-                            Task { await presentShareSheet(asZip: true) }
-                        }
-                        .buttonStyle(ExportActionStyle())
-
-                        Text(L10n.Export.zipHint)
-                            .font(.caption)
-                            .foregroundStyle(BrandColors.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                    // Checking the image just made is a minor action now.
+                    if canDecode {
+                        Button(L10n.Action.decrypt) { decryptTapped() }
+                            .buttonStyle(TertiaryActionStyle())
+                            .disabled(isLoading || decryptDisabled)
+                            .frame(maxWidth: .infinity)
                     }
                 }
             }
-            .padding()
+            .padding(.horizontal, DS.Spacing.screen)
+            .padding(.vertical, DS.Spacing.m)
+        }
+        .dsTopBar { header }
+        .dsBottomBar {
+            if let mode = dockMode {
+                ActionDock(
+                    mode: mode,
+                    decryptDisabled: decryptDisabled,
+                    isLoading: isLoading,
+                    onEncode: embedTapped,
+                    onDecode: { decryptTapped() },
+                    onExport: exportTapped,
+                    onShareZip: {
+                        focusedField = nil
+                        Task { await presentShareSheet(asZip: true) }
+                    }
+                )
+                .tourTarget(.actionButtons)
+            }
         }
         .onPreferenceChange(TourFramesKey.self) { tourFrames = $0 }
         .scrollIndicators(.hidden)
@@ -380,6 +388,50 @@ struct MainView: View {
 
     // MARK: - Composable views
 
+    private var header: some View {
+        Text(verbatim: "Veilix")
+            .font(DS.Typography.screenTitle)
+            .foregroundStyle(DS.Palette.textPrimary)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func hintText(_ text: LocalizedStringResource) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(DS.Palette.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, DS.Spacing.xs)
+    }
+
+    private var messageCard: some View {
+        MessageCard(
+            showsChips: attachedFile == nil,
+            onAttachFile: {
+                focusedField = nil
+                showAttachmentImporter = true
+            },
+            onAttachPhoto: {
+                focusedField = nil
+                showPhotoAttachmentPicker = true
+            },
+            onRecordVoice: recordVoiceTapped
+        ) {
+            attachmentSection
+        } footer: {
+            if capacityBytes > 0 {
+                CapacityIndicator(
+                    usedBytes: usedBytes,
+                    capacityBytes: capacityBytes,
+                    approxCharsRemaining: approxCharsRemaining,
+                    warnsAboutDetectability: encryption.requiresPassword
+                )
+            }
+        }
+    }
+
     @ViewBuilder
     private var attachmentSection: some View {
         if let file = attachedFile, let voice = file.voice {
@@ -401,51 +453,7 @@ struct MainView: View {
                 onRemove: { attachedFile = nil }
             )
         } else {
-            VStack(spacing: 8) {
-                MessageField(message: $message, focus: $focusedField)
-                // Side by side when both labels fit on one line, otherwise
-                // stacked, so neither label wraps.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 20) {
-                        attachButtons
-                        Spacer(minLength: 0)
-                    }
-                    VStack(alignment: .leading, spacing: 12) {
-                        attachButtons
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .font(.callout.weight(.medium))
-                .foregroundStyle(BrandColors.cyan)
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var attachButtons: some View {
-        Button {
-            focusedField = nil
-            showAttachmentImporter = true
-        } label: {
-            Label(L10n.Action.attachFile, systemImage: Icons.attachment)
-                .lineLimit(1)
-                .fixedSize()
-        }
-
-        Button {
-            focusedField = nil
-            showPhotoAttachmentPicker = true
-        } label: {
-            Label(L10n.Photo.attach, systemImage: Icons.photoAttachment)
-                .lineLimit(1)
-                .fixedSize()
-        }
-
-        Button(action: recordVoiceTapped) {
-            Label(L10n.Voice.record, systemImage: Icons.voiceRecord)
-                .lineLimit(1)
-                .fixedSize()
+            MessageField(message: $message, focus: $focusedField)
         }
     }
 
@@ -488,6 +496,30 @@ struct MainView: View {
         guard isIdleOnUnmarkedImage else { return nil }
         if mayHoldProtectedData { return L10n.Status.stealthHint }
         return selectedImageFormat.lossyName.map(L10n.Status.cannotCarryData)
+    }
+
+    private var requiresPassword: Bool {
+        encryption.requiresPassword || probe?.requiresPassword == true
+    }
+
+    private var canDecode: Bool {
+        probe?.hasHiddenData == true || mayHoldProtectedData
+    }
+
+    private var decryptDisabled: Bool {
+        decodeNeedsPassword && password.isEmpty || isDecodeLocked
+    }
+
+    /// What the bottom dock offers now; nil hides it.
+    private var dockMode: ActionDock.Mode? {
+        if encodedImage != nil { return .export }
+        guard canEncode || canDecode else { return nil }
+        return .compose(
+            embedLabel: attachedFile != nil ? L10n.Action.embedFile : L10n.Action.embedText,
+            canEncode: canEncode,
+            canDecode: canDecode,
+            hiddenDataKnown: probe?.hasHiddenData == true
+        )
     }
 
     private var decodeNeedsPassword: Bool {
@@ -888,14 +920,6 @@ struct MainView: View {
             if result.hasHiddenData, let enc = result.encryption, enc.requiresPassword {
                 statusBanner = .info(L10n.Status.enterPassword)
             }
-            // Auto-expand settings so the password field is reachable without
-            // an extra tap (it lives inside SettingsCard). Any image without a
-            // readable marker may be a protected one, so that includes those.
-            if result.requiresPassword || !result.hasHiddenData, !settingsExpanded {
-                withAnimation(.snappy(duration: 0.2)) {
-                    settingsExpanded = true
-                }
-            }
         }
     }
 
@@ -933,9 +957,7 @@ struct MainView: View {
             embedded.encryption = encryption
             embedded.compression = compression
             probe = embedded
-            withAnimation(.snappy(duration: 0.2)) {
-                settingsExpanded = false
-            }
+            settingsExpanded = false
         } catch let error as StegoError {
             statusBanner = .error(text: error.localizedDescription)
         } catch {

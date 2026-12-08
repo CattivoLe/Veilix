@@ -10,14 +10,21 @@ import SwiftUI
 
 struct AlgorithmRow<Algo: LocalizedAlgorithm>: View {
     let title: LocalizedStringResource
+    /// A shorter row label when the title doesn't fit next to the picker;
+    /// the info popover keeps the full title.
+    var label: LocalizedStringResource? = nil
     let summary: LocalizedStringResource
     @Binding var selection: Algo
 
     @State private var showInfo = false
 
     var body: some View {
-        HStack {
-            Text(title)
+        HStack(spacing: DS.Spacing.xs) {
+            Text(label ?? title)
+                .font(.subheadline)
+                .foregroundStyle(DS.Palette.textPrimary)
+                .lineLimit(1)
+                .layoutPriority(1)
 
             InfoButton(isPresented: $showInfo) {
                 InfoPopover(
@@ -33,14 +40,14 @@ struct AlgorithmRow<Algo: LocalizedAlgorithm>: View {
                 )
             }
 
-            Spacer()
+            Spacer(minLength: 0)
 
             Picker("", selection: $selection) {
                 ForEach(Algo.allCases) { algo in
                     Text(algo.displayName).tag(algo)
                 }
             }
-            .tint(BrandColors.cyan)
+            .tint(DS.Palette.accent)
             .labelsHidden()
             .fixedSize()
         }
@@ -53,5 +60,6 @@ struct AlgorithmRow<Algo: LocalizedAlgorithm>: View {
         summary: "Summary",
         selection: .constant(EncryptionAlgorithm.none)
     )
-    .background(.gray)
+    .padding()
+    .background(AppBackground())
 }

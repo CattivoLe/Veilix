@@ -41,27 +41,21 @@ struct StatusBannerView: View {
     let banner: StatusBanner
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: DS.Spacing.s + 2) {
             Image(systemName: iconName)
                 .foregroundStyle(tint)
                 .imageScale(.medium)
 
             Text(banner.text)
                 .font(.footnote)
-                .foregroundStyle(BrandColors.textPrimary)
+                .foregroundStyle(DS.Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(tint.opacity(0.10))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(tint.opacity(0.35), lineWidth: 1)
-        )
+        .padding(.horizontal, DS.Spacing.cardPadding)
+        .padding(.vertical, DS.Spacing.m)
+        .background(RoundedRectangle.dsField.fill(DS.Palette.tint(tint)))
+        .accessibilityElement(children: .combine)
     }
 
     private var iconName: String {
@@ -74,9 +68,9 @@ struct StatusBannerView: View {
 
     private var tint: Color {
         switch banner.kind {
-        case .info:    return BrandColors.cyan
-        case .success: return .green
-        case .error:   return .red
+        case .info:    return DS.Palette.accent
+        case .success: return DS.Palette.success
+        case .error:   return DS.Palette.danger
         }
     }
 }

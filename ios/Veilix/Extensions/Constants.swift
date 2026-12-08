@@ -8,10 +8,6 @@
 import Foundation
 
 nonisolated enum Constants {
-    static let cornerRadius = 16.0
-    static let imageHeight = 200.0
-    static let shadowRadius = 10.0
-
     /// Maximum long-edge pixel size of the image before LSB embedding.
     /// LSB-embedded photos compress poorly as PNG (the randomized LSBs raise
     /// entropy and break PNG's run-length / filter heuristics), so a 12 MP

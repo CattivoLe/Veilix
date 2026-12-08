@@ -2,77 +2,106 @@
 //  BrandButtonStyles.swift
 //  Veilix
 //
-//  Three button styles aligned with the icon's palette:
-//    • PrimaryActionStyle   — violet→cyan gradient fill (Embed text).
-//    • SecondaryActionStyle — translucent tonal fill with cyan stroke (Decrypt).
-//    • ExportActionStyle    — ghost / outlined with cyan text (Export image).
+//  Button styles of the "Aurora" design:
+//    • PrimaryActionStyle   — gradient capsule, the one main action of a screen.
+//    • SecondaryActionStyle — tonal capsule for the second action.
+//    • TertiaryActionStyle  — accent text, for minor actions inside content.
 //
 
 import SwiftUI
 
 struct PrimaryActionStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .font(DS.Typography.button)
+            .foregroundStyle(DS.Palette.onAccent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .padding(.horizontal, DS.Spacing.l)
+            .frame(maxWidth: .infinity, minHeight: DS.Size.primaryButton)
             // A shape filled with the gradient, not the gradient itself: wrapping
             // the gradient directly in an animated `.opacity` could leave the
             // button with no fill at all after it was pressed.
             .background(
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(BrandColors.accentGradient)
+                Capsule(style: .continuous)
+                    .fill(DS.Palette.accentGradient)
                     .opacity(configuration.isPressed ? 0.85 : 1.0)
             )
             .shadow(
-                color: BrandColors.violet.opacity(configuration.isPressed ? 0.25 : 0.45),
+                color: DS.Palette.gradientStart.opacity(isEnabled ? (configuration.isPressed ? 0.2 : 0.35) : 0),
                 radius: configuration.isPressed ? 4 : 12,
                 x: 0,
                 y: configuration.isPressed ? 2 : 6
             )
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 
 struct SecondaryActionStyle: ButtonStyle {
+    /// Same height as the primary button, for a tonal action in the dock.
+    var prominent = false
+
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(BrandColors.textPrimary)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 13)
+            .font(DS.Typography.button)
+            .foregroundStyle(DS.Palette.accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .padding(.horizontal, DS.Spacing.l)
+            .frame(
+                maxWidth: .infinity,
+                minHeight: prominent ? DS.Size.primaryButton : DS.Size.secondaryButton
+            )
             .background(
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(BrandColors.surfaceElevated)
-                    .opacity(configuration.isPressed ? 0.75 : 1.0)
+                Capsule(style: .continuous)
+                    .fill(DS.Palette.chip)
+                    .opacity(configuration.isPressed ? 0.6 : 1.0)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(BrandColors.cyan.opacity(0.55), lineWidth: 1)
-            )
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 
-struct ExportActionStyle: ButtonStyle {
+struct TertiaryActionStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.callout.weight(.medium))
-            .foregroundStyle(BrandColors.cyan)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 11)
+            .font(DS.Typography.button)
+            .foregroundStyle(DS.Palette.accent)
+            .frame(minHeight: DS.Size.secondaryButton)
+            .padding(.horizontal, DS.Spacing.m)
+            .contentShape(Rectangle())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.45)
+    }
+}
+
+/// A capsule chip: attachments in the message card, small filters.
+struct ChipStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(DS.Typography.chip)
+            .foregroundStyle(DS.Palette.accent)
+            .lineLimit(1)
+            .padding(.horizontal, DS.Spacing.m)
+            .frame(minHeight: DS.Size.iconButton + 4)
             .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(BrandColors.cyan.opacity(configuration.isPressed ? 0.12 : 0.06))
+                Capsule(style: .continuous)
+                    .fill(DS.Palette.chip)
+                    .opacity(configuration.isPressed ? 0.6 : 1.0)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(BrandColors.cyan.opacity(0.55), lineWidth: 1)
-            )
-            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
     }
 }

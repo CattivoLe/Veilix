@@ -13,14 +13,17 @@ struct LoadingOverlay: View {
         if isVisible {
             ZStack {
                 Color.black.opacity(0.25).ignoresSafeArea()
-                VStack(spacing: 12) {
+                VStack(spacing: DS.Spacing.m) {
                     ProgressView()
-                    Text(title).font(.subheadline)
+                        .tint(DS.Palette.accent)
+                    Text(title)
+                        .font(.subheadline)
+                        .foregroundStyle(DS.Palette.textPrimary)
                 }
-                .padding(20)
-                .background(Color(.systemBackground))
-                .cornerRadius(Constants.cornerRadius)
-                .shadow(radius: Constants.shadowRadius)
+                .padding(DS.Spacing.xl)
+                .background(.regularMaterial, in: RoundedRectangle.dsCard)
+                .overlay(RoundedRectangle.dsCard.strokeBorder(DS.Palette.surfaceStroke, lineWidth: 1))
+                .shadow(color: .black.opacity(0.2), radius: 20, y: 8)
             }
         }
     }

@@ -11,7 +11,13 @@ import Foundation
 
 nonisolated enum Icons {
     /// Bagde shown when an image has hidden data inside.
-    static let hiddenData = "lock.doc.fill"
+    static let hiddenData = "lock.fill"
+
+    /// Round button over the carrier that picks another image.
+    static let replaceImage = "arrow.triangle.2.circlepath"
+
+    /// Empty carrier placeholder.
+    static let carrierPlaceholder = "photo.on.rectangle.angled"
 
     /// Inline cross-platform / compatibility warning marker.
     static let warning = "exclamationmark.triangle.fill"
@@ -65,4 +71,11 @@ nonisolated enum Icons {
 
     /// Disclosure chevron used by collapsible sections (rotated 180° when expanded).
     static let disclosure = "chevron.down"
+
+    /// Clears a field or a result.
+    static let clear = "xmark.circle.fill"
+
+    /// Toolbar buttons of a sheet: dismiss and confirm.
+    static let close = "xmark"
+    static let confirm = "checkmark"
 }

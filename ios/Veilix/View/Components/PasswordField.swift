@@ -22,7 +22,7 @@ struct PasswordField: View {
     @State private var didCopy = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: DS.Spacing.s) {
             HStack(spacing: 8) {
                 // Placeholder is wrapped in `String(localized:)` to dodge an
                 // iOS 26-only TextField init that takes LocalizedStringResource
@@ -47,9 +47,10 @@ struct PasswordField: View {
                 revealButton
                 copyButton
             }
-            .padding(10)
-            .background(BrandColors.surfaceElevated)
-            .cornerRadius(10)
+            .padding(.horizontal, DS.Spacing.m)
+            .padding(.vertical, DS.Spacing.m)
+            .foregroundStyle(DS.Palette.textPrimary)
+            .dsField()
 
             if showStrengthMeter && !password.isEmpty {
                 PasswordStrengthMeter(password: password)
@@ -64,7 +65,7 @@ struct PasswordField: View {
                 .frame(width: 24, height: 24)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(BrandColors.cyan)
+        .foregroundStyle(DS.Palette.accent)
         .accessibilityLabel(Text(L10n.Action.generatePassword))
     }
 
@@ -76,7 +77,7 @@ struct PasswordField: View {
                 .frame(width: 24, height: 24)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(DS.Palette.textSecondary)
         .accessibilityLabel(Text(isVisible ? L10n.Action.hidePassword : L10n.Action.showPassword))
     }
 
@@ -93,8 +94,32 @@ struct PasswordField: View {
                 .frame(width: 24, height: 24)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(didCopy ? .green : .secondary)
+        .foregroundStyle(didCopy ? DS.Palette.success : DS.Palette.textSecondary)
         .disabled(password.isEmpty)
         .accessibilityLabel(Text(L10n.Action.copyPassword))
+    }
+}
+
+/// The "Password" card: the field with its strength meter. When decrypting,
+/// it has neither the generator nor the meter.
+struct PasswordCard: View {
+    @Binding var password: String
+    @Binding var isVisible: Bool
+    @FocusState.Binding var focus: FocusField?
+    var isChoosingPassword = true
+    var onGenerate: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.s) {
+            CardLabel(text: String(localized: L10n.Field.password))
+            PasswordField(
+                password: $password,
+                isVisible: $isVisible,
+                focus: $focus,
+                showStrengthMeter: isChoosingPassword,
+                onGenerate: isChoosingPassword ? onGenerate : nil
+            )
+        }
+        .dsCard()
     }
 }

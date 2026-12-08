@@ -21,25 +21,27 @@ struct ProSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: DS.Spacing.xl) {
                     Image(systemName: Icons.pro)
-                        .font(.system(size: 44))
-                        .foregroundStyle(BrandColors.cyan)
+                        .font(.system(size: 30, weight: .semibold))
+                        .foregroundStyle(DS.Palette.accent)
+                        .frame(width: 72, height: 72)
+                        .background(Circle().fill(DS.Palette.chip))
                         .frame(maxWidth: .infinity)
                         .accessibilityHidden(true)
 
                     Text(L10n.Pro.title)
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(BrandColors.textPrimary)
+                        .font(Font.system(.title2, design: .rounded).weight(.semibold))
+                        .foregroundStyle(DS.Palette.textPrimary)
 
                     Text(L10n.Pro.summary)
                         .font(.body)
-                        .foregroundStyle(BrandColors.textPrimary)
+                        .foregroundStyle(DS.Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text(L10n.Pro.alwaysFree)
                         .font(.footnote)
-                        .foregroundStyle(BrandColors.textSecondary)
+                        .foregroundStyle(DS.Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     buyButton
@@ -53,14 +55,14 @@ struct ProSheet: View {
                     if let message {
                         Text(message)
                             .font(.footnote)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(DS.Palette.warning)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(20)
+                .padding(DS.Spacing.xl)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .background(BrandColors.surface)
+            .background(AppBackground())
             .navigationTitle(Text(verbatim: "Veilix Pro"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -69,10 +71,9 @@ struct ProSheet: View {
                 }
             }
         }
-        .tint(BrandColors.cyan)
+        .tint(DS.Palette.accent)
         .presentationDragIndicator(.visible)
-        .presentationBackground(BrandColors.surface)
-        .preferredColorScheme(.dark)
+        .dsSheetBackground()
         .task {
             await store.loadProduct()
             loadingProduct = false
@@ -90,9 +91,10 @@ struct ProSheet: View {
         } label: {
             if let product = store.product {
                 Text(L10n.Pro.buy(product.displayPrice))
+            } else if loadingProduct {
+                ProgressView().tint(DS.Palette.onAccent)
             } else {
-                ProgressView().tint(BrandColors.textPrimary)
-                    .opacity(loadingProduct ? 1 : 0)
+                Text(L10n.Pro.buyUnavailable)
             }
         }
         .buttonStyle(PrimaryActionStyle())

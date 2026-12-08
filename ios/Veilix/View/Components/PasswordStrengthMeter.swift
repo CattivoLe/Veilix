@@ -25,10 +25,10 @@ struct PasswordStrengthMeter: View {
 
         var color: Color {
             switch self {
-            case .weak:      return .red
-            case .fair:      return .orange
-            case .strong:    return BrandColors.cyan
-            case .excellent: return .green
+            case .weak:      return DS.Palette.danger
+            case .fair:      return DS.Palette.warning
+            case .strong:    return DS.Palette.accentSecondary
+            case .excellent: return DS.Palette.success
             }
         }
 
@@ -62,7 +62,7 @@ struct PasswordStrengthMeter: View {
                 Capsule()
                     .fill(idx < strength.filledSegments
                           ? strength.color
-                          : Color.white.opacity(0.12))
+                          : DS.Palette.track)
                     .frame(height: 4)
                     .animation(.snappy(duration: 0.2), value: strength)
             }

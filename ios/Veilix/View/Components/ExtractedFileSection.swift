@@ -32,18 +32,16 @@ struct ExtractedFileSection: View {
     }()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(L10n.Result.label)
-                    .font(.headline)
-                    .foregroundStyle(BrandColors.textPrimary)
+        VStack(alignment: .leading, spacing: DS.Spacing.m) {
+            HStack(spacing: DS.Spacing.xs) {
+                CardLabel(text: String(localized: L10n.Result.label), systemImage: Icons.hiddenData)
 
                 Spacer()
 
                 Button(action: onClear) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(BrandColors.textSecondary)
-                        .frame(width: 28, height: 28)
+                    Image(systemName: Icons.clear)
+                        .foregroundStyle(DS.Palette.textSecondary)
+                        .frame(width: DS.Size.iconButton, height: DS.Size.iconButton)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(L10n.Action.clearResult))
@@ -55,7 +53,7 @@ struct ExtractedFileSection: View {
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity, maxHeight: 280)
-                        .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+                        .clipShape(RoundedRectangle.dsField)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(L10n.Photo.open))
@@ -65,32 +63,33 @@ struct ExtractedFileSection: View {
                 AudioPlayerView(player: audioPlayer)
             }
 
-            HStack(spacing: 12) {
+            HStack(spacing: DS.Spacing.m) {
                 Image(systemName: audioPlayer == nil ? "doc.fill" : Icons.voiceNote)
-                    .font(.title)
-                    .foregroundStyle(BrandColors.cyan)
-                    .frame(width: 36)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(DS.Palette.accent)
+                    .frame(width: 40, height: 40)
+                    .background(RoundedRectangle.dsThumbnail.fill(DS.Palette.chip))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(BrandColors.textPrimary)
+                        .foregroundStyle(DS.Palette.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(Self.formatter.string(fromByteCount: Int64(size)))
                         .font(.caption)
-                        .foregroundStyle(BrandColors.textSecondary)
+                        .foregroundStyle(DS.Palette.textSecondary)
                 }
 
                 Spacer()
             }
-            .padding(14)
-            .background(BrandColors.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+            .padding(DS.Spacing.m)
+            .dsField()
 
             Button(L10n.Action.saveFile, action: onSave)
-                .buttonStyle(ExportActionStyle())
+                .buttonStyle(SecondaryActionStyle())
         }
+        .dsCard()
         .task(id: data) {
             preview = nil
             audioPlayer?.stop()

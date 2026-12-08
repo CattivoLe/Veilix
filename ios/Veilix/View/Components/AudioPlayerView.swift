@@ -17,13 +17,13 @@ struct AudioPlayerView: View {
     private var shownTime: TimeInterval { scrubbing ?? player.currentTime }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.Spacing.m) {
             Button(action: player.toggle) {
                 Image(systemName: player.isPlaying ? Icons.pause : Icons.play)
                     .font(.title3)
-                    .foregroundStyle(BrandColors.textPrimary)
+                    .foregroundStyle(DS.Palette.onAccent)
                     .frame(width: 44, height: 44)
-                    .background(BrandColors.violet, in: Circle())
+                    .background(DS.Palette.accentGradient, in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(player.isPlaying ? L10n.Voice.pause : L10n.Voice.play))
@@ -43,7 +43,7 @@ struct AudioPlayerView: View {
                 } label: {
                     Text(L10n.Voice.position)
                 }
-                .tint(BrandColors.cyan)
+                .tint(DS.Palette.accent)
 
                 HStack {
                     Text(verbatim: VoiceNoteBudget.formatted(shownTime))
@@ -51,12 +51,11 @@ struct AudioPlayerView: View {
                     Text(verbatim: VoiceNoteBudget.formatted(player.duration.rounded()))
                 }
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(BrandColors.textSecondary)
+                .foregroundStyle(DS.Palette.textSecondary)
             }
         }
-        .padding(12)
-        .background(BrandColors.surfaceElevated)
-        .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+        .padding(DS.Spacing.m)
+        .dsField()
         .onDisappear { player.pause() }
     }
 }

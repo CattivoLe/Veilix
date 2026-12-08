@@ -38,10 +38,6 @@ final class ShareViewController: UIViewController {
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         host.didMove(toParent: self)
 
-        // `preferredColorScheme` doesn't reach this far: the host app's own
-        // style would win, leaving dark text on the dark background.
-        overrideUserInterfaceStyle = .dark
-
         // Closing goes through the button, so temporary files get cleaned up.
         isModalInPresentation = true
     }

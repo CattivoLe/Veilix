@@ -29,7 +29,7 @@ struct AttachmentRow: View {
     }()
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.Spacing.m) {
             if let onTap {
                 Button(action: onTap) { details }
                     .buttonStyle(.plain)
@@ -38,52 +38,52 @@ struct AttachmentRow: View {
                 details
             }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: DS.Spacing.s)
 
             Button(action: onRemove) {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(BrandColors.textSecondary)
+                Image(systemName: Icons.clear)
+                    .foregroundStyle(DS.Palette.textSecondary)
                     .imageScale(.large)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(L10n.Action.detachFile))
         }
-        .padding(12)
-        .background(BrandColors.surfaceElevated)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(DS.Spacing.m)
+        .dsField()
     }
 
     private var details: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.Spacing.m) {
             if let thumbnail {
                 Image(uiImage: thumbnail)
                     .resizable()
                     .scaledToFill()
                     .frame(width: 40, height: 40)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .clipShape(RoundedRectangle.dsThumbnail)
                     .accessibilityHidden(true)
             } else {
                 Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(BrandColors.cyan)
-                    .frame(width: 28)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(DS.Palette.accent)
+                    .frame(width: 40, height: 40)
+                    .background(RoundedRectangle.dsThumbnail.fill(DS.Palette.chip))
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(BrandColors.textPrimary)
+                    .foregroundStyle(DS.Palette.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 sizeText
                     .font(.caption2)
-                    .foregroundStyle(BrandColors.textSecondary)
+                    .foregroundStyle(DS.Palette.textSecondary)
             }
 
             if onTap != nil {
                 Image(systemName: duration == nil ? Icons.editCompression : Icons.play)
                     .font(.callout)
-                    .foregroundStyle(BrandColors.cyan)
+                    .foregroundStyle(DS.Palette.accent)
                     .accessibilityHidden(true)
             }
         }

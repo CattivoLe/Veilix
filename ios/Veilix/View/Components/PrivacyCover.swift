@@ -13,8 +13,10 @@ struct PrivacyCover: View {
         ZStack {
             AppBackground()
             Image(systemName: Icons.privacyCover)
-                .font(.system(size: 44))
-                .foregroundStyle(BrandColors.accentGradient)
+                .font(.system(size: 32, weight: .semibold))
+                .foregroundStyle(DS.Palette.accent)
+                .frame(width: 88, height: 88)
+                .background(Circle().fill(DS.Palette.chip))
         }
         .accessibilityHidden(true)
     }

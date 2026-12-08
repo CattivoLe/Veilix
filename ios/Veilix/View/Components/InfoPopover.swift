@@ -17,7 +17,9 @@ struct InfoButton<Content: View>: View {
             isPresented.toggle()
         } label: {
             Image(systemName: Icons.info)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DS.Palette.textSecondary)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(L10n.Action.moreInfo))
@@ -45,11 +47,12 @@ struct InfoPopover: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(title)
-                    .font(.headline)
+                    .font(DS.Typography.sheetTitle)
+                    .foregroundStyle(DS.Palette.textPrimary)
 
                 Text(summary)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DS.Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Divider()
@@ -60,7 +63,7 @@ struct InfoPopover: View {
                     }
                 }
             }
-            .padding(20)
+            .padding(DS.Spacing.xl)
             .frame(maxWidth: 300, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -72,9 +75,10 @@ struct InfoPopover: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(item.name)
                 .font(.subheadline.weight(.semibold))
+                .foregroundStyle(DS.Palette.textPrimary)
             Text(item.description)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DS.Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let warning = item.warning {
                 HStack(alignment: .top, spacing: 4) {
@@ -84,7 +88,7 @@ struct InfoPopover: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.caption2)
-                .foregroundStyle(.orange)
+                .foregroundStyle(DS.Palette.warning)
             }
         }
     }
