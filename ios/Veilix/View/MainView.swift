@@ -26,9 +26,23 @@ struct MainView: View {
     // Attachment importer / saver
     @State private var showAttachmentImporter = false
 
+    // Photo attachment: gallery picker, then the compression sheet.
+    @State private var showPhotoAttachmentPicker = false
+    @State private var photoCompression: PhotoCompressionModel?
+    @AppStorage(AppStorageKeys.photoAttachmentMaxEdge) private var photoMaxEdge = PhotoCompressionSettings.default.maxEdge
+    @AppStorage(AppStorageKeys.photoAttachmentQuality) private var photoQuality = PhotoCompressionSettings.default.quality
+
     struct AttachedFile: Equatable {
         let name: String
         let data: Data
+        /// Set for a compressed gallery photo, so it can be recompressed.
+        var photo: AttachedPhoto? = nil
+    }
+
+    struct AttachedPhoto: Equatable {
+        let source: Data
+        let settings: PhotoCompressionSettings
+        let thumbnail: UIImage?
     }
 
     // Encryption / compression / size — `encryption` and `compression` are
@@ -274,6 +288,18 @@ struct MainView: View {
                 ShareSheet(activityItems: [url])
             }
         }
+        .sheet(isPresented: $showPhotoAttachmentPicker) {
+            PhotoAttachmentPicker(isPresented: $showPhotoAttachmentPicker, onPick: photoPicked) { msg in
+                statusBanner = .error(text: msg)
+            }
+        }
+        .sheet(item: $photoCompression) { model in
+            PhotoCompressionSheet(
+                model: model,
+                onCancel: { photoCompression = nil },
+                onAttach: { settings, data in attachPhoto(source: model.source, settings: settings, data: data) }
+            )
+        }
         .fileImporter(
             isPresented: $showAttachmentImporter,
             allowedContentTypes: [.data],
@@ -329,22 +355,36 @@ struct MainView: View {
     @ViewBuilder
     private var attachmentSection: some View {
         if let file = attachedFile {
-            AttachmentRow(name: file.name, size: file.data.count) {
-                attachedFile = nil
-            }
+            AttachmentRow(
+                name: file.name,
+                size: file.data.count,
+                thumbnail: file.photo?.thumbnail,
+                onTap: file.photo.map { photo in { editAttachedPhoto(photo) } },
+                onRemove: { attachedFile = nil }
+            )
         } else {
             VStack(spacing: 8) {
                 MessageField(message: $message, focus: $focusedField)
-                Button {
-                    focusedField = nil
-                    showAttachmentImporter = true
-                } label: {
-                    Label(L10n.Action.attachFile, systemImage: Icons.attachment)
-                        .font(.callout.weight(.medium))
-                        .foregroundStyle(BrandColors.cyan)
+                HStack(spacing: 20) {
+                    Button {
+                        focusedField = nil
+                        showAttachmentImporter = true
+                    } label: {
+                        Label(L10n.Action.attachFile, systemImage: Icons.attachment)
+                    }
+
+                    Button {
+                        focusedField = nil
+                        showPhotoAttachmentPicker = true
+                    } label: {
+                        Label(L10n.Photo.attach, systemImage: Icons.photoAttachment)
+                    }
+
+                    Spacer(minLength: 0)
                 }
+                .font(.callout.weight(.medium))
+                .foregroundStyle(BrandColors.cyan)
                 .buttonStyle(.plain)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -357,7 +397,8 @@ struct MainView: View {
         case .file(let name, let data)?:
             ExtractedFileSection(
                 name: name,
-                size: data.count,
+                data: data,
+                previewMaxEdge: ImagePreviewDecoder.appMaxEdge,
                 onSave:  { Task { await saveExtractedFile(name: name, data: data) } },
                 onClear: { extractedPayload = nil }
             )
@@ -565,6 +606,44 @@ struct MainView: View {
         }
     }
 
+    private func photoPicked(_ source: Data) {
+        presentPhotoCompression(
+            source: source,
+            settings: PhotoCompressionSettings(storedEdge: photoMaxEdge, storedQuality: photoQuality)
+        )
+    }
+
+    private func editAttachedPhoto(_ photo: AttachedPhoto) {
+        focusedField = nil
+        presentPhotoCompression(source: photo.source, settings: photo.settings)
+    }
+
+    private func presentPhotoCompression(source: Data, settings: PhotoCompressionSettings) {
+        photoCompression = PhotoCompressionModel(
+            source: source,
+            settings: settings,
+            capacityBytes: capacityBytes,
+            requiresPassword: encryption.requiresPassword
+        )
+    }
+
+    private func attachPhoto(source: Data, settings: PhotoCompressionSettings, data: Data) {
+        photoCompression = nil
+        photoMaxEdge = settings.maxEdge
+        photoQuality = settings.quality
+        let thumbnail = ImagePreviewDecoder.thumbnail(of: data, maxEdge: 160).map(UIImage.init(cgImage:))
+        attachedFile = AttachedFile(
+            name: PhotoAttachmentCompressor.fileName,
+            data: data,
+            photo: AttachedPhoto(source: source, settings: settings, thumbnail: thumbnail)
+        )
+        // Same as attaching a file: the photo replaces any typed text.
+        message = ""
+        statusBanner = nil
+        // JPEG is already compressed; another pass only costs time.
+        compression = .none
+    }
+
     /// Writes the decoded file to a temp URL using its original name and
     /// surfaces the share sheet so the user can "Save to Files" or share
     /// elsewhere. Reuses the same plumbing as PNG export.
@@ -752,6 +831,7 @@ struct MainView: View {
         isPasswordVisible = false
         message = ""
         attachedFile = nil
+        photoCompression = nil
         extractedPayload = nil
         statusBanner = .info(L10n.Status.secretsCleared)
     }

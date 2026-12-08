@@ -68,6 +68,7 @@
 				Service/CompressionService.swift,
 				Service/CRC32.swift,
 				Service/CryptoService.swift,
+				Service/ImagePreviewDecoder.swift,
 				Service/PasswordTools.swift,
 				Service/Payload.swift,
 				Service/PayloadCodec.swift,
@@ -84,6 +85,7 @@
 				View/Components/ExtractedSection.swift,
 				View/Components/FocusField.swift,
 				View/Components/HiddenDataBadge.swift,
+				View/Components/ImagePreviewScreen.swift,
 				View/Components/LoadingOverlay.swift,
 				View/Components/PasswordField.swift,
 				View/Components/PasswordStrengthMeter.swift,
@@ -485,6 +487,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Veilix;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves an image extracted from a picture to Photos when you ask it to.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -522,6 +525,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Veilix;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves an image extracted from a picture to Photos when you ask it to.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

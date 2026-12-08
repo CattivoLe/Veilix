@@ -18,6 +18,12 @@ nonisolated enum AppStorageKeys {
     /// User-chosen `ImageSizePolicy.rawValue` for the carrier-image downscale cap.
     static let imageSizePolicy = "imageSizePolicy"
 
+    /// Long edge preset (px) last used for a photo attachment.
+    static let photoAttachmentMaxEdge = "photoAttachmentMaxEdge"
+
+    /// JPEG quality (percent) last used for a photo attachment.
+    static let photoAttachmentQuality = "photoAttachmentQuality"
+
     /// Wrong-password counter for the image in `decodeFailureImageID` —
     /// survives app relaunches so force-quitting doesn't reset the back-off.
     static let decodeFailures = "decodeFailures"

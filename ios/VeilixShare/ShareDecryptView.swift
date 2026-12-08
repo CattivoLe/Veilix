@@ -122,7 +122,8 @@ struct ShareDecryptView: View {
         case .file(let name, let data)?:
             ExtractedFileSection(
                 name: name,
-                size: data.count,
+                data: data,
+                previewMaxEdge: ImagePreviewDecoder.extensionMaxEdge,
                 onSave: { model.prepareExport(name: name, data: data) },
                 onClear: { model.payload = nil }
             )

@@ -40,6 +40,15 @@ nonisolated enum Icons {
     /// "Attach a file" affordance under the message field.
     static let attachment = "paperclip"
 
+    /// "Attach photo" next to the paperclip.
+    static let photoAttachment = "photo.badge.plus"
+
+    /// Note that a hidden photo loses its metadata.
+    static let metadataRemoved = "location.slash"
+
+    /// Reopens the compression sheet of an attached photo.
+    static let editCompression = "slider.horizontal.3"
+
     /// Disclosure chevron used by collapsible sections (rotated 180° when expanded).
     static let disclosure = "chevron.down"
 }

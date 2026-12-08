@@ -65,6 +65,26 @@ nonisolated enum L10n {
         static let preparingExport = LocalizedStringResource("Preparing export…")
     }
 
+    // MARK: - Photo attachment
+
+    enum Photo {
+        static let attach   = LocalizedStringResource("Attach photo")
+        static let title    = LocalizedStringResource("Photo compression")
+        static let size     = LocalizedStringResource("Size")
+        static let quality  = LocalizedStringResource("Quality")
+        static let fit      = LocalizedStringResource("Fit")
+        static let confirm  = LocalizedStringResource("Attach")
+        static let doesNotFit = LocalizedStringResource("Doesn't fit")
+        static let doesNotFitMessage = LocalizedStringResource("The photo doesn't fit in this image. Choose a larger cover image or increase the size in settings.")
+        static let metadataRemoved = LocalizedStringResource("Metadata and location will be removed")
+        static let editCompression = LocalizedStringResource("Change compression")
+        static let open     = LocalizedStringResource("Open photo")
+
+        static func sizeWithShare(_ size: String, _ percent: Int) -> LocalizedStringResource {
+            LocalizedStringResource("\(size) · \(percent)% of capacity")
+        }
+    }
+
     // MARK: - Fields
 
     enum Field {

@@ -4,16 +4,24 @@
 //
 //  Result UI for files decoded out of an image. Mirrors `ExtractedSection`
 //  (text) — same header layout, Save + Clear buttons, but shows a file
-//  preview card with name + size instead of selectable text.
+//  preview card with name + size instead of selectable text. An image file
+//  also gets a preview that opens full screen.
 //
 
 import SwiftUI
 
 struct ExtractedFileSection: View {
     let name: String
-    let size: Int
+    let data: Data
+    /// Long edge of the decoded preview; smaller in the share extension.
+    let previewMaxEdge: Int
     let onSave: () -> Void
     let onClear: () -> Void
+
+    @State private var preview: UIImage?
+    @State private var showFullScreen = false
+
+    private var size: Int { data.count }
 
     private static let formatter: ByteCountFormatter = {
         let f = ByteCountFormatter()
@@ -38,6 +46,18 @@ struct ExtractedFileSection: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(L10n.Action.clearResult))
+            }
+
+            if let preview {
+                Button { showFullScreen = true } label: {
+                    Image(uiImage: preview)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity, maxHeight: 280)
+                        .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(L10n.Photo.open))
             }
 
             HStack(spacing: 12) {
@@ -65,6 +85,21 @@ struct ExtractedFileSection: View {
 
             Button(L10n.Action.saveFile, action: onSave)
                 .buttonStyle(ExportActionStyle())
+        }
+        .task(id: data) {
+            preview = nil
+            let data = data
+            let maxEdge = previewMaxEdge
+            let decoded = await Task.detached(priority: .userInitiated) {
+                ImagePreviewDecoder.thumbnail(of: data, maxEdge: maxEdge)
+            }.value
+            guard !Task.isCancelled else { return }
+            preview = decoded.map(UIImage.init(cgImage:))
+        }
+        .fullScreenCover(isPresented: $showFullScreen) {
+            if let preview {
+                ImagePreviewScreen(image: preview) { showFullScreen = false }
+            }
         }
     }
 }

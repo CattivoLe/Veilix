@@ -47,6 +47,29 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix saves an image extracted from a picture to Photos when you ask it to."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix сохраняет в Фото изображение, извлечённое из картинки, когда вы просите об этом."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix чува у Фотографијама слику извучену из друге слике када то затражите."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
