@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,42 +62,38 @@ fun SettingsCard(
     var infoDialog by remember { mutableStateOf<InfoDialogTarget?>(null) }
 
     Column(modifier = modifier.fillMaxWidth().veilixCard()) {
-        Row(
+        // The summary gets its own full-width line, under the title and the
+        // chevron, so the longest values (ChaCha20-Poly1305 · No compression
+        // · Original) stay on one line at 360 dp.
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(role = Role.Button, onClick = onToggleExpanded)
-                .semantics { stateDescription = stateText }
-                .padding(horizontal = Spacing.cardInner, vertical = Spacing.m),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.m)
+                .semantics(mergeDescendants = true) { stateDescription = stateText }
+                .padding(start = Spacing.cardInner, end = Spacing.m, top = Spacing.s, bottom = Spacing.m)
         ) {
-            Icon(
-                imageVector = Icons.Filled.Tune,
-                contentDescription = null,
-                tint = colors.accent,
-                modifier = Modifier.size(Sizes.icon)
-            )
-            Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.settings_title),
                     style = MaterialTheme.typography.titleSmall,
                     color = colors.textPrimary,
-                    maxLines = 1
-                )
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
                     maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.Filled.ExpandMore,
+                    contentDescription = null,
+                    tint = colors.textSecondary,
+                    modifier = Modifier.rotate(rotation)
                 )
             }
-            Icon(
-                imageVector = Icons.Filled.ExpandMore,
-                contentDescription = null,
-                tint = colors.textSecondary,
-                modifier = Modifier.rotate(rotation)
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
