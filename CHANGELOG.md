@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.1
+
+- After you decrypt a picture, the screen switches to reading mode: the
+  "Hidden data" badge, the encryption details and the hidden message card,
+  just like a picture with a visible marker.
+- Password fields are marked as passwords for the keyboard, so it no longer
+  learns or suggests what you type there.
+- The keyboard closes after decrypting and when the app goes to the
+  background; tapping outside a field also closes it.
+- A visible password fits its field, and the remaining-characters counter
+  groups digits.
+- Japanese: the "used of" capacity line reads in the right order.
+
 ## 2.0
 
 - **New look.** The "Aurora" design: frosted cards, the main action pinned
