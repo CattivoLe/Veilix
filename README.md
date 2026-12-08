@@ -1,11 +1,9 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="112" alt="Veilix icon">
+  <img src="docs/images/banner.png" alt="Veilix: hide an encrypted message, photo or voice note inside an ordinary picture">
 </p>
 
-<h1 align="center">Veilix</h1>
-
 <p align="center">
-  Hide an encrypted message or file inside an ordinary photo.<br>
+  Hide an encrypted message, photo, voice note or file inside an ordinary picture.<br>
   Offline, open source, with a documented format.
 </p>
 
@@ -17,11 +15,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/screen-photo.png" width="230" alt="A photo opened in Veilix">
+  <img src="docs/images/screen-hide.png" width="200" alt="Hiding a message with a password">
   &nbsp;
-  <img src="docs/images/screen-hide.png" width="230" alt="Hiding a message with a password">
+  <img src="docs/images/screen-voice.png" width="200" alt="Recording a voice note">
   &nbsp;
-  <img src="docs/images/screen-read.png" width="230" alt="Reading the message back">
+  <img src="docs/images/screen-read.png" width="200" alt="Reading the message back">
+  &nbsp;
+  <img src="docs/images/screen-light.png" width="200" alt="The light theme">
 </p>
 
 Veilix writes data into the lowest bit of the pixels of a photo. The picture
@@ -55,6 +55,11 @@ To get updates automatically, add this repository to
 
 - Hides **text or any file** in a photo from the gallery, the camera or the file
   picker, and exports it as a PNG.
+- Hides **a photo inside a photo**. You choose the size and quality, or let
+  Veilix pick the best that fits. Location and other metadata are removed first.
+- Records **voice notes** (AAC, mono, 32 kbit/s) and hides them the same way.
+  Before recording you see how long a note fits. Extracted notes play from
+  memory and never touch the disk.
 - Encrypts with **AES-256-GCM** or **ChaCha20-Poly1305**. The key comes from
   PBKDF2-HMAC-SHA256 with 600,000 rounds and a random salt for every image.
 - Spreads the bits over **pseudo-random pixel positions** chosen by the
@@ -75,7 +80,8 @@ To get updates automatically, add this repository to
 - Smaller things: images are named like camera shots (`IMG_1234.png`), the
   screen is hidden in recent apps, copied secrets clear from the clipboard after
   a minute, repeated wrong passwords trigger a growing lockout, and the
-  interface is in English, Russian and Serbian.
+  interface is in English, Russian, Serbian, Japanese and Simplified
+  Chinese, with light and dark themes.
 
 ## How it works
 
