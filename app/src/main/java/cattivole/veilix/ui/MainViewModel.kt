@@ -20,9 +20,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cattivole.veilix.R
 import cattivole.veilix.core.PasswordGenerator
+import cattivole.veilix.core.audio.VoiceNoteBudget
 import cattivole.veilix.core.bitmap.BitmapPixels
 import cattivole.veilix.core.bitmap.RgbaBuffer
 import cattivole.veilix.core.compression.CompressionService
+import cattivole.veilix.core.format.AudioNoteCompactor
+import cattivole.veilix.core.format.AudioNoteFormat
 import cattivole.veilix.core.format.ImageSourceFormat
 import cattivole.veilix.core.format.Payload
 import cattivole.veilix.core.format.PayloadEnvelope
@@ -38,6 +41,8 @@ import cattivole.veilix.core.stego.StegoError
 import cattivole.veilix.core.stego.StegoOptions
 import cattivole.veilix.core.stego.SteganographyService
 import cattivole.veilix.data.UserPrefs
+import cattivole.veilix.ui.audio.AudioNotePlayer
+import cattivole.veilix.ui.audio.VoiceRecorder
 import cattivole.veilix.ui.image.ImagePreviewDecoder
 import cattivole.veilix.ui.image.PhotoAttachmentCompressor
 import kotlinx.coroutines.CancellationException
@@ -45,6 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -108,12 +114,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             prefs.photoAttachmentQuality = value.quality
         }
 
+    // ─── Voice note ───────────────────────────────────────────────────
+    /** Recording screen; null while closed. */
+    var voiceSheet by mutableStateOf<VoiceSheet?>(null)
+        private set
+    /** Plays the recording on the voice note screen. */
+    val voicePlayer = AudioNotePlayer(viewModelScope)
+    private val recorder = VoiceRecorder(application)
+    /**
+     * Refused once already: Android may not show the dialog again, so the
+     * next tap explains where to allow it instead of silently doing nothing.
+     */
+    private var microphoneDenied = false
+
     // ─── Result + status ──────────────────────────────────────────────
     var extractedPayload by mutableStateOf<Payload?>(null)
         private set
     /** Picture of an extracted file whose bytes are an image; decoded in the background. */
     var extractedPreview by mutableStateOf<Bitmap?>(null)
         private set
+    /** Player for an extracted file that turns out to be a voice note; shown once loaded. */
+    val extractedPlayer = AudioNotePlayer(viewModelScope)
     var statusBanner by mutableStateOf<StatusBanner?>(null)
         private set
 
@@ -152,13 +173,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var usageJob: Job? = null
     private var photoJob: Job? = null
     private var previewJob: Job? = null
+    private var voiceJob: Job? = null
     private var backgroundedAtMs: Long? = null
 
     init {
         // Nothing can be mid-share at launch, so whatever is here was orphaned
         // when the app was killed with a share sheet open.
         viewModelScope.launch(Dispatchers.IO) { exportsDir().deleteRecursively() }
+        // Left by a recording the app died in. Done right here rather than in
+        // the background, so it can't race a recording started straight away.
+        VoiceRecorder.clearLeftovers(application)
         forgetExpiredDecodeFailures()
+    }
+
+    override fun onCleared() {
+        recorder.cancel()
+        voicePlayer.release()
+        extractedPlayer.release()
     }
 
     // ─── Derived UI state ─────────────────────────────────────────────
@@ -218,6 +249,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Secrets are wiped if the app stays in the background this long. */
     fun onAppBackgrounded() {
         if (backgroundedAtMs == null) backgroundedAtMs = System.currentTimeMillis()
+        // No recording in the background; what's been said so far is kept.
+        onVoiceStop()
+        voicePlayer.pause()
+        extractedPlayer.pause()
     }
 
     fun onAppForegrounded() {
@@ -230,7 +265,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun clearSecrets() {
         val hadSecrets = password.isNotEmpty() || message.isNotEmpty() ||
-            attachedFile != null || extractedPayload != null || photoSheet != null
+            attachedFile != null || extractedPayload != null || photoSheet != null || voiceSheet != null
         if (!hadSecrets) return
         password = ""
         confirmedPassword = null
@@ -239,6 +274,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         message = ""
         attachedFile = null
         closePhotoSheet()
+        closeVoiceSheet()
         showExtracted(null)
         statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.status_secrets_cleared))
         recomputeUsedBytes()
@@ -469,6 +505,150 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (photoSheet?.source !== sheet.source) return
         closePhotoSheet()
         statusBanner = StatusBanner(StatusBanner.Kind.Error, ctxStr(R.string.error_image_process))
+    }
+
+    // ─── Voice note ───────────────────────────────────────────────────
+
+    /** Asking for the microphone makes sense; otherwise go to [onMicrophoneDenied]. */
+    val shouldRequestMicrophone: Boolean get() = !microphoneDenied
+
+    /** "Record voice" with the microphone already allowed. */
+    fun onRecordVoiceTapped() = openVoiceSheet(existing = null)
+
+    fun onMicrophonePermissionResult(granted: Boolean) {
+        if (granted) {
+            microphoneDenied = false
+            openVoiceSheet(existing = null)
+        } else {
+            onMicrophoneDenied()
+        }
+    }
+
+    fun onMicrophoneDenied() {
+        microphoneDenied = true
+        statusBanner = StatusBanner(StatusBanner.Kind.Error, ctxStr(R.string.error_microphone_denied))
+    }
+
+    /** Tap on an attached note: back to its screen, ready to listen. */
+    fun onEditVoiceAttachment() {
+        val attached = attachedFile ?: return
+        val origin = attached.voice ?: return
+        openVoiceSheet(VoiceRecording(attached.data, origin.durationMs))
+    }
+
+    /** Longest note for the current carrier and mode; 0 means nothing fits. */
+    fun voiceMaxSeconds(): Int = VoiceNoteBudget.maxSeconds(capacityBytes, encryption.requiresPassword)
+
+    /** Undetectable length, only meaningful with a password and a carrier. */
+    fun voiceQuietSeconds(): Int? =
+        if (capacityBytes > 0 && encryption.requiresPassword) VoiceNoteBudget.quietSeconds(capacityBytes) else null
+
+    fun voiceUsedBytes(dataBytes: Int): Int = VoiceNoteBudget.usedBytes(dataBytes, encryption.requiresPassword)
+
+    /** Without a carrier there's nothing to overflow yet. */
+    fun voiceFits(dataBytes: Int): Boolean = capacityBytes <= 0 || voiceUsedBytes(dataBytes) <= capacityBytes
+
+    fun onVoiceStart() {
+        val sheet = voiceSheet ?: return
+        if (sheet.phase != VoicePhase.READY) return
+        val maxSeconds = voiceMaxSeconds()
+        if (maxSeconds < 1) return
+        voicePlayer.release()
+        try {
+            // Reached the limit, silenced or failed: stop and keep what's there.
+            recorder.start(maxSeconds) { onVoiceStop() }
+        } catch (_: Throwable) {
+            voiceSheet = sheet.copy(notice = R.string.voice_record_failed)
+            return
+        }
+        voiceSheet = VoiceSheet(phase = VoicePhase.RECORDING, maxSeconds = maxSeconds)
+        voiceJob?.cancel()
+        voiceJob = viewModelScope.launch {
+            while (isActive) {
+                val current = voiceSheet?.takeIf { it.phase == VoicePhase.RECORDING } ?: break
+                voiceSheet = current.copy(elapsedMs = recorder.elapsedMs, level = recorder.level())
+                delay(VOICE_TICK_MS)
+            }
+        }
+    }
+
+    /**
+     * Ends the recording, packs it and loads it for listening. Safe to call
+     * when nothing is being recorded, which makes it the background handler.
+     */
+    fun onVoiceStop() {
+        val sheet = voiceSheet ?: return
+        if (sheet.phase != VoicePhase.RECORDING) return
+        voiceJob?.cancel()
+        val raw = recorder.stop()
+        if (raw == null) {
+            // MediaRecorder fails to stop when no audio was written yet.
+            voiceSheet = VoiceSheet(phase = VoicePhase.READY, maxSeconds = sheet.maxSeconds, notice = R.string.voice_too_short)
+            return
+        }
+        voiceSheet = sheet.copy(phase = VoicePhase.RECORDED, level = 0f, isPacking = true)
+        voiceJob = viewModelScope.launch {
+            val packed = withContext(Dispatchers.Default) {
+                AudioNoteCompactor.compact(raw.data).takeIf { it !== raw.data && AudioNoteFormat.isAudioNote(it) }
+            }
+            // The file knows how much audio it holds; the clock may run ahead
+            // of a microphone that started late.
+            val durationMs = AudioNoteFormat.durationMs(raw.data) ?: raw.durationMs
+            if (durationMs < VoiceNoteBudget.MIN_DURATION_MS) {
+                voiceSheet = VoiceSheet(phase = VoicePhase.READY, maxSeconds = voiceMaxSeconds(), notice = R.string.voice_too_short)
+                return@launch
+            }
+            // The packed file is kept only if the system player takes it.
+            var data = packed ?: raw.data
+            if (!voicePlayer.load(data) && packed != null && voicePlayer.load(raw.data)) data = raw.data
+            val current = voiceSheet?.takeIf { it.phase == VoicePhase.RECORDED } ?: return@launch
+            voiceSheet = current.copy(recording = VoiceRecording(data, durationMs), isPacking = false)
+        }
+    }
+
+    /** Drops the recording and goes back to the start. */
+    fun onVoiceRerecord() {
+        if (voiceSheet?.phase != VoicePhase.RECORDED) return
+        voiceJob?.cancel()
+        voicePlayer.release()
+        voiceSheet = VoiceSheet(phase = VoicePhase.READY, maxSeconds = voiceMaxSeconds())
+    }
+
+    fun onVoiceAttach() {
+        val sheet = voiceSheet ?: return
+        val recording = sheet.recording ?: return
+        if (sheet.phase != VoicePhase.RECORDED || sheet.isPacking || !voiceFits(recording.data.size)) return
+        attachedFile = AttachedFile(
+            name = VoiceNoteBudget.FILE_NAME,
+            data = recording.data,
+            voice = VoiceOrigin(recording.durationMs)
+        )
+        message = ""    // mutually exclusive with text
+        // AAC doesn't shrink any further, and zlib would only add bytes.
+        compression = CompressionAlgorithm.NONE
+        closeVoiceSheet()
+        recomputeUsedBytes()
+    }
+
+    /** Closed without attaching: a recording in progress is dropped, an attached note stays. */
+    fun onVoiceSheetDismissed() = closeVoiceSheet()
+
+    private fun openVoiceSheet(existing: VoiceRecording?) {
+        closeVoiceSheet()
+        if (existing == null) {
+            voiceSheet = VoiceSheet(phase = VoicePhase.READY, maxSeconds = voiceMaxSeconds())
+            return
+        }
+        voiceSheet = VoiceSheet(phase = VoicePhase.RECORDED, maxSeconds = voiceMaxSeconds(), recording = existing)
+        voiceJob = viewModelScope.launch { voicePlayer.load(existing.data) }
+    }
+
+    private fun closeVoiceSheet() {
+        voiceJob?.cancel()
+        voiceJob = null
+        recorder.cancel()
+        voicePlayer.release()
+        voiceSheet = null
     }
 
     fun onMessageChange(value: String) {
@@ -753,12 +933,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         previewJob?.cancel()
         previewJob = null
         extractedPreview = null
+        extractedPlayer.release()
         extractedPayload = payload
         val file = payload as? Payload.File ?: return
-        if (!PreviewPolicy.isPreviewableFormat(file.data)) return
-        previewJob = viewModelScope.launch {
-            val preview = withContext(Dispatchers.Default) { ImagePreviewDecoder.decode(file.data) }
-            if (extractedPayload === payload) extractedPreview = preview
+        previewJob = when {
+            PreviewPolicy.isPreviewableFormat(file.data) -> viewModelScope.launch {
+                val preview = withContext(Dispatchers.Default) { ImagePreviewDecoder.decode(file.data) }
+                if (extractedPayload === payload) extractedPreview = preview
+            }
+            // By structure, not by name; the player itself has the last word.
+            else -> viewModelScope.launch {
+                val isAudio = withContext(Dispatchers.Default) { AudioNoteFormat.isAudioNote(file.data) }
+                if (isAudio && extractedPayload === payload) extractedPlayer.load(file.data)
+            }
         }
     }
 
@@ -936,12 +1123,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val name: String,
         val data: ByteArray,
         /** Set for a photo recompressed here, so its screen can be reopened. */
-        val photo: PhotoOrigin? = null
+        val photo: PhotoOrigin? = null,
+        /** Set for a voice note recorded here. */
+        val voice: VoiceOrigin? = null
     ) {
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
             if (other !is AttachedFile) return false
-            return name == other.name && data.contentEquals(other.data) && photo === other.photo
+            return name == other.name && data.contentEquals(other.data) && photo === other.photo &&
+                voice == other.voice
         }
         override fun hashCode(): Int = 31 * name.hashCode() + data.contentHashCode()
     }
@@ -967,8 +1157,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val isBusy: Boolean get() = isRendering || isFitting
     }
 
+    /** Length of a voice note recorded here, read from the file. */
+    data class VoiceOrigin(val durationMs: Long)
+
+    enum class VoicePhase { READY, RECORDING, RECORDED }
+
+    class VoiceRecording(val data: ByteArray, val durationMs: Long)
+
+    /** State of the voice note screen. */
+    data class VoiceSheet(
+        val phase: VoicePhase,
+        /** Limit the recording runs (or ran) with. */
+        val maxSeconds: Int,
+        val elapsedMs: Long = 0,
+        /** Microphone level, 0..1. */
+        val level: Float = 0f,
+        /** Set once recorded and packed. */
+        val recording: VoiceRecording? = null,
+        val isPacking: Boolean = false,
+        /** Why the last attempt gave nothing ("too short", "couldn't start"). */
+        val notice: Int? = null
+    )
+
     private companion object {
         const val SECRETS_CLEAR_DELAY_MS = 60_000L
+        /** Timer and level refresh while recording, 10 Hz. */
+        const val VOICE_TICK_MS = 100L
         const val DECODE_FAILURE_WINDOW_MS = 60 * 60 * 1000L
         /** Quiet time after a settings change before the photo is recompressed. */
         const val PHOTO_DEBOUNCE_MS = 250L

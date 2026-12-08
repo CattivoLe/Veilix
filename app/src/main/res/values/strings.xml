@@ -151,4 +151,25 @@
     <string name="photo_preview">Photo preview</string>
     <string name="photo_edge_px" translatable="false">%1$d px</string>
     <string name="photo_quality_percent" translatable="false">%1$d%%</string>
+
+    <!-- Voice note -->
+    <string name="action_record_voice">Record voice</string>
+    <string name="voice_sheet_title">Voice note</string>
+    <string name="voice_fits_up_to">Fits up to %1$s</string>
+    <string name="voice_quiet_up_to">Undetectable up to %1$s</string>
+    <string name="voice_no_carrier_limit">Up to 15:00</string>
+    <string name="voice_choose_carrier_hint">Choose a picture to see how much fits</string>
+    <string name="voice_does_not_fit">Doesn\'t fit</string>
+    <string name="voice_start">Start recording</string>
+    <string name="voice_stop">Stop</string>
+    <string name="voice_rerecord">Record again</string>
+    <string name="voice_attach">Attach</string>
+    <string name="voice_cancel">Cancel</string>
+    <string name="voice_too_short">Recording too short</string>
+    <string name="voice_record_failed">Couldn\'t start recording</string>
+    <string name="voice_play">Play</string>
+    <string name="voice_pause">Pause</string>
+    <string name="voice_result_share">%1$s · %2$d%% of the image\'s space</string>
+    <string name="voice_attachment_summary" translatable="false">%1$s · %2$s</string>
+    <string name="error_microphone_denied">No access to the microphone. Allow it in Settings.</string>
 </resources>

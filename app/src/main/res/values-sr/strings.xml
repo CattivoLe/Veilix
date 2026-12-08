@@ -134,4 +134,24 @@
     <string name="photo_result">Резултат: %1$s</string>
     <string name="photo_result_share">%1$d %% простора у слици</string>
     <string name="photo_preview">Преглед фотографије</string>
+
+    <!-- Гласовна белешка -->
+    <string name="action_record_voice">Сними глас</string>
+    <string name="voice_sheet_title">Гласовна белешка</string>
+    <string name="voice_fits_up_to">Стаје до %1$s</string>
+    <string name="voice_quiet_up_to">Неприметно до %1$s</string>
+    <string name="voice_no_carrier_limit">До 15:00</string>
+    <string name="voice_choose_carrier_hint">Изаберите слику да бисте видели колико стаје</string>
+    <string name="voice_does_not_fit">Не стаје</string>
+    <string name="voice_start">Почни снимање</string>
+    <string name="voice_stop">Стоп</string>
+    <string name="voice_rerecord">Сними поново</string>
+    <string name="voice_attach">Приложи</string>
+    <string name="voice_cancel">Откажи</string>
+    <string name="voice_too_short">Снимак је прекратак</string>
+    <string name="voice_record_failed">Снимање није могло да почне</string>
+    <string name="voice_play">Пусти</string>
+    <string name="voice_pause">Пауза</string>
+    <string name="voice_result_share">%1$s · %2$d %% простора</string>
+    <string name="error_microphone_denied">Нема приступа микрофону. Дозволите га у подешавањима.</string>
 </resources>

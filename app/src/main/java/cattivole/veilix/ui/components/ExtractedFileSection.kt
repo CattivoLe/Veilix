@@ -44,13 +44,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import cattivole.veilix.R
+import cattivole.veilix.ui.audio.AudioNotePlayer
 import cattivole.veilix.ui.theme.BrandColors
 
 /**
  * Result card for a decoded file payload. Shows filename + size, a Save
  * button (parent hands off to the system file-creator), and a Clear button.
  * When the file is an image the parent passes a [preview]; tapping it opens
- * the picture full screen.
+ * the picture full screen. When it's a voice note the system player accepted,
+ * the parent passes its [audioPlayer] instead.
  */
 @Composable
 fun ExtractedFileSection(
@@ -59,7 +61,8 @@ fun ExtractedFileSection(
     onSave: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
-    preview: Bitmap? = null
+    preview: Bitmap? = null,
+    audioPlayer: AudioNotePlayer? = null
 ) {
     val context = LocalContext.current
     var showFullScreen by rememberSaveable { mutableStateOf(false) }
@@ -93,6 +96,16 @@ fun ExtractedFileSection(
                     .clip(RoundedCornerShape(16.dp))
                     .background(BrandColors.Surface)
                     .clickable { showFullScreen = true }
+            )
+        }
+
+        if (audioPlayer != null && audioPlayer.isLoaded) {
+            AudioPlayerRow(
+                isPlaying = audioPlayer.isPlaying,
+                positionMs = audioPlayer.positionMs,
+                durationMs = audioPlayer.durationMs,
+                onToggle = audioPlayer::toggle,
+                onSeek = audioPlayer::seekTo
             )
         }
 

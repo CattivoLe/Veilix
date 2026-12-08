@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -61,6 +62,7 @@ import cattivole.veilix.ui.components.MessageField
 import cattivole.veilix.ui.components.PhotoCompressionSheet
 import cattivole.veilix.ui.components.SettingsCard
 import cattivole.veilix.ui.components.StatusBannerView
+import cattivole.veilix.ui.components.VoiceNoteSheet
 import cattivole.veilix.ui.theme.BrandColors
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -138,6 +140,21 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         }
     }
 
+    // Microphone for "Record voice", asked on first use.
+    val microphonePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> vm.onMicrophonePermissionResult(granted) }
+
+    fun startVoiceNote() {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+        when {
+            granted -> vm.onRecordVoiceTapped()
+            vm.shouldRequestMicrophone -> microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            else -> vm.onMicrophoneDenied()
+        }
+    }
+
     var showSourceChooser by remember { mutableStateOf(false) }
 
     // Image export and extracted-file save both write directly through
@@ -200,7 +217,12 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         sizeBytes = attached.data.size.toLong(),
                         onRemove = vm::onRemoveAttachment,
                         thumbnail = attached.photo?.thumbnail,
-                        onClick = if (attached.photo != null) vm::onEditPhotoAttachment else null
+                        voiceDurationMs = attached.voice?.durationMs,
+                        onClick = when {
+                            attached.photo != null -> vm::onEditPhotoAttachment
+                            attached.voice != null -> vm::onEditVoiceAttachment
+                            else -> null
+                        }
                     )
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -209,7 +231,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             onValueChange = vm::onMessageChange,
                             modifier = Modifier.fillMaxSize()
                         )
-                        // Wraps the second button under the first where both don't fit.
+                        // Wraps a button onto the next line where they don't all fit.
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             AttachButton(
                                 icon = Icons.Filled.AttachFile,
@@ -224,6 +246,11 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     )
                                 }
+                            )
+                            AttachButton(
+                                icon = Icons.Filled.Mic,
+                                label = stringResource(R.string.action_record_voice),
+                                onClick = ::startVoiceNote
                             )
                         }
                     }
@@ -281,7 +308,8 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     sizeBytes = payload.data.size.toLong(),
                     onSave = vm::saveExtractedFileToDownloads,
                     onClear = vm::onClearExtracted,
-                    preview = vm.extractedPreview
+                    preview = vm.extractedPreview,
+                    audioPlayer = vm.extractedPlayer
                 )
                 null -> Unit
             }
@@ -338,6 +366,21 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         )
     }
 
+    vm.voiceSheet?.let { sheet ->
+        VoiceNoteSheet(
+            sheet = sheet,
+            capacityBytes = vm.capacityBytes,
+            quietSeconds = vm.voiceQuietSeconds(),
+            hasPassword = vm.encryption.requiresPassword,
+            player = vm.voicePlayer,
+            onStart = vm::onVoiceStart,
+            onStop = vm::onVoiceStop,
+            onRerecord = vm::onVoiceRerecord,
+            onAttach = vm::onVoiceAttach,
+            onDismiss = vm::onVoiceSheetDismissed
+        )
+    }
+
     if (vm.showPasswordConfirmation) {
         AlertDialog(
             onDismissRequest = vm::onPasswordConfirmationCancelled,
@@ -390,10 +433,13 @@ private fun AttachButton(icon: ImageVector, label: String, onClick: () -> Unit) 
             contentDescription = null,
             tint = BrandColors.Cyan
         )
+        // One line per label: a button that doesn't fit moves to the next row instead.
         Text(
             text = label,
             color = BrandColors.Cyan,
             fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.padding(start = 6.dp)
         )
     }

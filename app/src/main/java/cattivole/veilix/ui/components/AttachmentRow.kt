@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,12 +32,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cattivole.veilix.R
+import cattivole.veilix.core.audio.VoiceNoteBudget
 import cattivole.veilix.ui.theme.BrandColors
 
 /**
  * Compact card shown while a file is staged for embedding (in place of the
  * message text field). Filename + size + remove button. An attached photo
- * shows its [thumbnail], and [onClick] reopens its compression screen.
+ * shows its [thumbnail], and [onClick] reopens its compression screen. A
+ * voice note recorded here ([voiceDurationMs]) shows a waveform icon and its
+ * length, and [onClick] reopens it for listening.
  */
 @Composable
 fun AttachmentRow(
@@ -45,10 +49,11 @@ fun AttachmentRow(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
     thumbnail: Bitmap? = null,
+    voiceDurationMs: Long? = null,
     onClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val clickLabel = stringResource(R.string.photo_sheet_title)
+    val clickLabel = stringResource(if (voiceDurationMs != null) R.string.voice_sheet_title else R.string.photo_sheet_title)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -73,7 +78,7 @@ fun AttachmentRow(
             )
         } else {
             Icon(
-                imageVector = Icons.Filled.Description,
+                imageVector = if (voiceDurationMs != null) Icons.Filled.GraphicEq else Icons.Filled.Description,
                 contentDescription = null,
                 tint = BrandColors.Cyan,
                 modifier = Modifier.size(28.dp)
@@ -88,8 +93,17 @@ fun AttachmentRow(
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1
             )
+            val size = Formatter.formatShortFileSize(context, sizeBytes)
             Text(
-                text = Formatter.formatShortFileSize(context, sizeBytes),
+                text = if (voiceDurationMs != null) {
+                    stringResource(
+                        R.string.voice_attachment_summary,
+                        VoiceNoteBudget.formatDuration(roundedSeconds(voiceDurationMs)),
+                        size
+                    )
+                } else {
+                    size
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = BrandColors.TextSecondary
             )

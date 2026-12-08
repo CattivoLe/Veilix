@@ -134,4 +134,24 @@
     <string name="photo_result">Результат: %1$s</string>
     <string name="photo_result_share">%1$d %% места в картинке</string>
     <string name="photo_preview">Превью фото</string>
+
+    <!-- Голосовая заметка -->
+    <string name="action_record_voice">Записать голос</string>
+    <string name="voice_sheet_title">Голосовая заметка</string>
+    <string name="voice_fits_up_to">Поместится до %1$s</string>
+    <string name="voice_quiet_up_to">Незаметно до %1$s</string>
+    <string name="voice_no_carrier_limit">До 15:00</string>
+    <string name="voice_choose_carrier_hint">Выберите картинку, чтобы узнать, сколько поместится</string>
+    <string name="voice_does_not_fit">Не помещается</string>
+    <string name="voice_start">Начать запись</string>
+    <string name="voice_stop">Стоп</string>
+    <string name="voice_rerecord">Перезаписать</string>
+    <string name="voice_attach">Прикрепить</string>
+    <string name="voice_cancel">Отмена</string>
+    <string name="voice_too_short">Слишком короткая запись</string>
+    <string name="voice_record_failed">Не удалось начать запись</string>
+    <string name="voice_play">Воспроизвести</string>
+    <string name="voice_pause">Пауза</string>
+    <string name="voice_result_share">%1$s · %2$d %% места</string>
+    <string name="error_microphone_denied">Нет доступа к микрофону. Разрешите его в настройках.</string>
 </resources>
