@@ -138,6 +138,9 @@ nonisolated enum DS {
         static let iconButton: CGFloat = 32
         static let carrierPlaceholder: CGFloat = 180
         static let carrierImage: CGFloat = 200
+        /// Content stops growing past this width, so on iPad cards and
+        /// buttons keep a comfortable reading measure instead of spanning 13 inches.
+        static let contentMaxWidth: CGFloat = 640
     }
 
     // MARK: - Type

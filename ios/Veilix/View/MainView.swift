@@ -265,6 +265,8 @@ struct MainView: View {
             }
             .padding(.horizontal, DS.Spacing.screen)
             .padding(.vertical, DS.Spacing.m)
+            .frame(maxWidth: DS.Size.contentMaxWidth + 2 * DS.Spacing.screen)
+            .frame(maxWidth: .infinity)
         }
         .dsTopBar { header }
         .dsBottomBar {
@@ -281,6 +283,8 @@ struct MainView: View {
                         Task { await presentShareSheet(asZip: true) }
                     }
                 )
+                .frame(maxWidth: DS.Size.contentMaxWidth + 2 * DS.Spacing.screen)
+                .frame(maxWidth: .infinity)
                 .tourTarget(.actionButtons)
             }
         }
@@ -1022,9 +1026,18 @@ struct MainView: View {
         defer { isLoading = false }
 
         do {
-            let payload = try await SteganographyService.decode(from: image, password: password)
-            extractedPayload = payload
+            let decoded = try await SteganographyService.decodeDetailed(from: image, password: password)
+            extractedPayload = decoded.payload
             resetDecodeFailures()
+            // A protected image is recognized only now: switch to reading it,
+            // as for an image whose marker was found on opening.
+            if probe?.hasHiddenData != true {
+                var opened = probe ?? SteganographyService.ProbeResult(hasHiddenData: true)
+                opened.hasHiddenData = true
+                opened.encryption = decoded.encryption
+                opened.compression = decoded.compression
+                probe = opened
+            }
         } catch StegoError.noHiddenData {
             statusBanner = .info(L10n.Error.noHiddenData)
         } catch StegoError.wrongPasswordOrCorrupted {

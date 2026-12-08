@@ -97,6 +97,7 @@ nonisolated enum StealthFormat {
     // MARK: - Extract
 
     struct Extracted {
+        var encryption: EncryptionAlgorithm
         var compression: CompressionAlgorithm
         var plaintext: Data
     }
@@ -157,7 +158,7 @@ nonisolated enum StealthFormat {
             nonce: fixedNonce,
             authenticating: salt + meta
         )
-        return Extracted(compression: compression, plaintext: plaintext)
+        return Extracted(encryption: encryption, compression: compression, plaintext: plaintext)
     }
 
     /// The bytes that would be the salt if the image holds a v4 payload. Any

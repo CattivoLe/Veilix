@@ -24,6 +24,22 @@ enum SteganographyService {
         from image: UIImage,
         password: String
     ) async throws -> Payload {
+        try await decodeDetailed(from: image, password: password).payload
+    }
+
+    /// What was extracted, and the algorithms it was stored with. A
+    /// password-protected image tells nothing about itself until it's opened,
+    /// so this is the first moment those are known.
+    struct Decoded: Sendable {
+        var payload: Payload
+        var encryption: EncryptionAlgorithm
+        var compression: CompressionAlgorithm
+    }
+
+    nonisolated static func decodeDetailed(
+        from image: UIImage,
+        password: String
+    ) async throws -> Decoded {
         try await Task.detached(priority: .userInitiated) {
             try syncDecode(image: image, password: password)
         }.value
@@ -203,7 +219,7 @@ enum SteganographyService {
     nonisolated private static func syncDecode(
         image: UIImage,
         password: String
-    ) throws -> Payload {
+    ) throws -> Decoded {
         guard let raw = image.pixelData() else {
             throw StegoError.imageConversionFailed
         }
@@ -241,7 +257,11 @@ enum SteganographyService {
                 extracted.plaintext,
                 using: extracted.compression
             )
-            return try PayloadEnvelope.decode(message)
+            return Decoded(
+                payload: try PayloadEnvelope.decode(message),
+                encryption: extracted.encryption,
+                compression: extracted.compression
+            )
         }
 
         if header.encryption.requiresPassword && password.isEmpty {
@@ -254,6 +274,23 @@ enum SteganographyService {
             throw StegoError.headerCorrupted
         }
 
+        let payload = try decodeHeaderedBody(
+            header: header,
+            pixels: pixels,
+            rgbCount: rgbCount,
+            bodyBitCount: bodyBitCount,
+            password: password
+        )
+        return Decoded(payload: payload, encryption: header.encryption, compression: header.compression)
+    }
+
+    nonisolated private static func decodeHeaderedBody(
+        header: PayloadHeader,
+        pixels: [UInt8],
+        rgbCount: Int,
+        bodyBitCount: Int,
+        password: String
+    ) throws -> Payload {
         guard header.encryption == .none else {
             return try decodeBody(
                 header: header,

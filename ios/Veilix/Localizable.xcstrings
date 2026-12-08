@@ -15,7 +15,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$@ 中 %1$@ を使用"
+            "value" : "%2$@ 中 %1$@を使用"
           }
         },
         "ru" : {
