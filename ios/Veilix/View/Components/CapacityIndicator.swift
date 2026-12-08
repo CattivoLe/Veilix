@@ -27,9 +27,6 @@ struct CapacityIndicator: View {
     /// image carries a readable marker, so fill level doesn't matter.
     var warnsAboutDetectability = false
 
-    /// Capacity is 90% of all carrier bits, so this is roughly 10% of them —
-    /// past it, statistical detection gets noticeably easier.
-    private static let detectableRatio = 0.11
 
     private var ratio: Double {
         guard capacityBytes > 0 else { return 0 }
@@ -77,7 +74,7 @@ struct CapacityIndicator: View {
                 }
             }
 
-            if warnsAboutDetectability, ratio > Self.detectableRatio, ratio <= 1 {
+            if warnsAboutDetectability, ratio > Constants.detectableFillRatio, ratio <= 1 {
                 Text(L10n.Capacity.detectable)
                     .font(.caption2)
                     .foregroundStyle(.orange)

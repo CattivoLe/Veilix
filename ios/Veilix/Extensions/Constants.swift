@@ -19,4 +19,9 @@ nonisolated enum Constants {
     /// 2048 keeps exports around 3–5 MB while staying visually indistinct
     /// from the original.
     static let maxEncodingPixelEdge: Int = 2048
+
+    /// Share of the capacity past which a protected embed becomes noticeably
+    /// easier to detect statistically. Capacity is 90% of all carrier bits, so
+    /// this is roughly 10% of them.
+    static let detectableFillRatio = 0.11
 }
