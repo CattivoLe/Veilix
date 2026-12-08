@@ -16,6 +16,7 @@
   record. Devices without a microphone can still install the app.
 - The format is unchanged: older versions show a voice note as an ordinary
   file.
+- Japanese and Simplified Chinese translations.
 
 ## 1.1
 

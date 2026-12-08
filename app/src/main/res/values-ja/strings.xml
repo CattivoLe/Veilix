@@ -1,0 +1,154 @@
+<resources>
+    <string name="app_name">Veilix</string>
+
+    <string name="picker_choose">画像を選択</string>
+    <string name="picker_from_gallery">ギャラリーから</string>
+    <string name="picker_take_photo">写真を撮る</string>
+    <string name="picker_load_file">ファイルから読み込む</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_encryption">暗号化</string>
+    <string name="settings_compression">圧縮</string>
+    <string name="settings_image_size">画像サイズ</string>
+
+    <string name="enc_none">暗号化なし</string>
+    <string name="enc_aes">AES-256-GCM</string>
+    <string name="enc_chacha">ChaCha20-Poly1305</string>
+    <string name="comp_none">圧縮なし</string>
+    <string name="comp_zlib">Zlib (Deflate)</string>
+    <string name="comp_lzfse">LZFSE</string>
+    <string name="comp_lzma">LZMA</string>
+    <string name="size_compact">小（1024）</string>
+    <string name="size_standard">標準（2048）</string>
+    <string name="size_large">大（4096）</string>
+    <string name="size_original">オリジナル</string>
+
+    <string name="field_password">パスワード</string>
+    <string name="field_message">隠すテキストを入力</string>
+
+    <string name="action_embed_text">テキストを埋め込む</string>
+    <string name="action_embed_file">ファイルを埋め込む</string>
+    <string name="action_decrypt">復号</string>
+    <string name="action_export">画像を書き出す</string>
+    <string name="action_attach">ファイルを添付</string>
+    <string name="action_save_file">ファイルを保存</string>
+    <string name="action_show_password">パスワードを表示</string>
+    <string name="action_hide_password">パスワードを隠す</string>
+    <string name="action_copy_password">パスワードをコピー</string>
+    <string name="action_copy_result">結果をコピー</string>
+    <string name="action_clear_result">結果を消去</string>
+    <string name="action_clear_message">メッセージを消去</string>
+    <string name="action_remove_attachment">添付を削除</string>
+
+    <string name="status_processing">処理中…</string>
+    <string name="status_analyzing">画像を解析中…</string>
+    <string name="status_embedding">データを埋め込み中…</string>
+    <string name="status_extracting">データを取り出し中…</string>
+    <string name="status_done_embedded">完了しました。データを埋め込みました。</string>
+    <string name="status_enter_password">パスワードを入力して「復号」をタップしてください。</string>
+    <string name="status_saved_to_gallery">ギャラリーに保存しました。</string>
+    <string name="status_saved_to_downloads">Downloads/Veilix に保存しました。</string>
+    <string name="status_hidden_detected">隠しデータが見つかりました</string>
+
+    <string name="result_label">結果：</string>
+
+    <string name="capacity_used">%2$s 中 %1$s を使用</string>
+    <string name="capacity_exceeded">容量を超えています</string>
+    <string name="capacity_remaining_chars">残り約 %1$d 文字</string>
+
+    <string name="strength_weak">弱い</string>
+    <string name="strength_fair">普通</string>
+    <string name="strength_strong">強い</string>
+    <string name="strength_excellent">非常に強い</string>
+
+    <string name="error_image_process">画像を処理できませんでした</string>
+    <string name="error_message_too_large">この画像には大きすぎるデータです</string>
+    <string name="error_decode">データをデコードできませんでした</string>
+    <string name="error_no_hidden_data">画像に隠しデータはありません</string>
+    <string name="error_header">ヘッダが壊れています</string>
+    <string name="error_unsupported_version">対応していない形式のバージョンです：%1$d</string>
+    <string name="error_unsupported_algorithm">対応していないアルゴリズムです</string>
+    <string name="error_wrong_password">パスワードが違うか、データが壊れています</string>
+    <string name="error_password_required">パスワードを入力するか、暗号化をオフにしてください</string>
+    <string name="error_compression">データを圧縮できませんでした</string>
+    <string name="error_decompression">データを展開できませんでした</string>
+    <string name="error_encryption">データを暗号化できませんでした</string>
+    <string name="error_empty">埋め込む内容がありません</string>
+    <string name="error_png_export">画像を書き出す準備ができませんでした</string>
+    <string name="error_camera_denied">カメラへのアクセスがオフになっています。設定でオンにしてください。</string>
+    <string name="error_lockout">試行回数が多すぎます。%1$s 後にもう一度お試しください。</string>
+
+    <string name="info_more">詳細</string>
+    <string name="info_close">閉じる</string>
+    <string name="info_encryption_summary">パスワードなしで隠しデータを読まれないよう保護します。暗号化しないと、Veilix で画像を開いた誰もが内容を取り出せます。</string>
+    <string name="info_compression_summary">暗号化の前にデータを縮小します。使う LSB ビットが減って検出されにくくなり、大きなファイルも入ります。</string>
+    <string name="info_image_size_summary">埋め込み前に長辺を制限します。画像が大きいほど多く隠せますが、書き出す PNG も急に大きくなります。</string>
+
+    <string name="enc_none_desc">データは目印付きでそのまま埋め込まれます。誰でも見つけて取り出せます。</string>
+    <string name="enc_aes_desc">業界標準。多くの端末でハードウェアにより高速化されます。</string>
+    <string name="enc_chacha_desc">最新の暗号方式。AES 用ハードウェアがなくても高速です。</string>
+    <string name="enc_chacha_note">Android では API 28（Android 9）から利用可能。それ以前のバージョンでは Tink/Conscrypt が必要です。</string>
+
+    <string name="comp_none_desc">圧縮なし。より多くの LSB ビットを使います。</string>
+    <string name="comp_zlib_desc">汎用的。速度と圧縮率のバランスが良い。</string>
+    <string name="comp_lzfse_desc">Apple による最適化。zlib より高速で高圧縮。</string>
+    <string name="comp_lzfse_note">Apple 独自の形式です。Android ではまだ対応しておらず、iOS で LZFSE 圧縮したメッセージはここでは開けません。</string>
+    <string name="comp_lzma_desc">最大圧縮、最も低速。</string>
+    <string name="comp_lzma_note">Android ではまだ対応していません。org.tukaani:xz ライブラリが必要です。</string>
+
+    <string name="size_compact_desc">書き出しはごく軽量（約 1 MB）、容量は控えめ（約 170 KB）。</string>
+    <string name="size_standard_desc">バランス重視：書き出し約 3〜5 MB、容量約 700 KB。</string>
+    <string name="size_large_desc">書き出しは重め（約 10〜15 MB）、容量は約 2.7 MB。</string>
+    <string name="size_original_desc">元の解像度のまま。書き出しは 30〜50 MB になることがあります。</string>
+
+    <string name="export_warning_title">ファイルとして送信</string>
+    <string name="export_warning_body">画像は PNG ファイルとして Downloads/Veilix に保存されます。メール、クラウドストレージ、または ZIP で、ファイルとして送ってください。メッセンジャーや SNS は写真を再圧縮し、隠しデータを壊してしまいます。</string>
+    <string name="export_dont_show_again">今後表示しない</string>
+    <string name="export_cancel">キャンセル</string>
+    <string name="export_continue">続ける</string>
+
+    <string name="action_generate_password">パスワードを生成</string>
+    <string name="action_share_zip">ZIP で共有</string>
+    <string name="field_repeat_password">パスワードをもう一度入力</string>
+    <string name="field_repeat_password_reason">後から復元できないため、入力ミスがないか確認してください。</string>
+    <string name="status_stealth_hint">隠しメッセージ入りの画像を受け取りましたか？パスワードを入力して「復号」をタップしてください。</string>
+    <string name="status_cannot_carry_data">自分のメッセージを隠すなら問題ありません。結果は PNG で保存されます。ただし、受け取った %1$s 画像にはメッセージを含められません。圧縮で失われるため、画像をファイルとして送ってもらってください。</string>
+    <string name="status_save_password">このパスワードを安全な場所に保管してください。パスワードがないとメッセージを復元できません。</string>
+    <string name="status_secrets_cleared">しばらく操作がなかったため、パスワードと秘密のデータを消去しました。</string>
+    <string name="capacity_detectable">データが大きいほど検出されやすくなります。目立たせないには、より大きな画像を使うか、隠す量を減らしてください。</string>
+    <string name="error_wrong_password_or_no_data">パスワードが違うか、この画像に隠しデータがありません。メッセンジャーで写真として送られた画像ではデータが失われます。</string>
+    <string name="error_passwords_dont_match">パスワードが一致しません。何も埋め込まれていません。</string>
+    <string name="export_zip_hint">メッセンジャー向け：ZIP ファイルは圧縮されずにそのまま届きます。Veilix で直接開けます。</string>
+
+    <string name="action_attach_photo">写真を添付</string>
+    <string name="photo_sheet_title">写真の圧縮</string>
+    <string name="photo_size">サイズ</string>
+    <string name="photo_quality">画質</string>
+    <string name="photo_fit">収める</string>
+    <string name="photo_attach">添付</string>
+    <string name="photo_does_not_fit">入りません</string>
+    <string name="photo_fit_failed">この写真はこの画像に入りきりません。より大きな画像を選ぶか、設定でサイズを大きくしてください。</string>
+    <string name="photo_metadata_note">メタデータと位置情報は削除されます</string>
+    <string name="photo_result">結果：%1$s</string>
+    <string name="photo_result_share">画像の容量の %1$d%%</string>
+    <string name="photo_preview">写真のプレビュー</string>
+
+    <string name="action_record_voice">音声を録音</string>
+    <string name="voice_sheet_title">ボイスメモ</string>
+    <string name="voice_fits_up_to">最大 %1$s まで入ります</string>
+    <string name="voice_quiet_up_to">%1$s までは検出されにくい</string>
+    <string name="voice_no_carrier_limit">最大 15:00</string>
+    <string name="voice_choose_carrier_hint">画像を選ぶと、どれだけ入るかがわかります</string>
+    <string name="voice_does_not_fit">入りません</string>
+    <string name="voice_start">録音を開始</string>
+    <string name="voice_stop">停止</string>
+    <string name="voice_rerecord">録音し直す</string>
+    <string name="voice_attach">添付</string>
+    <string name="voice_cancel">キャンセル</string>
+    <string name="voice_too_short">録音が短すぎます</string>
+    <string name="voice_record_failed">録音を開始できませんでした</string>
+    <string name="voice_play">再生</string>
+    <string name="voice_pause">一時停止</string>
+    <string name="voice_result_share">%1$s · 画像の容量の %2$d%%</string>
+    <string name="error_microphone_denied">マイクへのアクセスがありません。設定で許可してください。</string>
+</resources>
