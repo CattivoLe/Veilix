@@ -69,6 +69,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 /** What "Load from files" offers: images and the ZIPs Veilix shares them in. */
 private val CARRIER_FILE_TYPES = arrayOf("image/*", "application/zip", "application/x-zip-compressed")
@@ -223,7 +225,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             vm.canDecode -> add(
                 DockAction(
                     label = stringResource(R.string.action_decrypt),
-                    onClick = vm::onDecode,
+                    onClick = { focusManager.clearFocus(); vm.onDecode() },
                     enabled = decryptEnabled,
                     // Gradient only when the image surely carries data.
                     style = if (hasHiddenData) DockAction.Style.Primary else DockAction.Style.Tonal
@@ -369,7 +371,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     if (vm.canDecode) {
                         TertiaryActionButton(
                             label = stringResource(R.string.action_decrypt),
-                            onClick = vm::onDecode,
+                            onClick = { focusManager.clearFocus(); vm.onDecode() },
                             enabled = decryptEnabled
                         )
                     }
@@ -450,6 +452,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         onValueChange = { vm.repeatedPassword = it },
                         singleLine = true,
                         placeholder = { Text(stringResource(R.string.field_password)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                         visualTransformation = PasswordVisualTransformation(),
                         shape = VeilixShapes.field,
                         colors = veilixFieldColors()
