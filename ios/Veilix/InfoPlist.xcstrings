@@ -48,6 +48,29 @@
         }
       }
     },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix records a voice note that you hide inside a picture. The recording stays on your device until you send it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix записывает голосовую заметку, которую вы прячете в картинку. Запись остаётся на устройстве, пока вы её не отправите."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix снима гласовну белешку коју сакривате у слику. Снимак остаје на уређају док га не пошаљете."
+          }
+        }
+      }
+    },
     "NSPhotoLibraryAddUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {

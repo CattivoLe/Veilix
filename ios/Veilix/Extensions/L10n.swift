@@ -85,6 +85,52 @@ nonisolated enum L10n {
         }
     }
 
+    enum Voice {
+        static let record   = LocalizedStringResource("Record voice")
+        static let title    = LocalizedStringResource("Voice note")
+        static let noCarrierHint = LocalizedStringResource("Choose an image to see how much fits")
+        static let start    = LocalizedStringResource("Start recording")
+        static let stop     = LocalizedStringResource("Stop")
+        static let rerecord = LocalizedStringResource("Record again")
+        static let tooShort = LocalizedStringResource("Recording is too short")
+        static let microphoneDenied = LocalizedStringResource("No access to the microphone. Allow it in Settings.")
+        static let recordingFailed = LocalizedStringResource("Couldn't record. Try again.")
+        static let play     = LocalizedStringResource("Play")
+        static let pause    = LocalizedStringResource("Pause")
+        static let position = LocalizedStringResource("Playback position")
+        static let editHint = LocalizedStringResource("Listen or record again")
+        static let quietMark = LocalizedStringResource("Past this mark the note is easier to detect")
+
+        static func fitsUpTo(_ duration: String) -> LocalizedStringResource {
+            LocalizedStringResource("Fits up to \(duration)")
+        }
+        static func quietUpTo(_ duration: String) -> LocalizedStringResource {
+            LocalizedStringResource("Unnoticeable up to \(duration)")
+        }
+        static func upTo(_ duration: String) -> LocalizedStringResource {
+            LocalizedStringResource("Up to \(duration)")
+        }
+        /// "0:42 · 180 KB" under an attached note.
+        static func durationAndSize(_ duration: String, _ size: String) -> LocalizedStringResource {
+            LocalizedStringResource("\(duration) · \(size)")
+        }
+    }
+
+    enum Pro {
+        static let title    = LocalizedStringResource("Voice notes with Pro")
+        static let summary  = LocalizedStringResource("Record a voice note and hide it in a picture under a password. One-time purchase, no subscription.")
+        static let alwaysFree = LocalizedStringResource("Extracting and listening are always free.")
+        static let restore  = LocalizedStringResource("Restore purchases")
+        static let unavailable = LocalizedStringResource("The App Store is unavailable. Try again later.")
+        static let pending  = LocalizedStringResource("The purchase is waiting for approval.")
+        static let failed   = LocalizedStringResource("The purchase didn't go through.")
+        static let nothingToRestore = LocalizedStringResource("No purchases to restore.")
+
+        static func buy(_ price: String) -> LocalizedStringResource {
+            LocalizedStringResource("Buy for \(price)")
+        }
+    }
+
     // MARK: - Fields
 
     enum Field {

@@ -65,6 +65,8 @@
 				Extensions/SensitivePasteboard.swift,
 				"Extensions/UIImage+PixelData.swift",
 				Localizable.xcstrings,
+				Service/AudioNoteFormat.swift,
+				Service/AudioNotePlayer.swift,
 				Service/CompressionService.swift,
 				Service/CRC32.swift,
 				Service/CryptoService.swift,
@@ -78,8 +80,10 @@
 				Service/SteganographyService.swift,
 				Service/StegoTypes.swift,
 				Service/TempExportStore.swift,
+				Service/VoiceNoteBudget.swift,
 				Service/ZipArchive.swift,
 				View/Components/AppBackground.swift,
+				View/Components/AudioPlayerView.swift,
 				View/Components/BrandButtonStyles.swift,
 				View/Components/ExtractedFileSection.swift,
 				View/Components/ExtractedSection.swift,
@@ -487,6 +491,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Veilix;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Veilix records a voice note that you hide inside a picture. The recording stays on your device until you send it.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves an image extracted from a picture to Photos when you ask it to.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -525,6 +530,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Veilix;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Veilix records a voice note that you hide inside a picture. The recording stays on your device until you send it.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves an image extracted from a picture to Photos when you ask it to.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

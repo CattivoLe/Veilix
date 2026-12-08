@@ -43,6 +43,20 @@ nonisolated enum Icons {
     /// "Attach photo" next to the paperclip.
     static let photoAttachment = "photo.badge.plus"
 
+    /// "Record voice" next to the photo button.
+    static let voiceRecord = "mic.fill"
+
+    /// An attached or extracted voice note.
+    static let voiceNote = "waveform"
+
+    /// Audio playback controls.
+    static let play = "play.fill"
+    static let pause = "pause.fill"
+    static let stop = "stop.fill"
+
+    /// Pro purchase sheet.
+    static let pro = "mic.badge.plus"
+
     /// Note that a hidden photo loses its metadata.
     static let metadataRemoved = "location.slash"
 

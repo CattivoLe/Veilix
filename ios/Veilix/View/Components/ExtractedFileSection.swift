@@ -5,7 +5,7 @@
 //  Result UI for files decoded out of an image. Mirrors `ExtractedSection`
 //  (text) — same header layout, Save + Clear buttons, but shows a file
 //  preview card with name + size instead of selectable text. An image file
-//  also gets a preview that opens full screen.
+//  also gets a preview that opens full screen, a voice note a player.
 //
 
 import SwiftUI
@@ -19,6 +19,7 @@ struct ExtractedFileSection: View {
     let onClear: () -> Void
 
     @State private var preview: UIImage?
+    @State private var audioPlayer: AudioNotePlayer?
     @State private var showFullScreen = false
 
     private var size: Int { data.count }
@@ -60,8 +61,12 @@ struct ExtractedFileSection: View {
                 .accessibilityLabel(Text(L10n.Photo.open))
             }
 
+            if let audioPlayer {
+                AudioPlayerView(player: audioPlayer)
+            }
+
             HStack(spacing: 12) {
-                Image(systemName: "doc.fill")
+                Image(systemName: audioPlayer == nil ? "doc.fill" : Icons.voiceNote)
                     .font(.title)
                     .foregroundStyle(BrandColors.cyan)
                     .frame(width: 36)
@@ -88,14 +93,22 @@ struct ExtractedFileSection: View {
         }
         .task(id: data) {
             preview = nil
+            audioPlayer?.stop()
+            audioPlayer = nil
             let data = data
             let maxEdge = previewMaxEdge
-            let decoded = await Task.detached(priority: .userInitiated) {
-                ImagePreviewDecoder.thumbnail(of: data, maxEdge: maxEdge)
+            let (decoded, isAudio) = await Task.detached(priority: .userInitiated) {
+                (ImagePreviewDecoder.thumbnail(of: data, maxEdge: maxEdge), AudioNoteFormat.isAudioNote(data))
             }.value
             guard !Task.isCancelled else { return }
             preview = decoded.map(UIImage.init(cgImage:))
+            // The type comes from the bytes; the player still has to accept
+            // them, or the file is shown as a plain file.
+            if isAudio {
+                audioPlayer = AudioNotePlayer(data: data)
+            }
         }
+        .onDisappear { audioPlayer?.stop() }
         .fullScreenCover(isPresented: $showFullScreen) {
             if let preview {
                 ImagePreviewScreen(image: preview) { showFullScreen = false }

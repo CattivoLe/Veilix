@@ -32,11 +32,20 @@ struct MainView: View {
     @AppStorage(AppStorageKeys.photoAttachmentMaxEdge) private var photoMaxEdge = PhotoCompressionSettings.default.maxEdge
     @AppStorage(AppStorageKeys.photoAttachmentQuality) private var photoQuality = PhotoCompressionSettings.default.quality
 
+    // Voice note: Pro check, microphone permission, then the recording sheet.
+    @ObservedObject private var pro = ProStore.shared
+    @State private var voiceNote: VoiceNoteModel?
+    @State private var showProSheet = false
+    /// Record was tapped without Pro; the recording sheet opens once Pro arrives.
+    @State private var voiceAfterPro = false
+
     struct AttachedFile: Equatable {
         let name: String
         let data: Data
         /// Set for a compressed gallery photo, so it can be recompressed.
         var photo: AttachedPhoto? = nil
+        /// Set for a recorded voice note, so it can be heard again.
+        var voice: VoiceRecorder.Recording? = nil
     }
 
     struct AttachedPhoto: Equatable {
@@ -300,6 +309,23 @@ struct MainView: View {
                 onAttach: { settings, data in attachPhoto(source: model.source, settings: settings, data: data) }
             )
         }
+        .sheet(item: $voiceNote, onDismiss: voiceNoteClosed) { model in
+            VoiceNoteSheet(
+                model: model,
+                onCancel: { voiceNote = nil },
+                onAttach: attachVoice
+            )
+        }
+        .sheet(isPresented: $showProSheet, onDismiss: proSheetClosed) {
+            ProSheet(
+                store: pro,
+                onClose: {
+                    voiceAfterPro = false
+                    showProSheet = false
+                },
+                onUnlocked: { showProSheet = false }
+            )
+        }
         .fileImporter(
             isPresented: $showAttachmentImporter,
             allowedContentTypes: [.data],
@@ -354,7 +380,17 @@ struct MainView: View {
 
     @ViewBuilder
     private var attachmentSection: some View {
-        if let file = attachedFile {
+        if let file = attachedFile, let voice = file.voice {
+            AttachmentRow(
+                name: file.name,
+                size: file.data.count,
+                duration: voice.duration,
+                systemImage: Icons.voiceNote,
+                tapHint: L10n.Voice.editHint,
+                onTap: { openVoiceNote(existing: voice) },
+                onRemove: { attachedFile = nil }
+            )
+        } else if let file = attachedFile {
             AttachmentRow(
                 name: file.name,
                 size: file.data.count,
@@ -400,6 +436,12 @@ struct MainView: View {
             showPhotoAttachmentPicker = true
         } label: {
             Label(L10n.Photo.attach, systemImage: Icons.photoAttachment)
+                .lineLimit(1)
+                .fixedSize()
+        }
+
+        Button(action: recordVoiceTapped) {
+            Label(L10n.Voice.record, systemImage: Icons.voiceRecord)
                 .lineLimit(1)
                 .fixedSize()
         }
@@ -660,6 +702,73 @@ struct MainView: View {
         compression = .none
     }
 
+    // MARK: - Voice note
+
+    private func recordVoiceTapped() {
+        focusedField = nil
+        Task {
+            guard await pro.ensureAccess() else {
+                voiceAfterPro = true
+                showProSheet = true
+                return
+            }
+            await openVoiceRecorder()
+        }
+    }
+
+    private func proSheetClosed() {
+        guard voiceAfterPro else { return }
+        voiceAfterPro = false
+        if pro.isUnlocked {
+            Task { await openVoiceRecorder() }
+        }
+    }
+
+    private func openVoiceRecorder() async {
+        switch VoiceRecorder.permission {
+        case .granted:
+            break
+        case .denied:
+            statusBanner = .error(L10n.Voice.microphoneDenied)
+            return
+        case .undetermined:
+            guard await VoiceRecorder.requestPermission() else {
+                statusBanner = .error(L10n.Voice.microphoneDenied)
+                return
+            }
+        }
+        openVoiceNote(existing: nil)
+    }
+
+    private func openVoiceNote(existing: VoiceRecorder.Recording?) {
+        focusedField = nil
+        voiceNote = VoiceNoteModel(
+            capacityBytes: capacityBytes,
+            requiresPassword: encryption.requiresPassword,
+            existing: existing
+        )
+    }
+
+    private func voiceNoteClosed() {
+        voiceNote?.cancel()
+        voiceNote = nil
+    }
+
+    private func attachVoice(_ recording: VoiceRecorder.Recording) {
+        voiceNote?.cancel()
+        voiceNote = nil
+        attachedFile = AttachedFile(
+            name: VoiceNoteBudget.fileName,
+            data: recording.data,
+            voice: recording
+        )
+        // Same as attaching a file: the note replaces any typed text.
+        message = ""
+        statusBanner = nil
+        // AAC is already compressed; another pass only costs time.
+        compression = .none
+    }
+
     /// Writes the decoded file to a temp URL using its original name and
     /// surfaces the share sheet so the user can "Save to Files" or share
     /// elsewhere. Reuses the same plumbing as PNG export.
@@ -826,6 +935,8 @@ struct MainView: View {
         switch phase {
         case .background:
             if backgroundedAt == nil { backgroundedAt = Date() }
+            // Nothing is recorded off screen; what was said so far is kept.
+            voiceNote?.stop()
         case .active:
             if let backgroundedAt,
                Date().timeIntervalSince(backgroundedAt) >= Self.secretsClearDelay {
@@ -839,7 +950,7 @@ struct MainView: View {
 
     private func clearSecrets() {
         let hadSecrets = !password.isEmpty || !message.isEmpty
-            || attachedFile != nil || extractedPayload != nil
+            || attachedFile != nil || extractedPayload != nil || voiceNote != nil
         guard hadSecrets else { return }
         password = ""
         confirmedPassword = nil
@@ -848,6 +959,8 @@ struct MainView: View {
         message = ""
         attachedFile = nil
         photoCompression = nil
+        voiceNote?.cancel()
+        voiceNote = nil
         extractedPayload = nil
         statusBanner = .info(L10n.Status.secretsCleared)
     }

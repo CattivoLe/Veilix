@@ -5,7 +5,7 @@
 //  Compact card shown when the user picks a file to embed instead of typing
 //  a message. Displays filename + size and offers a "remove" affordance.
 //  A compressed photo shows its thumbnail and reopens the compression sheet
-//  when tapped.
+//  when tapped; a voice note shows its length and reopens its recording sheet.
 //
 
 import SwiftUI
@@ -14,6 +14,10 @@ struct AttachmentRow: View {
     let name: String
     let size: Int
     var thumbnail: UIImage? = nil
+    /// Length of a voice note, shown before the size.
+    var duration: TimeInterval? = nil
+    var systemImage: String = "doc.fill"
+    var tapHint: LocalizedStringResource = L10n.Photo.editCompression
     var onTap: (() -> Void)? = nil
     let onRemove: () -> Void
 
@@ -29,7 +33,7 @@ struct AttachmentRow: View {
             if let onTap {
                 Button(action: onTap) { details }
                     .buttonStyle(.plain)
-                    .accessibilityHint(Text(L10n.Photo.editCompression))
+                    .accessibilityHint(Text(tapHint))
             } else {
                 details
             }
@@ -59,7 +63,7 @@ struct AttachmentRow: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .accessibilityHidden(true)
             } else {
-                Image(systemName: "doc.fill")
+                Image(systemName: systemImage)
                     .font(.title3)
                     .foregroundStyle(BrandColors.cyan)
                     .frame(width: 28)
@@ -71,18 +75,24 @@ struct AttachmentRow: View {
                     .foregroundStyle(BrandColors.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(Self.formatter.string(fromByteCount: Int64(size)))
+                sizeText
                     .font(.caption2)
                     .foregroundStyle(BrandColors.textSecondary)
             }
 
             if onTap != nil {
-                Image(systemName: Icons.editCompression)
+                Image(systemName: duration == nil ? Icons.editCompression : Icons.play)
                     .font(.callout)
                     .foregroundStyle(BrandColors.cyan)
                     .accessibilityHidden(true)
             }
         }
         .contentShape(Rectangle())
+    }
+
+    private var sizeText: Text {
+        let size = Self.formatter.string(fromByteCount: Int64(size))
+        guard let duration else { return Text(verbatim: size) }
+        return Text(L10n.Voice.durationAndSize(VoiceNoteBudget.formatted(duration.rounded()), size))
     }
 }
