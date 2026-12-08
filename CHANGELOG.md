@@ -1,9 +1,15 @@
 # Changelog
 
-## Unreleased
+## 2.0
 
-- **Voice notes.** "Record voice" next to "Attach file" and "Attach photo"
-  records a short note (AAC, mono, 32 kbit/s) and attaches it as
+- **New look.** The "Aurora" design: frosted cards, the main action pinned
+  to the bottom, the hidden message front and centre, and the settings
+  folded into one summary line. Light and dark themes follow the system.
+- **Photos.** The "Photo" chip hides a picture inside another one. Choose the
+  size and quality, or tap "Fit" to pick the best that fits. Location and
+  other metadata are removed, and an extracted picture opens as a preview.
+- **Voice notes.** The "Voice" chip, next to "File" and "Photo", records a
+  short note (AAC, mono, 32 kbit/s) and attaches it as
   `voice.m4a`. Before recording you see how long a note fits the chosen
   picture and how long stays undetectable with a password; recording stops
   by itself when the picture is full, and when the app goes to the
