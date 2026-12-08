@@ -1,12 +1,9 @@
 package cattivole.veilix.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -27,13 +24,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import cattivole.veilix.R
 import cattivole.veilix.ui.SensitiveClipboard
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixShapes
+import cattivole.veilix.ui.theme.VeilixTheme
 import kotlinx.coroutines.delay
 
+/** "Hidden message" card with extracted text, copy and clear. */
 @Composable
 fun ExtractedTextSection(
     text: String,
@@ -42,20 +42,11 @@ fun ExtractedTextSection(
 ) {
     var copied by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val colors = VeilixTheme.colors
     LaunchedEffect(copied) { if (copied) { delay(1_200); copied = false } }
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.result_label),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = BrandColors.TextPrimary,
-                modifier = Modifier.weight(1f)
-            )
+    VeilixCard(modifier = modifier, spacing = Spacing.s) {
+        ResultHeader(onClear = onClear) {
             IconButton(onClick = {
                 SensitiveClipboard.copy(context, text)
                 copied = true
@@ -63,14 +54,7 @@ fun ExtractedTextSection(
                 Icon(
                     imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
                     contentDescription = stringResource(R.string.action_copy_result),
-                    tint = if (copied) BrandColors.Success else BrandColors.Cyan
-                )
-            }
-            IconButton(onClick = onClear) {
-                Icon(
-                    imageVector = Icons.Filled.Clear,
-                    contentDescription = stringResource(R.string.action_clear_result),
-                    tint = BrandColors.TextSecondary
+                    tint = if (copied) colors.success else colors.accent
                 )
             }
         }
@@ -80,11 +64,36 @@ fun ExtractedTextSection(
                 text = text,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(BrandColors.Surface)
-                    .padding(14.dp),
-                color = BrandColors.TextPrimary,
-                style = MaterialTheme.typography.bodyMedium
+                    .clip(VeilixShapes.field)
+                    .background(colors.field)
+                    .padding(Spacing.cardInner),
+                color = colors.textPrimary,
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+    }
+}
+
+/** Title "Hidden message", optional extra actions, and the clear button. */
+@Composable
+internal fun ResultHeader(onClear: () -> Unit, actions: @Composable () -> Unit = {}) {
+    val colors = VeilixTheme.colors
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.result_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = colors.textPrimary,
+            maxLines = 1,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() }
+        )
+        actions()
+        IconButton(onClick = onClear) {
+            Icon(
+                imageVector = Icons.Filled.Clear,
+                contentDescription = stringResource(R.string.action_clear_result),
+                tint = colors.textSecondary
             )
         }
     }

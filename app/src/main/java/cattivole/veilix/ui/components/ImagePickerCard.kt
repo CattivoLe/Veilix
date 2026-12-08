@@ -1,7 +1,6 @@
 package cattivole.veilix.ui.components
 
 import android.graphics.Bitmap
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,66 +8,98 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.RemoveRedEye
+import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import cattivole.veilix.R
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.core.stego.SteganographyService
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixShapes
+import cattivole.veilix.ui.theme.VeilixTheme
 
 /**
- * Top card with the carrier image. When empty it shows a brand-themed
- * placeholder at a fixed height. When an image is picked, the container
- * grows to match the image's aspect ratio at full screen width — so a
- * portrait photo gets a tall card, a landscape photo a short one, and the
- * image fills the entire card without letterboxing.
+ * The carrier. Empty: a card with an icon and "Choose an image". With an
+ * image: the picture at full width and its own aspect ratio, a round
+ * "Replace" button in the top-right corner (a tap on the picture does the
+ * same), and, when the image carries data, a "Hidden data" label in the
+ * bottom-left corner with the algorithms in a line under the picture.
  */
 @Composable
 fun ImagePickerCard(
     bitmap: Bitmap?,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholderHeightDp: Int = 220
+    hiddenData: SteganographyService.ProbeResult? = null
 ) {
-    val shape = RoundedCornerShape(16.dp)
-    val border = Modifier.border(
-        width = 1.dp,
-        brush = Brush.linearGradient(
-            colors = listOf(
-                BrandColors.Violet.copy(alpha = 0.45f),
-                BrandColors.Cyan.copy(alpha = 0.25f)
-            )
-        ),
-        shape = shape
-    )
+    val colors = VeilixTheme.colors
+    val replaceLabel = stringResource(R.string.action_replace_image)
 
-    if (bitmap != null) {
-        // Container adapts to image aspect ratio at full width.
-        val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
-        Box(
+    if (bitmap == null) {
+        Column(
             modifier = modifier
                 .fillMaxWidth()
+                .height(Sizes.carrierPlaceholder)
+                .veilixCard()
+                .clickable(role = Role.Button, onClick = onTap),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(Sizes.overlayButton + Spacing.l)
+                    .clip(VeilixShapes.capsule)
+                    .background(colors.chip),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.AddPhotoAlternate,
+                    contentDescription = null,
+                    tint = colors.accent,
+                    modifier = Modifier.size(Sizes.icon + Spacing.xs)
+                )
+            }
+            Text(
+                text = stringResource(R.string.picker_choose),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary
+            )
+        }
+        return
+    }
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
                 .aspectRatio(ratio)
-                .clip(shape)
-                .then(border)
-                .clickable(onClick = onTap)
+                .clip(VeilixShapes.card)
+                .border(Sizes.hairline, colors.surfaceStroke, VeilixShapes.card)
+                .clickable(onClickLabel = replaceLabel, onClick = onTap)
         ) {
             Image(
                 bitmap = bitmap.asImageBitmap(),
@@ -78,43 +109,78 @@ fun ImagePickerCard(
                     .fillMaxWidth()
                     .aspectRatio(ratio)
             )
+            IconButton(
+                onClick = onTap,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = colors.sheet.copy(alpha = 0.8f),
+                    contentColor = colors.textPrimary
+                ),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(Spacing.s)
+                    .size(Sizes.overlayButton)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.SwapHoriz,
+                    contentDescription = replaceLabel,
+                    modifier = Modifier.size(Sizes.iconSmall + Spacing.xxs)
+                )
+            }
+            if (hiddenData != null) {
+                HiddenDataLabel(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(Spacing.m)
+                )
+            }
         }
-    } else {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(placeholderHeightDp.dp)
-                .clip(shape)
-                .background(BrandColors.Surface)
-                .then(border)
-                .clickable(onClick = onTap),
-            contentAlignment = Alignment.Center
-        ) {
-            Placeholder()
+        if (hiddenData != null) {
+            Text(
+                text = hiddenDataSummary(hiddenData),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = Spacing.xs)
+            )
         }
     }
 }
 
+/** Lock and "Hidden data" over the picture, read by TalkBack as one item. */
 @Composable
-private fun Placeholder() {
-    Box(Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.RemoveRedEye,
-                contentDescription = null,
-                tint = BrandColors.Violet,
-                modifier = Modifier.size(40.dp)
-            )
-            androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(R.string.picker_choose),
-                color = BrandColors.TextSecondary,
-                fontWeight = FontWeight.Medium
-            )
-        }
+private fun HiddenDataLabel(modifier: Modifier = Modifier) {
+    val colors = VeilixTheme.colors
+    val description = stringResource(R.string.status_hidden_detected)
+    Row(
+        modifier = modifier
+            .clip(VeilixShapes.capsule)
+            // Opaque enough to stay readable over any picture.
+            .background(colors.sheet.copy(alpha = 0.85f))
+            .background(colors.tint(colors.accent))
+            .semantics(mergeDescendants = true) { contentDescription = description }
+            .padding(horizontal = Spacing.m, vertical = Spacing.xs + Spacing.xxs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs + Spacing.xxs)
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Lock,
+            contentDescription = null,
+            tint = colors.accent,
+            modifier = Modifier.size(Sizes.iconSmall - Spacing.xxs)
+        )
+        Text(
+            text = stringResource(R.string.hidden_data_label),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.textPrimary,
+            maxLines = 1
+        )
     }
+}
+
+@Composable
+private fun hiddenDataSummary(probe: SteganographyService.ProbeResult): String {
+    val enc = probe.encryption?.let { encryptionLabel(it) } ?: "—"
+    val comp = probe.compression?.let { compressionLabel(it) } ?: "—"
+    return "$enc · $comp"
 }

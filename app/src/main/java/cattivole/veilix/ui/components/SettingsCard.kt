@@ -2,17 +2,18 @@ package cattivole.veilix.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,23 +25,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import cattivole.veilix.R
 import cattivole.veilix.core.stego.CompressionAlgorithm
 import cattivole.veilix.core.stego.EncryptionAlgorithm
 import cattivole.veilix.core.stego.ImageSizePolicy
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixTheme
 
 /**
- * Collapsible card holding the three algorithm pickers and the password
- * input (when encryption is on or the probed image requires one).
- *
- * Mirrors iOS `SettingsCard` — header is tap-to-toggle and shows the current
- * algorithm summary when collapsed.
+ * "Settings" row: a summary of the current choice ("AES-256-GCM · Zlib
+ * (Deflate) · 2048") with a chevron, opening into the three pickers with
+ * their ⓘ notes. Collapsed by default; the password lives in its own card.
  */
 @Composable
 fun SettingsCard(
@@ -50,63 +52,63 @@ fun SettingsCard(
     onCompressionChange: (CompressionAlgorithm) -> Unit,
     imageSize: ImageSizePolicy,
     onImageSizeChange: (ImageSizePolicy) -> Unit,
-    password: String,
-    onPasswordChange: (String) -> Unit,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
-    requiresPasswordFromProbe: Boolean,
-    modifier: Modifier = Modifier,
-    isPasswordVisible: Boolean = false,
-    onPasswordVisibleChange: (Boolean) -> Unit = {},
-    onGeneratePassword: (() -> Unit)? = null
+    modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(16.dp)
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
-    val showPassword = encryption.requiresPassword || requiresPasswordFromProbe
+    val colors = VeilixTheme.colors
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, animationSpec = motion(), label = "chevron")
+    val summary = collapsedSummary(encryption, compression, imageSize)
+    val stateText = stringResource(if (expanded) R.string.state_expanded else R.string.state_collapsed)
+    var infoDialog by remember { mutableStateOf<InfoDialogTarget?>(null) }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(BrandColors.Surface)
-            .padding(16.dp)
-    ) {
+    Column(modifier = modifier.fillMaxWidth().veilixCard()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onToggleExpanded),
-            verticalAlignment = Alignment.CenterVertically
+                .clickable(role = Role.Button, onClick = onToggleExpanded)
+                .semantics { stateDescription = stateText }
+                .padding(horizontal = Spacing.cardInner, vertical = Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m)
         ) {
-            Text(
-                text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = BrandColors.TextPrimary,
-                modifier = Modifier.weight(1f)
+            Icon(
+                imageVector = Icons.Filled.Tune,
+                contentDescription = null,
+                tint = colors.accent,
+                modifier = Modifier.size(Sizes.icon)
             )
-            if (!expanded) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = collapsedSummary(encryption, compression),
+                    text = stringResource(R.string.settings_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    maxLines = 1
+                )
+                Text(
+                    text = summary,
                     style = MaterialTheme.typography.bodySmall,
-                    color = BrandColors.TextSecondary,
-                    modifier = Modifier.padding(end = 8.dp)
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Icon(
                 imageVector = Icons.Filled.ExpandMore,
                 contentDescription = null,
-                tint = BrandColors.TextSecondary,
+                tint = colors.textSecondary,
                 modifier = Modifier.rotate(rotation)
             )
         }
 
-        var infoDialog by remember { mutableStateOf<InfoDialogTarget?>(null) }
-
-        AnimatedVisibility(visible = expanded) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(top = 14.dp)
-            ) {
+        AnimatedVisibility(visible = expanded, enter = expandEnter(), exit = shrinkExit()) {
+            Column(modifier = Modifier.padding(start = Spacing.cardInner, end = Spacing.xs, bottom = Spacing.s)) {
+                HorizontalDivider(
+                    thickness = Sizes.hairline,
+                    color = colors.surfaceStroke,
+                    modifier = Modifier.padding(end = Spacing.s, bottom = Spacing.xs)
+                )
                 LabeledPicker(
                     label = stringResource(R.string.settings_encryption),
                     selected = encryption,
@@ -128,39 +130,26 @@ fun SettingsCard(
                     onInfo = { infoDialog = InfoDialogTarget.Compression }
                 )
                 LabeledPicker(
-                    label = stringResource(R.string.settings_image_size),
+                    // The short "Size": "Image size" with "Standard (2048)"
+                    // doesn't fit one line at 360 dp in every language.
+                    label = stringResource(R.string.settings_image_size_short),
                     selected = imageSize,
                     items = ImageSizePolicy.entries,
                     onSelected = onImageSizeChange,
                     labelFor = { imageSizeLabel(it) },
                     onInfo = { infoDialog = InfoDialogTarget.ImageSize }
                 )
-
-                if (showPassword) {
-                    PasswordField(
-                        value = password,
-                        onValueChange = onPasswordChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        // Decryption flow grades a known-existing password —
-                        // strength meter is irrelevant and misleading.
-                        showStrengthMeter = !requiresPasswordFromProbe,
-                        visible = isPasswordVisible,
-                        onVisibleChange = onPasswordVisibleChange,
-                        // No new password to generate when decrypting.
-                        onGenerate = if (requiresPasswordFromProbe) null else onGeneratePassword
-                    )
-                }
             }
         }
+    }
 
-        infoDialog?.let { target ->
-            InfoPopover(
-                title = stringResource(target.titleRes),
-                summary = stringResource(target.summaryRes),
-                options = target.options(),
-                onDismiss = { infoDialog = null }
-            )
-        }
+    infoDialog?.let { target ->
+        InfoPopover(
+            title = stringResource(target.titleRes),
+            summary = stringResource(target.summaryRes),
+            options = target.options(),
+            onDismiss = { infoDialog = null }
+        )
     }
 }
 
@@ -236,42 +225,44 @@ private fun <T : Any> LabeledPicker(
     labelFor: @Composable (T) -> String,
     onInfo: () -> Unit
 ) {
-    Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = BrandColors.TextSecondary,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(
-                onClick = onInfo,
-                modifier = Modifier.padding(end = 4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Info,
-                    contentDescription = stringResource(R.string.info_more),
-                    tint = BrandColors.Cyan
-                )
-            }
-        }
+    val colors = VeilixTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textPrimary,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
         AlgorithmPicker(
+            title = label,
             items = items,
             selected = selected,
             onSelected = onSelected,
             label = labelFor
         )
+        IconButton(onClick = onInfo) {
+            Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = stringResource(R.string.info_more_about, label),
+                tint = colors.textSecondary,
+                modifier = Modifier.size(Sizes.iconSmall + Spacing.xxs)
+            )
+        }
     }
 }
 
 @Composable
-private fun collapsedSummary(enc: EncryptionAlgorithm, comp: CompressionAlgorithm): String {
+private fun collapsedSummary(enc: EncryptionAlgorithm, comp: CompressionAlgorithm, size: ImageSizePolicy): String {
     val e = encryptionLabel(enc)
     val c = compressionLabel(comp)
-    return "$e · $c"
+    val s = size.maxEdge?.toString() ?: stringResource(R.string.size_original)
+    return "$e · $c · $s"
 }
 
 @Composable

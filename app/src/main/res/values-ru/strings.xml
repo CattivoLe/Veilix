@@ -50,8 +50,6 @@
     <string name="status_saved_to_downloads">Сохранено в Загрузки/Veilix.</string>
     <string name="status_hidden_detected">Обнаружены скрытые данные</string>
 
-    <string name="result_label">Результат:</string>
-
     <string name="capacity_used">Занято %1$s из %2$s</string>
     <string name="capacity_exceeded">Превышен лимит</string>
     <string name="capacity_remaining_chars">≈ %1$d символов осталось</string>
@@ -77,8 +75,6 @@
     <string name="error_png_export">Не удалось подготовить изображение к экспорту</string>
     <string name="error_camera_denied">Доступ к камере отключён. Включите его в Настройках.</string>
     <string name="error_lockout">Слишком много попыток. Подождите %1$s.</string>
-
-    <string name="info_more">Подробнее</string>
     <string name="info_close">Закрыть</string>
     <string name="info_encryption_summary">Защищает скрытые данные от чтения без пароля. Без него любой, кто откроет картинку в Veilix, сможет извлечь содержимое.</string>
     <string name="info_compression_summary">Сжимает данные перед шифрованием — используется меньше LSB-бит, заметность ниже, помещаются файлы покрупнее.</string>
@@ -154,4 +150,17 @@
     <string name="voice_pause">Пауза</string>
     <string name="voice_result_share">%1$s · %2$d %% места</string>
     <string name="error_microphone_denied">Нет доступа к микрофону. Разрешите его в настройках.</string>
+
+    <!-- Обновление дизайна -->
+    <string name="message_title">Сообщение</string>
+    <string name="chip_file">Файл</string>
+    <string name="chip_photo">Фото</string>
+    <string name="chip_voice">Голос</string>
+    <string name="action_replace_image">Заменить изображение</string>
+    <string name="hidden_data_label">Скрытые данные</string>
+    <string name="result_title">Скрытое сообщение</string>
+    <string name="settings_image_size_short">Размер</string>
+    <string name="state_expanded">Развёрнуто</string>
+    <string name="state_collapsed">Свёрнуто</string>
+    <string name="info_more_about">Подробнее: %1$s</string>
 </resources>

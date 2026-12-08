@@ -1,37 +1,46 @@
 package cattivole.veilix.ui.components
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import cattivole.veilix.ui.theme.BrandColors
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixShapes
+import cattivole.veilix.ui.theme.VeilixTheme
 
 /**
- * Generic exposed dropdown picker, used for the encryption / compression /
- * image-size rows in the settings card. Each option is rendered via the
- * supplied [label] lambda — callers turn `EncryptionAlgorithm.AES_GCM` into
- * `"AES-256-GCM"` via `stringResource`.
+ * Compact "value ▾" picker for the encryption / compression / image-size
+ * rows: the current value in the accent colour, opening a menu of options.
+ * Each option is rendered via the supplied [label] lambda — callers turn
+ * `EncryptionAlgorithm.AES_GCM` into `"AES-256-GCM"` via `stringResource`.
+ * [title] is what TalkBack reads before the value.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T : Any> AlgorithmPicker(
+    title: String,
     items: List<T>,
     selected: T,
     onSelected: (T) -> Unit,
@@ -39,42 +48,53 @@ fun <T : Any> AlgorithmPicker(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val colors = VeilixTheme.colors
     val selectedLabel = label(selected)
 
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = modifier
-    ) {
-        TextField(
-            value = selectedLabel,
-            onValueChange = {},
-            readOnly = true,
+    Box(modifier = modifier) {
+        Row(
             modifier = Modifier
-                .menuAnchor()
-                .fillMaxWidth(),
-            trailingIcon = {
-                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-            },
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = BrandColors.SurfaceElevated,
-                unfocusedContainerColor = BrandColors.SurfaceElevated,
-                focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                focusedTextColor = BrandColors.TextPrimary,
-                unfocusedTextColor = BrandColors.TextPrimary,
-                focusedTrailingIconColor = BrandColors.Cyan,
-                unfocusedTrailingIconColor = BrandColors.Cyan
+                .heightIn(min = Sizes.touch)
+                .clip(VeilixShapes.capsule)
+                .clickable(role = Role.DropdownList) { expanded = true }
+                .semantics(mergeDescendants = true) { contentDescription = "$title: $selectedLabel" }
+                .padding(start = Spacing.s),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = selectedLabel,
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.accent,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
-        )
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = null,
+                tint = colors.accent,
+                modifier = Modifier.size(Sizes.icon)
+            )
+        }
 
-        ExposedDropdownMenu(
+        DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            containerColor = colors.raised
         ) {
             items.forEach { item ->
+                val isSelected = item == selected
                 DropdownMenuItem(
-                    text = { Text(label(item), color = BrandColors.TextPrimary) },
+                    text = {
+                        Text(
+                            text = label(item),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.textPrimary
+                        )
+                    },
+                    trailingIcon = if (isSelected) {
+                        { Icon(Icons.Filled.Check, contentDescription = null, tint = colors.accent) }
+                    } else null,
                     onClick = {
                         onSelected(item)
                         expanded = false

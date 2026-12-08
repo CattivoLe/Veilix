@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,7 +25,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -38,11 +36,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import cattivole.veilix.R
 import cattivole.veilix.core.image.PhotoCompressionSettings
 import cattivole.veilix.core.image.PhotoFitSearch
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixShapes
+import cattivole.veilix.ui.theme.VeilixTheme
 import kotlin.math.ceil
 
 /**
@@ -76,32 +76,33 @@ fun PhotoCompressionSheet(
     val hasCarrier = capacityBytes > 0
     val ratio = if (hasCarrier && usedBytes != null) usedBytes.toDouble() / capacityBytes else 0.0
     val fits = !hasCarrier || usedBytes == null || usedBytes <= capacityBytes
+    val colors = VeilixTheme.colors
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BrandColors.Surface
+        containerColor = VeilixTheme.colors.sheet
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(start = Spacing.xxl, end = Spacing.xxl, top = Spacing.xs, bottom = Spacing.xxl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.cardInner)
         ) {
             Text(
                 text = stringResource(R.string.photo_sheet_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = BrandColors.TextPrimary
+                color = VeilixTheme.colors.textPrimary,
+                maxLines = 1
             )
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(240.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(BrandColors.SurfaceElevated),
+                    .height(Sizes.sheetPreview)
+                    .clip(VeilixShapes.field)
+                    .background(colors.field),
                 contentAlignment = Alignment.Center
             ) {
                 if (preview != null) {
@@ -114,12 +115,13 @@ fun PhotoCompressionSheet(
                 }
                 if (isRendering || isFitting || preview == null) {
                     CircularProgressIndicator(
-                        color = BrandColors.Cyan,
-                        strokeWidth = 3.dp,
+                        color = colors.accent,
+                        trackColor = colors.track,
+                        strokeWidth = Spacing.xxs + Sizes.hairline,
                         modifier = Modifier
                             .align(if (preview == null) Alignment.Center else Alignment.TopEnd)
-                            .padding(10.dp)
-                            .size(24.dp)
+                            .padding(Spacing.m)
+                            .size(Sizes.icon)
                     )
                 }
             }
@@ -138,12 +140,12 @@ fun PhotoCompressionSheet(
                         shape = SegmentedButtonDefaults.itemShape(index, presets.size),
                         icon = {},
                         colors = SegmentedButtonDefaults.colors(
-                            activeContainerColor = BrandColors.Violet.copy(alpha = 0.35f),
-                            activeContentColor = BrandColors.TextPrimary,
-                            activeBorderColor = BrandColors.Cyan.copy(alpha = 0.55f),
-                            inactiveContainerColor = BrandColors.SurfaceElevated,
-                            inactiveContentColor = BrandColors.TextSecondary,
-                            inactiveBorderColor = BrandColors.Cyan.copy(alpha = 0.25f)
+                            activeContainerColor = colors.chip,
+                            activeContentColor = colors.accent,
+                            activeBorderColor = colors.accent,
+                            inactiveContainerColor = colors.field,
+                            inactiveContentColor = colors.textSecondary,
+                            inactiveBorderColor = colors.surfaceStroke
                         )
                     ) {
                         Text(edge.toString())
@@ -165,14 +167,10 @@ fun PhotoCompressionSheet(
                 valueRange = PhotoCompressionSettings.MIN_QUALITY.toFloat()..PhotoCompressionSettings.MAX_QUALITY.toFloat(),
                 steps = (PhotoCompressionSettings.MAX_QUALITY - PhotoCompressionSettings.MIN_QUALITY) /
                     PhotoCompressionSettings.QUALITY_STEP - 1,
-                colors = SliderDefaults.colors(
-                    thumbColor = BrandColors.Cyan,
-                    activeTrackColor = BrandColors.Violet,
-                    inactiveTrackColor = BrandColors.SurfaceElevated
-                )
+                colors = veilixSliderColors()
             )
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 if (resultBytes != null) {
                     val size = Formatter.formatShortFileSize(context, resultBytes.toLong())
                     Row(
@@ -183,20 +181,20 @@ fun PhotoCompressionSheet(
                             text = stringResource(R.string.photo_result, size),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
-                            color = BrandColors.TextPrimary
+                            color = colors.textPrimary
                         )
                         when {
                             !fits -> Text(
                                 text = stringResource(R.string.photo_does_not_fit),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = BrandColors.Error
+                                color = colors.danger
                             )
                             hasCarrier -> Text(
                                 // Rounded up, so a payload that's there never reads as 0 %.
                                 text = stringResource(R.string.photo_result_share, ceil(ratio * 100).toInt()),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (ratio > 0.9) BrandColors.Warning else BrandColors.TextSecondary
+                                color = if (ratio > 0.9) colors.warning else colors.textSecondary
                             )
                         }
                     }
@@ -205,20 +203,20 @@ fun PhotoCompressionSheet(
                     Text(
                         text = stringResource(R.string.capacity_detectable),
                         style = MaterialTheme.typography.labelSmall,
-                        color = BrandColors.Warning
+                        color = colors.warning
                     )
                 }
                 if (fitFailed) {
                     Text(
                         text = stringResource(R.string.photo_fit_failed),
                         style = MaterialTheme.typography.bodySmall,
-                        color = BrandColors.Error
+                        color = colors.danger
                     )
                 }
                 Text(
                     text = stringResource(R.string.photo_metadata_note),
                     style = MaterialTheme.typography.labelSmall,
-                    color = BrandColors.TextSecondary
+                    color = colors.textSecondary
                 )
             }
 
@@ -226,9 +224,9 @@ fun PhotoCompressionSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m)
             ) {
-                ExportActionButton(
+                SecondaryActionButton(
                     label = stringResource(R.string.photo_fit),
                     onClick = onFit,
                     enabled = hasCarrier && !isFitting,
@@ -259,13 +257,12 @@ private fun LabeledValue(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = BrandColors.TextPrimary
+            color = VeilixTheme.colors.textPrimary
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = BrandColors.TextSecondary
+            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+            color = VeilixTheme.colors.textSecondary
         )
     }
 }

@@ -50,8 +50,6 @@
     <string name="status_saved_to_downloads">Downloads/Veilix に保存しました。</string>
     <string name="status_hidden_detected">隠しデータが見つかりました</string>
 
-    <string name="result_label">結果：</string>
-
     <string name="capacity_used">%2$s 中 %1$s を使用</string>
     <string name="capacity_exceeded">容量を超えています</string>
     <string name="capacity_remaining_chars">残り約 %1$d 文字</string>
@@ -77,8 +75,6 @@
     <string name="error_png_export">画像を書き出す準備ができませんでした</string>
     <string name="error_camera_denied">カメラへのアクセスがオフになっています。設定でオンにしてください。</string>
     <string name="error_lockout">試行回数が多すぎます。%1$s 後にもう一度お試しください。</string>
-
-    <string name="info_more">詳細</string>
     <string name="info_close">閉じる</string>
     <string name="info_encryption_summary">パスワードなしで隠しデータを読まれないよう保護します。暗号化しないと、Veilix で画像を開いた誰もが内容を取り出せます。</string>
     <string name="info_compression_summary">暗号化の前にデータを縮小します。使う LSB ビットが減って検出されにくくなり、大きなファイルも入ります。</string>
@@ -151,4 +147,17 @@
     <string name="voice_pause">一時停止</string>
     <string name="voice_result_share">%1$s · 画像の容量の %2$d%%</string>
     <string name="error_microphone_denied">マイクへのアクセスがありません。設定で許可してください。</string>
+
+    <!-- デザイン刷新 -->
+    <string name="message_title">メッセージ</string>
+    <string name="chip_file">ファイル</string>
+    <string name="chip_photo">写真</string>
+    <string name="chip_voice">音声</string>
+    <string name="action_replace_image">画像を置き換える</string>
+    <string name="hidden_data_label">隠しデータ</string>
+    <string name="result_title">隠しメッセージ</string>
+    <string name="settings_image_size_short">サイズ</string>
+    <string name="state_expanded">展開</string>
+    <string name="state_collapsed">折りたたみ</string>
+    <string name="info_more_about">詳細：%1$s</string>
 </resources>

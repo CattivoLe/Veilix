@@ -22,28 +22,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import cattivole.veilix.R
 import cattivole.veilix.core.audio.VoiceNoteBudget
 import cattivole.veilix.ui.MainViewModel.VoicePhase
 import cattivole.veilix.ui.MainViewModel.VoiceSheet
 import cattivole.veilix.ui.audio.AudioNotePlayer
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixShapes
+import cattivole.veilix.ui.theme.VeilixTheme
 import kotlin.math.ceil
 import kotlin.math.sqrt
 
@@ -79,20 +80,20 @@ fun VoiceNoteSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BrandColors.Surface
+        containerColor = VeilixTheme.colors.sheet
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(start = Spacing.xxl, end = Spacing.xxl, top = Spacing.xs, bottom = Spacing.xxl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.cardInner)
         ) {
             Text(
                 text = stringResource(R.string.voice_sheet_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = BrandColors.TextPrimary
+                color = VeilixTheme.colors.textPrimary,
+                maxLines = 1
             )
             when (sheet.phase) {
                 VoicePhase.READY -> ReadyContent(sheet, capacityBytes, quietSeconds, onStart, onDismiss)
@@ -111,9 +112,10 @@ private fun ReadyContent(
     onStart: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = VeilixTheme.colors
     val hasCarrier = capacityBytes > 0
     val fitsAny = sheet.maxSeconds >= 1
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(
             text = when {
                 !hasCarrier -> stringResource(R.string.voice_no_carrier_limit)
@@ -122,25 +124,25 @@ private fun ReadyContent(
             },
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium,
-            color = if (fitsAny) BrandColors.TextPrimary else BrandColors.Error
+            color = if (fitsAny) colors.textPrimary else colors.danger
         )
         if (quietSeconds != null && fitsAny) {
             Text(
                 text = stringResource(R.string.voice_quiet_up_to, VoiceNoteBudget.formatDuration(quietSeconds)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = BrandColors.TextSecondary
+                color = colors.textSecondary
             )
         }
         if (!hasCarrier) {
             Text(
                 text = stringResource(R.string.voice_choose_carrier_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = BrandColors.TextSecondary
+                color = colors.textSecondary
             )
         }
     }
     sheet.notice?.let {
-        Text(text = stringResource(it), style = MaterialTheme.typography.bodyMedium, color = BrandColors.Error)
+        Text(text = stringResource(it), style = MaterialTheme.typography.bodyMedium, color = colors.danger)
     }
     PrimaryActionButton(
         label = stringResource(R.string.voice_start),
@@ -159,17 +161,18 @@ private fun RecordingContent(
     hasPassword: Boolean,
     onStop: () -> Unit
 ) {
+    val colors = VeilixTheme.colors
     val seconds = sheet.elapsedMs / 1000.0
     val hasCarrier = capacityBytes > 0
     // Past the mark the note is still recorded, only easier to detect.
     val pastQuiet = quietSeconds != null && seconds > quietSeconds
-    val accent = if (pastQuiet) BrandColors.Warning else BrandColors.Cyan
+    val accent = if (pastQuiet) colors.warning else colors.accent
     val fill = if (hasCarrier) {
         (VoiceNoteBudget.estimatedUsedBytes(seconds, hasPassword) / capacityBytes).toFloat()
     } else {
         (seconds / sheet.maxSeconds).toFloat()
     }
-    val level by animateFloatAsState(sqrt(sheet.level), label = "level")
+    val level by animateFloatAsState(sqrt(sheet.level), animationSpec = motion(), label = "level")
 
     Text(
         text = VoiceNoteBudget.formatDuration(seconds.toInt()) + " / " + VoiceNoteBudget.formatDuration(sheet.maxSeconds),
@@ -181,14 +184,16 @@ private fun RecordingContent(
     )
     LinearProgressIndicator(
         progress = { level },
-        color = BrandColors.Violet,
-        trackColor = BrandColors.SurfaceElevated,
+        color = colors.accentSecondary,
+        trackColor = colors.track,
+        strokeCap = StrokeCap.Round,
+        drawStopIndicator = {},
         modifier = Modifier.fillMaxWidth()
     )
-    FillBar(
+    MarkedFillBar(
         fraction = fill,
         marker = if (hasCarrier && hasPassword) VoiceNoteBudget.DETECTABLE_RATIO.toFloat() else null,
-        color = accent
+        brush = if (pastQuiet) SolidColor(colors.warning) else fillBrush(fill, colors)
     )
     PrimaryActionButton(
         label = stringResource(R.string.voice_stop),
@@ -207,11 +212,12 @@ private fun RecordedContent(
     onAttach: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val colors = VeilixTheme.colors
     val context = LocalContext.current
     val recording = sheet.recording
     if (sheet.isPacking || recording == null) {
-        Box(modifier = Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = BrandColors.Cyan, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
+        Box(modifier = Modifier.fillMaxWidth().height(Sizes.primaryButton), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = colors.accent, trackColor = colors.track, modifier = Modifier.size(Sizes.icon))
         }
     } else {
         if (player.isLoaded) {
@@ -232,7 +238,7 @@ private fun RecordedContent(
             VoiceNoteBudget.formatDuration(roundedSeconds(recording.durationMs)),
             Formatter.formatShortFileSize(context, recording.data.size.toLong())
         )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     // Rounded up, as on the photo screen, so a note never reads as 0 %.
@@ -243,14 +249,14 @@ private fun RecordedContent(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    color = BrandColors.TextPrimary
+                    color = colors.textPrimary
                 )
                 if (!fits) {
                     Text(
                         text = stringResource(R.string.voice_does_not_fit),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = BrandColors.Error
+                        color = colors.danger
                     )
                 }
             }
@@ -258,7 +264,7 @@ private fun RecordedContent(
                 Text(
                     text = stringResource(R.string.capacity_detectable),
                     style = MaterialTheme.typography.labelSmall,
-                    color = BrandColors.Warning
+                    color = colors.warning
                 )
             }
         }
@@ -266,9 +272,9 @@ private fun RecordedContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m)
         ) {
-            ExportActionButton(
+            SecondaryActionButton(
                 label = stringResource(R.string.voice_rerecord),
                 onClick = onRerecord,
                 modifier = Modifier
@@ -290,26 +296,25 @@ private fun RecordedContent(
 
 @Composable
 private fun CancelButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.voice_cancel), color = BrandColors.TextSecondary)
-    }
+    TertiaryActionButton(
+        label = stringResource(R.string.voice_cancel),
+        onClick = onClick,
+        color = VeilixTheme.colors.textSecondary,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 /** How full the carrier would be, with a tick at the detectability threshold. */
 @Composable
-private fun FillBar(fraction: Float, marker: Float?, color: Color) {
-    val animated by animateFloatAsState(fraction.coerceIn(0f, 1f), label = "fill")
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(12.dp)
-    ) {
-        val radius = CornerRadius(size.height / 2)
-        drawRoundRect(BrandColors.SurfaceElevated, cornerRadius = radius)
-        drawRoundRect(color, size = Size(size.width * animated, size.height), cornerRadius = radius)
+private fun MarkedFillBar(fraction: Float, marker: Float?, brush: Brush) {
+    val markerColor = VeilixTheme.colors.textPrimary
+    Box(modifier = Modifier.fillMaxWidth()) {
+        FillBar(fraction = fraction, brush = brush, height = Sizes.barThick)
         marker?.let {
-            val x = size.width * it
-            drawLine(BrandColors.TextPrimary, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val x = size.width * it
+                drawLine(markerColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = Sizes.marker.toPx())
+            }
         }
     }
 }

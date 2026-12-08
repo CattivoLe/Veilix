@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -20,10 +21,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import cattivole.veilix.R
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixTheme
 
 /**
  * One entry in the popover's option list — algorithm display name +
@@ -46,61 +47,59 @@ fun InfoPopover(
     options: List<InfoOption>,
     onDismiss: () -> Unit
 ) {
+    val colors = VeilixTheme.colors
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = BrandColors.Surface,
+        containerColor = colors.sheet,
         title = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = BrandColors.TextPrimary
+                color = colors.textPrimary
             )
         },
         text = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 480.dp)
+                    .heightIn(max = Sizes.previewMax + Sizes.primaryButton * 2)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.m)
             ) {
                 Text(
                     text = summary,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = BrandColors.TextSecondary
+                    color = colors.textSecondary
                 )
-                HorizontalDivider(color = BrandColors.SurfaceElevated)
+                HorizontalDivider(thickness = Sizes.hairline, color = colors.surfaceStroke)
                 options.forEach { option ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         Text(
                             text = option.name,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = BrandColors.TextPrimary
+                                        color = colors.textPrimary
                         )
                         Text(
                             text = option.description,
                             style = MaterialTheme.typography.bodySmall,
-                            color = BrandColors.TextSecondary
+                            color = colors.textSecondary
                         )
                         option.warning?.let { warning ->
                             Row(
                                 verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.padding(top = 2.dp)
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                                modifier = Modifier.padding(top = Spacing.xxs)
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Warning,
                                     contentDescription = null,
-                                    tint = BrandColors.Warning,
-                                    modifier = Modifier
-                                        .padding(top = 2.dp)
+                                    tint = colors.warning,
+                                    modifier = Modifier.size(Sizes.iconSmall)
                                 )
                                 Text(
                                     text = warning,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = BrandColors.Warning
+                                    color = colors.textPrimary
                                 )
                             }
                         }
@@ -112,8 +111,8 @@ fun InfoPopover(
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(R.string.info_close),
-                    color = BrandColors.Cyan,
-                    fontWeight = FontWeight.Medium
+                    color = colors.accent,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }

@@ -10,63 +10,57 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.VeilixTheme
 
 /**
- * Veilix backdrop — three layers, all intentionally subtle:
- *  1. diagonal deep-indigo gradient
- *  2. radial violet glow in the top-right (echoing the iris in the icon)
- *  3. sparse violet/cyan "pixel dust" in the bottom-left (the dissolve effect)
+ * Veilix backdrop, all from the tokens:
+ *  1. flat `bg`;
+ *  2. the aurora: a violet radial glow top-right and a cyan one bottom-left;
+ *  3. in the dark theme only, a faint "pixel dust" in the bottom-left (the
+ *     dissolve of the icon).
  *
  * Mirrors the iOS `AppBackground` SwiftUI view.
  */
 @Composable
 fun AppBackground(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize()) {
-        // Layer 1 — diagonal gradient
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(BrandColors.BgTop, BrandColors.BgBottom),
-                        start = Offset.Zero,
-                        end = Offset.Infinite
-                    )
-                )
-        )
-
-        // Layer 2 — radial violet glow (top-right)
+    val colors = VeilixTheme.colors
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.bg)
+    ) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(
                 brush = Brush.radialGradient(
-                    colorStops = arrayOf(
-                        0f to BrandColors.Violet.copy(alpha = 0.28f),
-                        1f to Color.Transparent
-                    ),
-                    center = Offset(size.width * 0.75f, size.height * 0.05f),
+                    colorStops = arrayOf(0f to colors.glowPrimary, 1f to Color.Transparent),
+                    center = Offset(size.width * 0.95f, size.height * 0.02f),
+                    radius = size.maxDimension * 0.55f
+                )
+            )
+            drawRect(
+                brush = Brush.radialGradient(
+                    colorStops = arrayOf(0f to colors.glowSecondary, 1f to Color.Transparent),
+                    center = Offset(size.width * 0.02f, size.height * 0.95f),
                     radius = size.maxDimension * 0.5f
-                ),
-                size = size
+                )
             )
         }
 
-        // Layer 3 — deterministic pixel dust (bottom-left quadrant)
-        Canvas(Modifier.fillMaxSize()) {
-            val rng = MiniRng(seed = 0xC0FFEEDEAD)
-            val pixelSize = 4.dp.toPx()
-            repeat(70) {
-                val x = rng.nextFloat() * size.width * 0.55f
-                val y = size.height * 0.45f + rng.nextFloat() * size.height * 0.55f
-                val pickCyan = rng.nextInt(2) == 0
-                val alpha = 0.05f + rng.nextFloat() * 0.10f     // very subtle
-                drawRect(
-                    color = (if (pickCyan) BrandColors.Cyan else BrandColors.Violet)
-                        .copy(alpha = alpha),
-                    topLeft = Offset(x, y),
-                    size = Size(pixelSize, pixelSize)
-                )
+        colors.dust?.let { dust ->
+            Canvas(Modifier.fillMaxSize()) {
+                val rng = MiniRng(seed = 0xC0FFEEDEAD)
+                val pixelSize = Sizes.dustPixel.toPx()
+                repeat(50) {
+                    val x = rng.nextFloat() * size.width * 0.5f
+                    val y = size.height * 0.55f + rng.nextFloat() * size.height * 0.45f
+                    val alpha = 0.03f + rng.nextFloat() * 0.06f     // barely there
+                    drawRect(
+                        color = dust.copy(alpha = alpha),
+                        topLeft = Offset(x, y),
+                        size = Size(pixelSize, pixelSize)
+                    )
+                }
             }
         }
     }

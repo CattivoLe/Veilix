@@ -56,9 +56,6 @@
     <string name="status_saved_to_downloads">Saved to Downloads/Veilix.</string>
     <string name="status_hidden_detected">Hidden data detected</string>
 
-    <!-- Result -->
-    <string name="result_label">Result:</string>
-
     <!-- Capacity -->
     <string name="capacity_used">%1$s of %2$s used</string>
     <string name="capacity_exceeded">Capacity exceeded</string>
@@ -89,7 +86,6 @@
     <string name="error_lockout">Too many attempts. Try again in %1$s.</string>
 
     <!-- InfoPopover -->
-    <string name="info_more">More info</string>
     <string name="info_close">Close</string>
     <string name="info_encryption_summary">Protects hidden data from being read without a password. Without it, anyone who opens the image in Veilix can extract the contents.</string>
     <string name="info_compression_summary">Shrinks the payload before encryption — fewer LSB bits used, less detectable, room for larger files.</string>
@@ -172,4 +168,17 @@
     <string name="voice_result_share">%1$s · %2$d%% of the image\'s space</string>
     <string name="voice_attachment_summary" translatable="false">%1$s · %2$s</string>
     <string name="error_microphone_denied">No access to the microphone. Allow it in Settings.</string>
+
+    <!-- Design refresh -->
+    <string name="message_title">Message</string>
+    <string name="chip_file">File</string>
+    <string name="chip_photo">Photo</string>
+    <string name="chip_voice">Voice</string>
+    <string name="action_replace_image">Replace image</string>
+    <string name="hidden_data_label">Hidden data</string>
+    <string name="result_title">Hidden message</string>
+    <string name="settings_image_size_short">Size</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <string name="info_more_about">More about: %1$s</string>
 </resources>

@@ -50,8 +50,6 @@
     <string name="status_saved_to_downloads">Сачувано у Преузимања/Veilix.</string>
     <string name="status_hidden_detected">Откривени су скривени подаци</string>
 
-    <string name="result_label">Резултат:</string>
-
     <string name="capacity_used">Заузето %1$s од %2$s</string>
     <string name="capacity_exceeded">Капацитет премашен</string>
     <string name="capacity_remaining_chars">≈ %1$d карактера преостало</string>
@@ -77,8 +75,6 @@
     <string name="error_png_export">Слика се не може припремити за извоз</string>
     <string name="error_camera_denied">Приступ камери је онемогућен. Омогућите га у Подешавањима.</string>
     <string name="error_lockout">Превише покушаја. Сачекајте %1$s.</string>
-
-    <string name="info_more">Више информација</string>
     <string name="info_close">Затвори</string>
     <string name="info_encryption_summary">Штити скривене податке од читања без лозинке. Без ње, свако ко отвори слику у Veilix-у може извући садржај.</string>
     <string name="info_compression_summary">Скупља податке пре шифровања — користи се мање LSB битова, мање је уочљиво, стане већи фајл.</string>
@@ -154,4 +150,17 @@
     <string name="voice_pause">Пауза</string>
     <string name="voice_result_share">%1$s · %2$d %% простора</string>
     <string name="error_microphone_denied">Нема приступа микрофону. Дозволите га у подешавањима.</string>
+
+    <!-- Нови дизајн -->
+    <string name="message_title">Порука</string>
+    <string name="chip_file">Фајл</string>
+    <string name="chip_photo">Фото</string>
+    <string name="chip_voice">Глас</string>
+    <string name="action_replace_image">Замени слику</string>
+    <string name="hidden_data_label">Скривени подаци</string>
+    <string name="result_title">Скривена порука</string>
+    <string name="settings_image_size_short">Величина</string>
+    <string name="state_expanded">Проширено</string>
+    <string name="state_collapsed">Скупљено</string>
+    <string name="info_more_about">Више о томе: %1$s</string>
 </resources>

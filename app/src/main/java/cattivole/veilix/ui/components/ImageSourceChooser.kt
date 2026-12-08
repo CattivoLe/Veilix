@@ -22,10 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import cattivole.veilix.R
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixTheme
 
 /**
  * Carrier-image source chooser — bottom sheet with three rows. Mirrors
@@ -43,12 +43,12 @@ fun ImageSourceChooser(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = BrandColors.Surface
+        containerColor = VeilixTheme.colors.sheet
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 20.dp)
+                .padding(bottom = Spacing.xl)
         ) {
             SourceRow(
                 icon = Icons.Filled.PhotoLibrary,
@@ -75,21 +75,20 @@ private fun SourceRow(icon: ImageVector, label: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = Spacing.xxl, vertical = Spacing.l),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = BrandColors.Cyan,
-            modifier = Modifier.size(24.dp)
+            tint = VeilixTheme.colors.accent,
+            modifier = Modifier.size(Sizes.icon)
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            color = BrandColors.TextPrimary
+            color = VeilixTheme.colors.textPrimary
         )
     }
 }

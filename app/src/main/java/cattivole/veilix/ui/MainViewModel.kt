@@ -89,7 +89,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var compression by mutableStateOf(CompressionAlgorithm.ZLIB)
     var imageSize by mutableStateOf(ImageSizePolicy.fromRaw(prefs.imageSizeRaw))
         private set
-    var settingsExpanded by mutableStateOf(true)
+    /** "Settings" row; collapsed by default, kept for the session only. */
+    var settingsExpanded by mutableStateOf(false)
 
     // A typo in a hidden password would make the message unrecoverable, so
     // it's typed twice unless the user could see it or it was generated.
@@ -319,9 +320,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (result.hasHiddenData && (result.encryption?.requiresPassword == true)) {
                 statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.status_enter_password))
             }
-            // Any image without a readable marker may be a protected one, so
-            // the password field should be reachable for those too.
-            if (result.requiresPassword || !result.hasHiddenData) settingsExpanded = true
         }
     }
 

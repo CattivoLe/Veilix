@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Clear
@@ -28,12 +27,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import cattivole.veilix.R
 import cattivole.veilix.core.audio.VoiceNoteBudget
-import cattivole.veilix.ui.theme.BrandColors
+import cattivole.veilix.ui.theme.Sizes
+import cattivole.veilix.ui.theme.Spacing
+import cattivole.veilix.ui.theme.VeilixShapes
+import cattivole.veilix.ui.theme.VeilixTheme
 
 /**
  * Compact card shown while a file is staged for embedding (in place of the
@@ -53,18 +53,19 @@ fun AttachmentRow(
     onClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val colors = VeilixTheme.colors
     val clickLabel = stringResource(if (voiceDurationMs != null) R.string.voice_sheet_title else R.string.photo_sheet_title)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(BrandColors.SurfaceElevated)
+            .clip(VeilixShapes.field)
+            .background(colors.field)
             .then(
                 if (onClick != null) Modifier.clickable(onClickLabel = clickLabel, onClick = onClick)
                 else Modifier
             )
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(start = Spacing.m, top = Spacing.s, bottom = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (thumbnail != null) {
@@ -73,23 +74,22 @@ fun AttachmentRow(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .size(Sizes.thumbnail)
+                    .clip(VeilixShapes.thumb)
             )
         } else {
             Icon(
                 imageVector = if (voiceDurationMs != null) Icons.Filled.GraphicEq else Icons.Filled.Description,
                 contentDescription = null,
-                tint = BrandColors.Cyan,
-                modifier = Modifier.size(28.dp)
+                tint = colors.accent,
+                modifier = Modifier.size(Sizes.icon)
             )
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = BrandColors.TextPrimary,
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.textPrimary,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1
             )
@@ -105,14 +105,14 @@ fun AttachmentRow(
                     size
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = BrandColors.TextSecondary
+                color = colors.textSecondary
             )
         }
         IconButton(onClick = onRemove) {
             Icon(
                 imageVector = Icons.Filled.Clear,
                 contentDescription = stringResource(R.string.action_remove_attachment),
-                tint = BrandColors.TextSecondary
+                tint = colors.textSecondary
             )
         }
     }
