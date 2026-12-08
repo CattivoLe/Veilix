@@ -365,27 +365,43 @@ struct MainView: View {
         } else {
             VStack(spacing: 8) {
                 MessageField(message: $message, focus: $focusedField)
-                HStack(spacing: 20) {
-                    Button {
-                        focusedField = nil
-                        showAttachmentImporter = true
-                    } label: {
-                        Label(L10n.Action.attachFile, systemImage: Icons.attachment)
+                // Side by side when both labels fit on one line, otherwise
+                // stacked, so neither label wraps.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 20) {
+                        attachButtons
+                        Spacer(minLength: 0)
                     }
-
-                    Button {
-                        focusedField = nil
-                        showPhotoAttachmentPicker = true
-                    } label: {
-                        Label(L10n.Photo.attach, systemImage: Icons.photoAttachment)
+                    VStack(alignment: .leading, spacing: 12) {
+                        attachButtons
                     }
-
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.callout.weight(.medium))
                 .foregroundStyle(BrandColors.cyan)
                 .buttonStyle(.plain)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var attachButtons: some View {
+        Button {
+            focusedField = nil
+            showAttachmentImporter = true
+        } label: {
+            Label(L10n.Action.attachFile, systemImage: Icons.attachment)
+                .lineLimit(1)
+                .fixedSize()
+        }
+
+        Button {
+            focusedField = nil
+            showPhotoAttachmentPicker = true
+        } label: {
+            Label(L10n.Photo.attach, systemImage: Icons.photoAttachment)
+                .lineLimit(1)
+                .fixedSize()
         }
     }
 
