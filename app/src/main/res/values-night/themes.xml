@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- App theme, dark. See values/themes.xml. -->
+    <style name="Theme.Veilix" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/veilix_bg</item>
+
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/veilix_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@mipmap/ic_launcher</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

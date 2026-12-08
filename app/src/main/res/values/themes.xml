@@ -2,25 +2,21 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      App theme. Uses a Material parent and configures both the cold-start
-      window background (API < 31) AND the Android 12+ splash screen API
-      attributes so the launcher icon flashes on brand indigo, not on
-      system white.
-
-      Keep in sync with `cattivole.veilix.ui.theme.BrandColors`.
+      App theme, light. The dark one is in values-night. Both set the
+      cold-start window background (API < 31) and the Android 12+ splash
+      screen to the token `bg`, so the launch and the recents placeholder
+      match the theme. System bar icons are set again at runtime by
+      `enableEdgeToEdge` with `SystemBarStyle.auto`.
     -->
-    <style name="Theme.Veilix" parent="android:Theme.Material.NoActionBar">
-        <!-- Pre-API-31 / fallback window background -->
-        <item name="android:windowBackground">@color/veilix_bg_top</item>
+    <style name="Theme.Veilix" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/veilix_bg</item>
 
-        <!-- Android 12+ SplashScreen API -->
-        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/veilix_bg_top</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/veilix_bg</item>
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@mipmap/ic_launcher</item>
 
-        <!-- System bar colors so status / nav blend with the gradient -->
-        <item name="android:statusBarColor">@color/veilix_bg_top</item>
-        <item name="android:navigationBarColor">@color/veilix_bg_bottom</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>
