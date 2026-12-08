@@ -23,7 +23,8 @@ final class ProStore: ObservableObject {
     @Published private(set) var isBusy = false
 
     private var hasPurchase = false
-    private var originalPurchaseDate: Date?
+    /// When the app itself was first obtained; nil until asked for.
+    private(set) var originalPurchaseDate: Date?
     private var checkedAppTransaction = false
     private var updatesTask: Task<Void, Never>?
 
@@ -98,7 +99,7 @@ final class ProStore: ObservableObject {
         await refreshAppTransaction()
     }
 
-    private func refreshEntitlements() async {
+    func refreshEntitlements() async {
         var purchased = false
         for await entitlement in Transaction.currentEntitlements {
             if case .verified(let transaction) = entitlement,

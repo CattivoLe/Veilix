@@ -16,14 +16,14 @@ import Foundation
 
 @MainActor
 final class VoiceRecorder: NSObject, ObservableObject {
-    struct Recording: Equatable {
+    nonisolated struct Recording: Equatable, Sendable {
         let data: Data
         let duration: TimeInterval
     }
 
-    enum Permission { case granted, denied, undetermined }
+    nonisolated enum Permission { case granted, denied, undetermined }
 
-    enum Failure: Error { case couldNotStart, unreadable }
+    nonisolated enum Failure: Error { case couldNotStart, unreadable }
 
     @Published private(set) var isRecording = false
     @Published private(set) var elapsed: TimeInterval = 0

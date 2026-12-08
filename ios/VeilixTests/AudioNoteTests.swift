@@ -316,3 +316,46 @@ final class AudioNoteTests: XCTestCase {
         XCTAssertTrue(AudioNoteFormat.isAudioNote(note))
     }
 }
+
+// MARK: - Purchase with the local StoreKit configuration (AC-15)
+
+import StoreKit
+import StoreKitTest
+
+@MainActor
+final class ProStoreTests: XCTestCase {
+    func testPurchaseUnlocksAndRefundLocks() async throws {
+        let session = try SKTestSession(configurationFileNamed: "Veilix")
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        session.clearTransactions()
+        defer { session.clearTransactions() }
+
+        let direct = try await Product.products(for: [ProAccess.productID])
+        XCTAssertEqual(direct.count, 1, "products: \(direct)")
+        let store = ProStore()
+        await store.loadProduct()
+        let product = try XCTUnwrap(store.product)
+        XCTAssertEqual(product.id, ProAccess.productID)
+        XCTAssertFalse(store.isUnlocked)
+
+        let outcome = await store.purchase()
+        XCTAssertEqual(outcome, .purchased)
+        XCTAssertTrue(store.isUnlocked)
+
+        let transaction = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == ProAccess.productID })
+        try session.refundTransaction(identifier: transaction.identifier)
+        // The refund reaches the entitlements asynchronously.
+        for _ in 0..<20 where store.isUnlocked {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            await store.refreshEntitlements()
+        }
+        // A refund takes the purchase away; only an original purchase of the
+        // paid app could still unlock it.
+        XCTAssertEqual(
+            store.isUnlocked,
+            ProAccess.isUnlocked(hasPurchase: false, originalPurchaseDate: store.originalPurchaseDate)
+        )
+        XCTAssertNil(store.originalPurchaseDate, "Asked for the app transaction without a reason")
+    }
+}
