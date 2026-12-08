@@ -42,15 +42,15 @@ final class DesignTokensTests: XCTestCase {
             ("textPrimary",     T.textPrimary,     spec("#F4F2FF"),      spec("#17132B")),
             ("textSecondary",   T.textSecondary,   spec("#F4F2FF", 60),  spec("#6B6585")),
             ("accent",          T.accent,          spec("#A894FF"),      spec("#6A4DF0")),
-            ("accentSecondary", T.accentSecondary, spec("#5FE0F0"),      spec("#0EA5B9")),
-            ("gradientStart",   T.gradientStart,   spec("#7C5CFF"),      spec("#6A4DF0")),
-            ("gradientEnd",     T.gradientEnd,     spec("#4FC8E8"),      spec("#1BB3CC")),
+            ("accentSecondary", T.accentSecondary, spec("#5FE0F0"),      spec("#0A7280")),
+            ("gradientStart",   T.gradientStart,   spec("#7654FF"),      spec("#6A4DF0")),
+            ("gradientEnd",     T.gradientEnd,     spec("#147F9C"),      spec("#138091")),
             ("onAccent",        T.onAccent,        spec("#FFFFFF"),      spec("#FFFFFF")),
             ("chip",            T.chip,            spec("#9C84FF", 16),  spec("#6A4DF0", 10)),
             ("track",           T.track,           spec("#FFFFFF", 12),  spec("#17132B", 9)),
-            ("success",         T.success,         spec("#5FE0B0"),      spec("#0E9F6E")),
-            ("warning",         T.warning,         spec("#FFB547"),      spec("#B86E00")),
-            ("danger",          T.danger,          spec("#FF6B7A"),      spec("#D92D45")),
+            ("success",         T.success,         spec("#5FE0B0"),      spec("#0A7752")),
+            ("warning",         T.warning,         spec("#FFB547"),      spec("#945900")),
+            ("danger",          T.danger,          spec("#FF6B7A"),      spec("#C8243B")),
             ("bar",             T.bar,             spec("#0B0920", 45),  spec("#F3F1FA", 70)),
             ("glowPrimary",     T.glowPrimary,     spec("#7C5CFF", 42),  spec("#7C5CFF", 20)),
             ("glowSecondary",   T.glowSecondary,   spec("#4FD8EB", 16),  spec("#1EB4D2", 12)),
@@ -58,6 +58,64 @@ final class DesignTokensTests: XCTestCase {
         for (name, token, expectedDark, expectedLight) in table {
             XCTAssertEqual(hex(token, dark), expectedDark, "\(name), dark")
             XCTAssertEqual(hex(token, light), expectedLight, "\(name), light")
+        }
+    }
+
+    // MARK: - Contrast (AC-1: text at least 4.5:1)
+
+    private typealias RGB = (r: Double, g: Double, b: Double)
+
+    private func rgb(_ token: ColorToken, _ traits: UITraitCollection) -> (RGB, Double) {
+        let color = token.uiColor.resolvedColor(with: traits)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return ((Double(r), Double(g), Double(b)), Double(a))
+    }
+
+    private func over(_ top: (RGB, Double), _ base: RGB) -> RGB {
+        let (c, a) = top
+        return (c.r * a + base.r * (1 - a), c.g * a + base.g * (1 - a), c.b * a + base.b * (1 - a))
+    }
+
+    private func luminance(_ c: RGB) -> Double {
+        func lin(_ v: Double) -> Double { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
+    }
+
+    private func contrast(_ a: RGB, _ b: RGB) -> Double {
+        let (la, lb) = (luminance(a), luminance(b))
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
+    func testWhiteTextOnGradientIsReadable() {
+        for traits in [dark, light] {
+            let (start, _) = rgb(DS.Tokens.gradientStart, traits)
+            let (end, _) = rgb(DS.Tokens.gradientEnd, traits)
+            let (text, _) = rgb(DS.Tokens.onAccent, traits)
+            for step in 0...20 {
+                let t = Double(step) / 20
+                let mid: RGB = (start.r + (end.r - start.r) * t,
+                                start.g + (end.g - start.g) * t,
+                                start.b + (end.b - start.b) * t)
+                XCTAssertGreaterThanOrEqual(contrast(text, mid), 4.5, "\(traits.userInterfaceStyle) at \(t)")
+            }
+        }
+    }
+
+    func testStateColorsAreReadableOnCards() {
+        typealias T = DS.Tokens
+        for traits in [dark, light] {
+            let (background, _) = rgb(T.background, traits)
+            let card = over(rgb(T.surface, traits), background)
+            let field = over(rgb(T.field, traits), card)
+            for (name, token) in [("success", T.success), ("warning", T.warning),
+                                  ("danger", T.danger), ("accentSecondary", T.accentSecondary)] {
+                for (surfaceName, surface) in [("background", background), ("card", card), ("field", field)] {
+                    let text = over(rgb(token, traits), surface)
+                    XCTAssertGreaterThanOrEqual(contrast(text, surface), 4.5,
+                                                "\(name) on \(surfaceName), \(traits.userInterfaceStyle)")
+                }
+            }
         }
     }
 
