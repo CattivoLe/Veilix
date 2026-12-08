@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cattivole.veilix.ui.theme.BrandColors
@@ -37,7 +38,9 @@ fun PrimaryActionButton(
             .fillMaxWidth()
             .clip(shape)
             .background(BrandColors.AccentGradient)
-            .alpha(if (enabled) 1f else 0.55f)
+            // Not `alpha()`: that adds a layer only below 1, and the chain
+            // changing shape on enable left the gradient undrawn.
+            .graphicsLayer { alpha = if (enabled) 1f else 0.55f }
             .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 14.dp),
         contentAlignment = Alignment.Center
