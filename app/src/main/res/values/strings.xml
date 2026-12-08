@@ -59,7 +59,7 @@
     <!-- Capacity -->
     <string name="capacity_used">%1$s of %2$s used</string>
     <string name="capacity_exceeded">Capacity exceeded</string>
-    <string name="capacity_remaining_chars">~%1$d characters remaining</string>
+    <string name="capacity_remaining_chars">~%1$,d characters remaining</string>
 
     <!-- Password strength -->
     <string name="strength_weak">Weak</string>

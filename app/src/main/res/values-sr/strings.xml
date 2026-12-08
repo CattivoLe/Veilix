@@ -52,7 +52,7 @@
 
     <string name="capacity_used">Заузето %1$s од %2$s</string>
     <string name="capacity_exceeded">Капацитет премашен</string>
-    <string name="capacity_remaining_chars">≈ %1$d карактера преостало</string>
+    <string name="capacity_remaining_chars">≈ %1$,d карактера преостало</string>
 
     <string name="strength_weak">Слаба</string>
     <string name="strength_fair">Осредња</string>

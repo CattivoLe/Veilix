@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Casino
@@ -32,7 +33,11 @@ import cattivole.veilix.ui.SensitiveClipboard
 import cattivole.veilix.ui.theme.Spacing
 import cattivole.veilix.ui.theme.VeilixShapes
 import cattivole.veilix.ui.theme.VeilixTheme
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+
+/** Narrower than the default 48 dp, so three buttons leave room for the text. */
+private val TrailingButton = 40.dp
 
 @Composable
 fun PasswordField(
@@ -64,13 +69,15 @@ fun PasswordField(
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text(stringResource(R.string.field_password)) },
             shape = VeilixShapes.field,
-            textStyle = MaterialTheme.typography.bodyLarge,
+            // A generated password is long; shown in a smaller size it fits beside
+            // the three buttons instead of scrolling out of sight.
+            textStyle = if (visible) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
             singleLine = true,
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
                 Row {
                     if (onGenerate != null) {
-                        IconButton(onClick = onGenerate) {
+                        IconButton(onClick = onGenerate, modifier = Modifier.size(TrailingButton)) {
                             Icon(
                                 imageVector = Icons.Filled.Casino,
                                 contentDescription = stringResource(R.string.action_generate_password),
@@ -78,7 +85,7 @@ fun PasswordField(
                             )
                         }
                     }
-                    IconButton(onClick = { onVisibleChange(!visible) }) {
+                    IconButton(onClick = { onVisibleChange(!visible) }, modifier = Modifier.size(TrailingButton)) {
                         Icon(
                             imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                             contentDescription = stringResource(
@@ -92,7 +99,8 @@ fun PasswordField(
                             SensitiveClipboard.copy(context, value)
                             copied = true
                         },
-                        enabled = value.isNotEmpty()
+                        enabled = value.isNotEmpty(),
+                        modifier = Modifier.size(TrailingButton)
                     ) {
                         Icon(
                             imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,

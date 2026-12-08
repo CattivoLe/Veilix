@@ -52,7 +52,7 @@
 
     <string name="capacity_used">Занято %1$s из %2$s</string>
     <string name="capacity_exceeded">Превышен лимит</string>
-    <string name="capacity_remaining_chars">≈ %1$d символов осталось</string>
+    <string name="capacity_remaining_chars">≈ %1$,d символов осталось</string>
 
     <string name="strength_weak">Слабый</string>
     <string name="strength_fair">Средний</string>

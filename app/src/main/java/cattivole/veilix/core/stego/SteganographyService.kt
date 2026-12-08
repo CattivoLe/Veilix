@@ -134,7 +134,25 @@ object SteganographyService {
         width: Int,
         height: Int,
         password: String
-    ): Payload {
+    ): Payload = decodeDetailed(pixels, width, height, password).payload
+
+    /**
+     * What was extracted, and the algorithms it was stored with. A
+     * password-protected image tells nothing about itself until it's opened,
+     * so this is the first moment those are known.
+     */
+    class Decoded(
+        val payload: Payload,
+        val encryption: EncryptionAlgorithm,
+        val compression: CompressionAlgorithm
+    )
+
+    fun decodeDetailed(
+        pixels: ByteArray,
+        width: Int,
+        height: Int,
+        password: String
+    ): Decoded {
         require(pixels.size == width * height * 4) {
             "pixels.size != width*height*4"
         }
@@ -157,7 +175,7 @@ object SteganographyService {
             if (password.isEmpty()) throw e
             val extracted = StealthFormat.extract(pixels, rgbCount, password)
             val message = CompressionService.decompress(extracted.plaintext, extracted.compression)
-            return PayloadEnvelope.decode(message)
+            return Decoded(PayloadEnvelope.decode(message), extracted.encryption, extracted.compression)
         }
 
         if (header.encryption.requiresPassword && password.isEmpty()) {
@@ -170,18 +188,21 @@ object SteganographyService {
         }
         val bodyBitCount = bodyBitCountLong.toInt()
 
-        if (header.encryption != EncryptionAlgorithm.NONE) {
-            return decodeBody(header, pixels, rgbCount, bodyBitCount, password)
-        }
-        // Unencrypted payloads are keyed to the empty password. Images
-        // exported by earlier builds may be keyed to a password that was left
-        // in the hidden field, so whatever is typed now is tried as a fallback.
-        return try {
-            decodeBody(header, pixels, rgbCount, bodyBitCount, "")
-        } catch (e: StegoError) {
-            if (password.isEmpty()) throw e
+        val payload = if (header.encryption != EncryptionAlgorithm.NONE) {
             decodeBody(header, pixels, rgbCount, bodyBitCount, password)
+        } else {
+            // Unencrypted payloads are keyed to the empty password. Images
+            // exported by earlier builds may be keyed to a password that was
+            // left in the hidden field, so whatever is typed now is tried as a
+            // fallback.
+            try {
+                decodeBody(header, pixels, rgbCount, bodyBitCount, "")
+            } catch (e: StegoError) {
+                if (password.isEmpty()) throw e
+                decodeBody(header, pixels, rgbCount, bodyBitCount, password)
+            }
         }
+        return Decoded(payload, header.encryption, header.compression)
     }
 
     private fun decodeBody(

@@ -50,9 +50,9 @@
     <string name="status_saved_to_downloads">Downloads/Veilix に保存しました。</string>
     <string name="status_hidden_detected">隠しデータが見つかりました</string>
 
-    <string name="capacity_used">%2$s 中 %1$s を使用</string>
+    <string name="capacity_used">%2$s 中 %1$sを使用</string>
     <string name="capacity_exceeded">容量を超えています</string>
-    <string name="capacity_remaining_chars">残り約 %1$d 文字</string>
+    <string name="capacity_remaining_chars">残り約 %1$,d 文字</string>
 
     <string name="strength_weak">弱い</string>
     <string name="strength_fair">普通</string>

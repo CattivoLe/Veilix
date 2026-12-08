@@ -62,6 +62,13 @@ import cattivole.veilix.ui.components.veilixFieldColors
 import cattivole.veilix.ui.theme.Spacing
 import cattivole.veilix.ui.theme.VeilixShapes
 import cattivole.veilix.ui.theme.VeilixTheme
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 
 /** What "Load from files" offers: images and the ZIPs Veilix shares them in. */
 private val CARRIER_FILE_TYPES = arrayOf("image/*", "application/zip", "application/x-zip-compressed")
@@ -173,6 +180,18 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
         vm.onShareIntentLaunched()
     }
 
+    // A tap on empty space or leaving the app drops focus from the message
+    // and password fields, so the caret and the keyboard don't linger.
+    val focusManager = LocalFocusManager.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) focusManager.clearFocus()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     val colors = VeilixTheme.colors
     val hasHiddenData = vm.probe?.hasHiddenData == true
     val canEncode = vm.selectedBitmap != null &&
@@ -244,6 +263,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     // The dock rides above the keyboard; without a dock the
                     // content makes room for it itself.
                     .imePadding()
+                    .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }
                     .verticalScroll(rememberScrollState())
                     .padding(Spacing.screen),
                 verticalArrangement = Arrangement.spacedBy(Spacing.cardGap)

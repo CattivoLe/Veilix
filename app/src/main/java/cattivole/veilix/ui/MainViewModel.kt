@@ -776,13 +776,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             startLoading(R.string.status_extracting)
             showExtracted(null)
             try {
-                val payload = withContext(Dispatchers.Default) {
+                val decoded = withContext(Dispatchers.Default) {
                     val rgba = BitmapPixels.toRgba(src)
-                    SteganographyService.decode(rgba.pixels, rgba.width, rgba.height, password)
+                    SteganographyService.decodeDetailed(rgba.pixels, rgba.width, rgba.height, password)
                 }
-                showExtracted(payload)
+                showExtracted(decoded.payload)
                 statusBanner = null
                 resetDecodeFailures()
+                // A protected image is recognized only now: switch to reading
+                // it, as for an image whose marker was found on opening.
+                if (probe?.hasHiddenData != true) {
+                    probe = (probe ?: SteganographyService.ProbeResult(hasHiddenData = true)).copy(
+                        hasHiddenData = true,
+                        encryption = decoded.encryption,
+                        compression = decoded.compression
+                    )
+                }
             } catch (_: StegoError.NoHiddenData) {
                 statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.error_no_hidden_data))
             } catch (_: StegoError.WrongPasswordOrCorrupted) {

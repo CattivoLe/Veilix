@@ -93,7 +93,11 @@ object StealthFormat {
 
     // ─── Extract ──────────────────────────────────────────────────────────
 
-    class Extracted(val compression: CompressionAlgorithm, val plaintext: ByteArray)
+    class Extracted(
+        val encryption: EncryptionAlgorithm,
+        val compression: CompressionAlgorithm,
+        val plaintext: ByteArray
+    )
 
     /**
      * A wrong password and an image with nothing in it look exactly the same
@@ -130,7 +134,7 @@ object StealthFormat {
         val plaintext = CryptoService.decrypt(
             body, encryption, keys.body, FIXED_NONCE, aad = salt + meta
         )
-        return Extracted(compression, plaintext)
+        return Extracted(encryption, compression, plaintext)
     }
 
     /**
