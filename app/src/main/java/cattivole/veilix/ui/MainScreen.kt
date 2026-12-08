@@ -11,12 +11,15 @@ import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -36,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cattivole.veilix.R
@@ -54,10 +58,12 @@ import cattivole.veilix.ui.components.ImageSourceChooser
 import cattivole.veilix.ui.components.LoadingOverlay
 import cattivole.veilix.ui.components.LockoutBanner
 import cattivole.veilix.ui.components.MessageField
+import cattivole.veilix.ui.components.PhotoCompressionSheet
 import cattivole.veilix.ui.components.SettingsCard
 import cattivole.veilix.ui.components.StatusBannerView
 import cattivole.veilix.ui.theme.BrandColors
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MainScreen(vm: MainViewModel = viewModel()) {
     val context = LocalContext.current
@@ -85,6 +91,13 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             val name = queryDisplayName(context, uri) ?: "attachment"
             vm.onAttachmentSelected(uri, name)
         }
+    }
+
+    // Photo Picker for "Attach photo": the photo is recompressed, not embedded as is.
+    val attachPhotoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) vm.onPhotoPicked(uri)
     }
 
     // Camera capture: take photo into a pre-allocated FileProvider URI.
@@ -180,11 +193,14 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             // In decrypt mode (image already carries hidden data), skip the
             // embed-side UI entirely.
             if (vm.probe?.hasHiddenData != true) {
-                if (vm.attachedFile != null) {
+                val attached = vm.attachedFile
+                if (attached != null) {
                     AttachmentRow(
-                        name = vm.attachedFile!!.name,
-                        sizeBytes = vm.attachedFile!!.data.size.toLong(),
-                        onRemove = vm::onRemoveAttachment
+                        name = attached.name,
+                        sizeBytes = attached.data.size.toLong(),
+                        onRemove = vm::onRemoveAttachment,
+                        thumbnail = attached.photo?.thumbnail,
+                        onClick = if (attached.photo != null) vm::onEditPhotoAttachment else null
                     )
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -193,21 +209,21 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                             onValueChange = vm::onMessageChange,
                             modifier = Modifier.fillMaxSize()
                         )
-                        TextButton(
-                            onClick = {
-                                attachmentPicker.launch(arrayOf("*/*"))
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.AttachFile,
-                                contentDescription = null,
-                                tint = BrandColors.Cyan
+                        // Wraps the second button under the first where both don't fit.
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            AttachButton(
+                                icon = Icons.Filled.AttachFile,
+                                label = stringResource(R.string.action_attach),
+                                onClick = { attachmentPicker.launch(arrayOf("*/*")) }
                             )
-                            Text(
-                                text = stringResource(R.string.action_attach),
-                                color = BrandColors.Cyan,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(start = 6.dp)
+                            AttachButton(
+                                icon = Icons.Filled.AddPhotoAlternate,
+                                label = stringResource(R.string.action_attach_photo),
+                                onClick = {
+                                    attachPhotoPicker.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                }
                             )
                         }
                     }
@@ -264,7 +280,8 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     name = payload.name,
                     sizeBytes = payload.data.size.toLong(),
                     onSave = vm::saveExtractedFileToDownloads,
-                    onClear = vm::onClearExtracted
+                    onClear = vm::onClearExtracted,
+                    preview = vm.extractedPreview
                 )
                 null -> Unit
             }
@@ -299,6 +316,25 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             onDontShowAgainChange = vm::updateHideExportWarning,
             onCancel = vm::onExportCancelled,
             onContinue = vm::onExportConfirmed
+        )
+    }
+
+    vm.photoSheet?.let { sheet ->
+        val result = sheet.result
+        PhotoCompressionSheet(
+            settings = sheet.settings,
+            preview = result?.preview,
+            resultBytes = result?.jpeg?.size,
+            usedBytes = result?.let { vm.photoUsedBytes(it.jpeg.size) },
+            capacityBytes = vm.capacityBytes,
+            warnsAboutDetectability = vm.encryption.requiresPassword,
+            isRendering = sheet.isRendering,
+            isFitting = sheet.isFitting,
+            fitFailed = sheet.fitFailed,
+            onSettingsChange = vm::onPhotoSettingsChange,
+            onFit = vm::onPhotoFit,
+            onAttach = vm::onPhotoAttach,
+            onDismiss = vm::onPhotoSheetDismissed
         )
     }
 
@@ -342,6 +378,23 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
             onTakePhoto = { startCameraCapture() },
             onPickFile = { imageFilePicker.launch(arrayOf("image/*")) },
             onDismiss = { showSourceChooser = false }
+        )
+    }
+}
+
+@Composable
+private fun AttachButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = BrandColors.Cyan
+        )
+        Text(
+            text = label,
+            color = BrandColors.Cyan,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(start = 6.dp)
         )
     }
 }

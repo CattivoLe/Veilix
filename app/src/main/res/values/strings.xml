@@ -135,4 +135,20 @@
     <string name="error_wrong_password_or_no_data">Wrong password, or this image has no hidden data. Images sent as photos through messengers lose it.</string>
     <string name="error_passwords_dont_match">The passwords don\'t match. Nothing was embedded.</string>
     <string name="export_zip_hint">For messengers: a ZIP file is delivered as is, without compression. Veilix opens it directly.</string>
+
+    <!-- Photo attachment -->
+    <string name="action_attach_photo">Attach photo</string>
+    <string name="photo_sheet_title">Photo compression</string>
+    <string name="photo_size">Size</string>
+    <string name="photo_quality">Quality</string>
+    <string name="photo_fit">Fit</string>
+    <string name="photo_attach">Attach</string>
+    <string name="photo_does_not_fit">Doesn\'t fit</string>
+    <string name="photo_fit_failed">The photo doesn\'t fit in this image. Choose a larger carrier or increase the size in settings.</string>
+    <string name="photo_metadata_note">Metadata and location will be removed</string>
+    <string name="photo_result">Result: %1$s</string>
+    <string name="photo_result_share">%1$d%% of the image\'s space</string>
+    <string name="photo_preview">Photo preview</string>
+    <string name="photo_edge_px" translatable="false">%1$d px</string>
+    <string name="photo_quality_percent" translatable="false">%1$d%%</string>
 </resources>

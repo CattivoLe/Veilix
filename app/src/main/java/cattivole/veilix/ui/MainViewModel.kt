@@ -28,6 +28,9 @@ import cattivole.veilix.core.format.Payload
 import cattivole.veilix.core.format.PayloadEnvelope
 import cattivole.veilix.core.format.PayloadHeader
 import cattivole.veilix.core.format.ZipArchive
+import cattivole.veilix.core.image.PhotoCompressionSettings
+import cattivole.veilix.core.image.PhotoFitSearch
+import cattivole.veilix.core.image.PreviewPolicy
 import cattivole.veilix.core.stego.CompressionAlgorithm
 import cattivole.veilix.core.stego.EncryptionAlgorithm
 import cattivole.veilix.core.stego.ImageSizePolicy
@@ -35,8 +38,14 @@ import cattivole.veilix.core.stego.StegoError
 import cattivole.veilix.core.stego.StegoOptions
 import cattivole.veilix.core.stego.SteganographyService
 import cattivole.veilix.data.UserPrefs
+import cattivole.veilix.ui.image.ImagePreviewDecoder
+import cattivole.veilix.ui.image.PhotoAttachmentCompressor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -87,8 +96,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var attachedFile by mutableStateOf<AttachedFile?>(null)
         private set
 
+    // ─── Photo attachment ─────────────────────────────────────────────
+    /** Compression screen for a photo from the gallery; null while closed. */
+    var photoSheet by mutableStateOf<PhotoSheet?>(null)
+        private set
+    /** Last used, so the next photo starts with the same choice. */
+    private var photoSettings: PhotoCompressionSettings
+        get() = PhotoCompressionSettings.fromStored(prefs.photoAttachmentMaxEdge, prefs.photoAttachmentQuality)
+        set(value) {
+            prefs.photoAttachmentMaxEdge = value.maxEdge
+            prefs.photoAttachmentQuality = value.quality
+        }
+
     // ─── Result + status ──────────────────────────────────────────────
     var extractedPayload by mutableStateOf<Payload?>(null)
+        private set
+    /** Picture of an extracted file whose bytes are an image; decoded in the background. */
+    var extractedPreview by mutableStateOf<Bitmap?>(null)
         private set
     var statusBanner by mutableStateOf<StatusBanner?>(null)
         private set
@@ -126,6 +150,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var probeJob: Job? = null
     private var usageJob: Job? = null
+    private var photoJob: Job? = null
+    private var previewJob: Job? = null
     private var backgroundedAtMs: Long? = null
 
     init {
@@ -181,7 +207,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onClearStatus()    { statusBanner = null }
-    fun onClearExtracted() { extractedPayload = null }
+    fun onClearExtracted() { showExtracted(null) }
     fun onLockoutExpired() {
         prefs.decodeLockedUntilMs = 0L
         decodeLockedUntilMs = 0L
@@ -204,7 +230,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun clearSecrets() {
         val hadSecrets = password.isNotEmpty() || message.isNotEmpty() ||
-            attachedFile != null || extractedPayload != null
+            attachedFile != null || extractedPayload != null || photoSheet != null
         if (!hadSecrets) return
         password = ""
         confirmedPassword = null
@@ -212,7 +238,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         isPasswordVisible = false
         message = ""
         attachedFile = null
-        extractedPayload = null
+        closePhotoSheet()
+        showExtracted(null)
         statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.status_secrets_cleared))
         recomputeUsedBytes()
     }
@@ -225,7 +252,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val ctx = getApplication<Application>()
         encodedBitmap = null
         encodedPng = null
-        extractedPayload = null
+        showExtracted(null)
         statusBanner = null
         probe = null
 
@@ -284,8 +311,164 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onRemoveAttachment() {
-        attachedFile = null
+        attachedFile = null     // the photo's source goes with it
         recomputeUsedBytes()
+    }
+
+    // ─── Photo attachment ─────────────────────────────────────────────
+
+    /** Photo Picker result for "Attach photo": opens the compression screen. */
+    fun onPhotoPicked(uri: Uri) {
+        val ctx = getApplication<Application>()
+        viewModelScope.launch {
+            startLoading(R.string.status_processing)
+            val bytes = withContext(Dispatchers.IO) {
+                try {
+                    ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                } catch (_: Throwable) { null }
+            }
+            stopLoading()
+            if (bytes == null || bytes.isEmpty()) {
+                statusBanner = StatusBanner(StatusBanner.Kind.Error, ctxStr(R.string.error_image_process))
+                return@launch
+            }
+            openPhotoSheet(bytes, photoSettings)
+        }
+    }
+
+    /** Tap on an attached photo: back to its compression screen with the same source. */
+    fun onEditPhotoAttachment() {
+        val origin = attachedFile?.photo ?: return
+        openPhotoSheet(origin.source, origin.settings)
+    }
+
+    fun onPhotoSettingsChange(settings: PhotoCompressionSettings) {
+        val sheet = photoSheet ?: return
+        if (sheet.isFitting || settings == sheet.settings) return
+        photoSettings = settings
+        photoSheet = sheet.copy(settings = settings, fitFailed = false)
+        renderPhoto(PHOTO_DEBOUNCE_MS)
+    }
+
+    /** Largest settings that fit the carrier; see [PhotoFitSearch.fit]. */
+    fun onPhotoFit() {
+        val sheet = photoSheet ?: return
+        val capacity = capacityBytes
+        if (capacity <= 0 || sheet.isFitting) return
+        val hasPassword = encryption.requiresPassword
+        photoJob?.cancel()
+        photoSheet = sheet.copy(isFitting = true, fitFailed = false)
+        photoJob = viewModelScope.launch {
+            val fitted = try {
+                withContext(Dispatchers.Default) {
+                    val job = coroutineContext.job
+                    val decoded = HashMap<Int, Bitmap>()
+                    try {
+                        PhotoFitSearch.fit(sheet.settings, capacity, hasPassword) { edge, quality ->
+                            job.ensureActive()
+                            val bitmap = decoded.getOrPut(edge) { PhotoAttachmentCompressor.decodeScaled(sheet.source, edge) }
+                            PhotoAttachmentCompressor.encodeJpeg(bitmap, quality).size
+                        }
+                    } finally {
+                        decoded.values.forEach(Bitmap::recycle)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                onPhotoUnreadable(sheet)
+                return@launch
+            }
+            val current = photoSheet?.takeIf { it.source === sheet.source } ?: return@launch
+            if (fitted == null) {
+                photoSheet = current.copy(isFitting = false, fitFailed = true)
+            } else {
+                photoSettings = fitted
+                photoSheet = current.copy(settings = fitted, isFitting = false)
+            }
+            // A pending re-render was cancelled above; this also covers it.
+            renderPhoto(delayMs = 0)
+        }
+    }
+
+    /** "Attach" on the compression screen. */
+    fun onPhotoAttach() {
+        val sheet = photoSheet ?: return
+        val result = sheet.result ?: return
+        if (sheet.isBusy || result.settings != sheet.settings || !photoFits(result.jpeg.size)) return
+        attachedFile = AttachedFile(
+            name = PhotoFitSearch.FILE_NAME,
+            data = result.jpeg,
+            photo = PhotoOrigin(sheet.source, result.settings, ImagePreviewDecoder.thumbnail(result.preview))
+        )
+        message = ""    // mutually exclusive with text
+        // A JPEG doesn't shrink any further, and zlib would only add bytes.
+        compression = CompressionAlgorithm.NONE
+        closePhotoSheet()
+        recomputeUsedBytes()
+    }
+
+    /** Closed without attaching: an attachment opened for editing stays as it was. */
+    fun onPhotoSheetDismissed() = closePhotoSheet()
+
+    /** What a photo of [jpegBytes] takes, counted like the capacity bar. */
+    fun photoUsedBytes(jpegBytes: Int): Int =
+        PhotoFitSearch.usedBytes(jpegBytes, encryption.requiresPassword)
+
+    /** Without a carrier there's nothing to overflow yet. */
+    fun photoFits(jpegBytes: Int): Boolean =
+        capacityBytes <= 0 || photoUsedBytes(jpegBytes) <= capacityBytes
+
+    private fun openPhotoSheet(source: ByteArray, settings: PhotoCompressionSettings) {
+        photoJob?.cancel()
+        photoSheet = PhotoSheet(source = source, settings = settings)
+        renderPhoto(delayMs = 0)
+    }
+
+    private fun closePhotoSheet() {
+        photoJob?.cancel()
+        photoJob = null
+        photoSheet = null
+    }
+
+    /**
+     * Recompresses with the sheet's current settings after [delayMs] of quiet,
+     * replacing any render still waiting or running. The previous result stays
+     * on screen meanwhile, with "Attach" held until the new one is in.
+     */
+    private fun renderPhoto(delayMs: Long) {
+        photoJob?.cancel()
+        val sheet = photoSheet ?: return
+        if (sheet.result?.settings == sheet.settings) {
+            photoSheet = sheet.copy(isRendering = false)
+            return
+        }
+        photoSheet = sheet.copy(isRendering = true)
+        val source = sheet.source
+        val settings = sheet.settings
+        photoJob = viewModelScope.launch {
+            delay(delayMs)
+            val result = try {
+                withContext(Dispatchers.Default) {
+                    val job = coroutineContext.job
+                    PhotoAttachmentCompressor.compress(source, settings) { job.ensureActive() }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                onPhotoUnreadable(sheet)
+                return@launch
+            }
+            val current = photoSheet?.takeIf { it.source === source } ?: return@launch
+            photoSheet = current.copy(result = result, isRendering = current.settings != settings)
+        }
+    }
+
+    /** Not a picture the system can decode (or too big to): say so and close. */
+    private fun onPhotoUnreadable(sheet: PhotoSheet) {
+        if (photoSheet?.source !== sheet.source) return
+        closePhotoSheet()
+        statusBanner = StatusBanner(StatusBanner.Kind.Error, ctxStr(R.string.error_image_process))
     }
 
     fun onMessageChange(value: String) {
@@ -413,13 +596,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             startLoading(R.string.status_extracting)
-            extractedPayload = null
+            showExtracted(null)
             try {
                 val payload = withContext(Dispatchers.Default) {
                     val rgba = BitmapPixels.toRgba(src)
                     SteganographyService.decode(rgba.pixels, rgba.width, rgba.height, password)
                 }
-                extractedPayload = payload
+                showExtracted(payload)
                 statusBanner = null
                 resetDecodeFailures()
             } catch (_: StegoError.NoHiddenData) {
@@ -564,6 +747,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ─── Internals ────────────────────────────────────────────────────
+
+    /** Sets the extracted payload and, for an image file, starts its preview. */
+    private fun showExtracted(payload: Payload?) {
+        previewJob?.cancel()
+        previewJob = null
+        extractedPreview = null
+        extractedPayload = payload
+        val file = payload as? Payload.File ?: return
+        if (!PreviewPolicy.isPreviewableFormat(file.data)) return
+        previewJob = viewModelScope.launch {
+            val preview = withContext(Dispatchers.Default) { ImagePreviewDecoder.decode(file.data) }
+            if (extractedPayload === payload) extractedPreview = preview
+        }
+    }
 
     private fun currentPayload(): Payload? {
         attachedFile?.let { return Payload.File(it.name, it.data) }
@@ -735,17 +932,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ?: "application/octet-stream"
     }
 
-    data class AttachedFile(val name: String, val data: ByteArray) {
+    data class AttachedFile(
+        val name: String,
+        val data: ByteArray,
+        /** Set for a photo recompressed here, so its screen can be reopened. */
+        val photo: PhotoOrigin? = null
+    ) {
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
             if (other !is AttachedFile) return false
-            return name == other.name && data.contentEquals(other.data)
+            return name == other.name && data.contentEquals(other.data) && photo === other.photo
         }
         override fun hashCode(): Int = 31 * name.hashCode() + data.contentHashCode()
+    }
+
+    /** The original photo bytes (kept as bytes, not pixels) and how they were compressed. */
+    class PhotoOrigin(
+        val source: ByteArray,
+        val settings: PhotoCompressionSettings,
+        val thumbnail: Bitmap
+    )
+
+    /** State of the photo compression screen. */
+    data class PhotoSheet(
+        val source: ByteArray,
+        val settings: PhotoCompressionSettings,
+        /** Latest finished compression; may lag behind [settings] while [isRendering]. */
+        val result: PhotoAttachmentCompressor.Result? = null,
+        val isRendering: Boolean = false,
+        val isFitting: Boolean = false,
+        /** "Fit" found nothing small enough, even at the minimum. */
+        val fitFailed: Boolean = false
+    ) {
+        val isBusy: Boolean get() = isRendering || isFitting
     }
 
     private companion object {
         const val SECRETS_CLEAR_DELAY_MS = 60_000L
         const val DECODE_FAILURE_WINDOW_MS = 60 * 60 * 1000L
+        /** Quiet time after a settings change before the photo is recompressed. */
+        const val PHOTO_DEBOUNCE_MS = 250L
     }
 }

@@ -120,4 +120,18 @@
     <string name="error_wrong_password_or_no_data">Неверный пароль, или в этой картинке нет скрытых данных. Картинки, отправленные через мессенджеры как фото, их теряют.</string>
     <string name="error_passwords_dont_match">Пароли не совпадают. Данные не внедрены.</string>
     <string name="export_zip_hint">Для мессенджеров: ZIP-файл доставляется как есть, без сжатия. Veilix открывает его напрямую.</string>
+
+    <!-- Фото во вложении -->
+    <string name="action_attach_photo">Прикрепить фото</string>
+    <string name="photo_sheet_title">Сжатие фото</string>
+    <string name="photo_size">Размер</string>
+    <string name="photo_quality">Качество</string>
+    <string name="photo_fit">Подогнать</string>
+    <string name="photo_attach">Прикрепить</string>
+    <string name="photo_does_not_fit">Не помещается</string>
+    <string name="photo_fit_failed">Фото не помещается в эту картинку. Выберите носитель крупнее или увеличьте размер в настройках.</string>
+    <string name="photo_metadata_note">Метаданные и геометка будут удалены</string>
+    <string name="photo_result">Результат: %1$s</string>
+    <string name="photo_result_share">%1$d %% места в картинке</string>
+    <string name="photo_preview">Превью фото</string>
 </resources>

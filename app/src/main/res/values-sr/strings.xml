@@ -120,4 +120,18 @@
     <string name="error_wrong_password_or_no_data">Погрешна лозинка или на овој слици нема скривених података. Слике послате као фотографије преко апликација за поруке их губе.</string>
     <string name="error_passwords_dont_match">Лозинке се не поклапају. Подаци нису уграђени.</string>
     <string name="export_zip_hint">За апликације за поруке: ZIP датотека стиже непромењена, без компресије. Veilix је отвара директно.</string>
+
+    <!-- Фотографија у прилогу -->
+    <string name="action_attach_photo">Приложи фото</string>
+    <string name="photo_sheet_title">Компресија фотографије</string>
+    <string name="photo_size">Величина</string>
+    <string name="photo_quality">Квалитет</string>
+    <string name="photo_fit">Уклопи</string>
+    <string name="photo_attach">Приложи</string>
+    <string name="photo_does_not_fit">Не стаје</string>
+    <string name="photo_fit_failed">Фотографија не стаје у ову слику. Изаберите већу слику или повећајте величину у подешавањима.</string>
+    <string name="photo_metadata_note">Метаподаци и локација биће уклоњени</string>
+    <string name="photo_result">Резултат: %1$s</string>
+    <string name="photo_result_share">%1$d %% простора у слици</string>
+    <string name="photo_preview">Преглед фотографије</string>
 </resources>

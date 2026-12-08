@@ -1,7 +1,10 @@
 package cattivole.veilix.ui.components
 
+import android.graphics.Bitmap
 import android.text.format.Formatter
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,31 +35,50 @@ import cattivole.veilix.ui.theme.BrandColors
 
 /**
  * Compact card shown while a file is staged for embedding (in place of the
- * message text field). Filename + size + remove button.
+ * message text field). Filename + size + remove button. An attached photo
+ * shows its [thumbnail], and [onClick] reopens its compression screen.
  */
 @Composable
 fun AttachmentRow(
     name: String,
     sizeBytes: Long,
     onRemove: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    thumbnail: Bitmap? = null,
+    onClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val clickLabel = stringResource(R.string.photo_sheet_title)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(BrandColors.SurfaceElevated)
+            .then(
+                if (onClick != null) Modifier.clickable(onClickLabel = clickLabel, onClick = onClick)
+                else Modifier
+            )
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = Icons.Filled.Description,
-            contentDescription = null,
-            tint = BrandColors.Cyan,
-            modifier = Modifier.size(28.dp)
-        )
+        if (thumbnail != null) {
+            Image(
+                bitmap = thumbnail.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(8.dp))
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Filled.Description,
+                contentDescription = null,
+                tint = BrandColors.Cyan,
+                modifier = Modifier.size(28.dp)
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,
