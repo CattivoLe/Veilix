@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- **Voice notes.** "Record voice" next to "Attach file" and "Attach photo"
+  records a short note (AAC, mono, 32 kbit/s) and attaches it as
+  `voice.m4a`. Before recording you see how long a note fits the chosen
+  picture and how long stays undetectable with a password; recording stops
+  by itself when the picture is full, and when the app goes to the
+  background. The recording is packed before it's attached: encoder padding
+  and recording dates are removed.
+- An extracted file that is a sound-only MP4 (a voice note from Veilix on
+  either platform, or any `.m4a`) gets a player. It plays from memory; the
+  decrypted sound is never written to disk.
+- New permission: microphone (`RECORD_AUDIO`), asked the first time you
+  record. Devices without a microphone can still install the app.
+- The format is unchanged: older versions show a voice note as an ordinary
+  file.
+
 ## 1.1
 
 First open-source release.
