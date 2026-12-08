@@ -34,6 +34,12 @@
             "value" : "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix はカメラで写真を撮り、暗号化したメッセージやファイルを隠す画像として使います。たとえば写真を撮って、その中にパスワードを知っている人だけが読めるメモを隠せます。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -44,6 +50,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veilix користи камеру да направи фотографију која постаје носилац за скривање ваше шифроване поруке или датотеке. На пример, можете снимити фотографију и у њу сакрити приватну белешку коју може открити само неко ко зна вашу лозинку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix 使用相机拍摄照片，用作隐藏加密消息或文件的载体图片。例如，你可以拍一张照片，在其中藏一段只有知道密码的人才能读取的私密笔记。"
           }
         }
       }
@@ -57,6 +69,12 @@
             "value" : "Veilix records a voice note that you hide inside a picture. The recording stays on your device until you send it."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix は画像の中に隠すボイスメモを録音します。録音は送信するまでデバイスから出ません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veilix снима гласовну белешку коју сакривате у слику. Снимак остаје на уређају док га не пошаљете."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix 会录制语音备忘并将其隐藏在图片中。录音在你发送之前一直保留在设备上。"
           }
         }
       }
@@ -80,6 +104,12 @@
             "value" : "Veilix saves an image extracted from a picture to Photos when you ask it to."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix は、画像から取り出した画像を、指示したときに「写真」に保存します。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -90,6 +120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veilix чува у Фотографијама слику извучену из друге слике када то затражите."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当你要求时，Veilix 会把从图片中提取出的图片保存到“照片”。"
           }
         }
       }

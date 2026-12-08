@@ -12,6 +12,12 @@
             "value" : "%1$@ of %2$@ used"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 中 %1$@ を使用"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22,6 +28,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заузето %1$@ од %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已用 %1$@ / %2$@"
           }
         }
       }
@@ -35,6 +47,18 @@
             "state" : "new",
             "value" : "%1$lld / %2$lld"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
         }
       }
     },
@@ -44,6 +68,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
           }
         },
         "ru" : {
@@ -57,6 +87,12 @@
             "state" : "translated",
             "value" : "Затвори"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
         }
       }
     },
@@ -66,6 +102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For messengers: a ZIP file is delivered as is, without compression. Veilix opens it directly."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセンジャー向け：ZIP ファイルは圧縮されずにそのまま届きます。Veilix で直接開けます。"
           }
         },
         "ru" : {
@@ -79,6 +121,12 @@
             "state" : "translated",
             "value" : "За апликације за поруке: ZIP датотека стиже непромењена, без компресије. Veilix је отвара директно."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于即时通讯：ZIP 文件会原样送达，不会被压缩。Veilix 可以直接打开。"
+          }
         }
       }
     },
@@ -88,6 +136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Generate password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを生成"
           }
         },
         "ru" : {
@@ -101,6 +155,12 @@
             "state" : "translated",
             "value" : "Генериши лозинку"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成密码"
+          }
         }
       }
     },
@@ -110,6 +170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiding your own message? Go ahead: the result is saved as PNG. But a %@ image received from someone can't contain a message: compression destroys it, so ask them to send the image as a file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のメッセージを隠すなら問題ありません。結果は PNG で保存されます。ただし、受け取った %@ 画像にはメッセージを含められません。圧縮で失われるため、画像をファイルとして送ってもらってください。"
           }
         },
         "ru" : {
@@ -123,6 +189,12 @@
             "state" : "translated",
             "value" : "Кријете своју поруку? Наставите: резултат се чува као PNG. Али у %@ слици коју сте од некога добили порука не може да постоји: компресија је уништава, па замолите да вам пошаљу слику као датотеку."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要隐藏自己的消息？没问题，结果会保存为 PNG。但别人发来的 %@ 图片无法包含消息：压缩会将其破坏，请让对方以文件形式发送图片。"
+          }
         }
       }
     },
@@ -132,6 +204,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It can't be recovered later, so make sure there's no typo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後から復元できないため、入力ミスがないか確認してください。"
           }
         },
         "ru" : {
@@ -145,6 +223,12 @@
             "state" : "translated",
             "value" : "Не може се касније вратити, па проверите да нема грешке у куцању."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码日后无法找回，请确认没有输错。"
+          }
         }
       }
     },
@@ -154,6 +238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Large payloads are easier to detect. For better stealth, use a larger image or hide less."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データが大きいほど検出されやすくなります。目立たせないには、より大きな画像を使うか、隠す量を減らしてください。"
           }
         },
         "ru" : {
@@ -167,6 +257,12 @@
             "state" : "translated",
             "value" : "Велику количину података је лакше открити. За бољу скривеност узмите већу слику или сакријте мање."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏的数据越多越容易被发现。为了更隐蔽，请使用更大的图片或减少隐藏内容。"
+          }
         }
       }
     },
@@ -176,6 +272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Received an image with a hidden message? Enter the password and tap Decrypt."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠しメッセージ入りの画像を受け取りましたか？パスワードを入力して「復号」をタップしてください。"
           }
         },
         "ru" : {
@@ -189,6 +291,12 @@
             "state" : "translated",
             "value" : "Добили сте слику са скривеном поруком? Унесите лозинку и притисните „Дешифруј“."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收到了含有隐藏消息的图片？输入密码并轻点“解密”。"
+          }
         }
       }
     },
@@ -198,6 +306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeat the password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードをもう一度入力"
           }
         },
         "ru" : {
@@ -211,6 +325,12 @@
             "state" : "translated",
             "value" : "Поновите лозинку"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次输入密码"
+          }
         }
       }
     },
@@ -220,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save this password somewhere safe. Without it, the message can't be recovered."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパスワードを安全な場所に保管してください。パスワードがないとメッセージを復元できません。"
           }
         },
         "ru" : {
@@ -233,6 +359,12 @@
             "state" : "translated",
             "value" : "Сачувајте ову лозинку на сигурном месту: без ње се порука не може вратити."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请将此密码保存在安全的地方。没有它，消息将无法恢复。"
+          }
         }
       }
     },
@@ -242,6 +374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share as ZIP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP で共有"
           }
         },
         "ru" : {
@@ -255,6 +393,12 @@
             "state" : "translated",
             "value" : "Пошаљи као ZIP"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 ZIP 分享"
+          }
         }
       }
     },
@@ -264,6 +408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The passwords don't match. Nothing was embedded."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードが一致しません。何も埋め込まれていません。"
           }
         },
         "ru" : {
@@ -277,6 +427,12 @@
             "state" : "translated",
             "value" : "Лозинке се не поклапају. Подаци нису уграђени."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次输入的密码不一致，未嵌入任何内容。"
+          }
         }
       }
     },
@@ -286,6 +442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This image is too large to open here. Open it in the Veilix app instead."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この画像はここで開くには大きすぎます。Veilix アプリで開いてください。"
           }
         },
         "ru" : {
@@ -299,6 +461,12 @@
             "state" : "translated",
             "value" : "Ова слика је превелика да бисте је отворили овде. Отворите је у апликацији Veilix."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此图片太大，无法在这里打开。请在 Veilix 应用中打开。"
+          }
         }
       }
     },
@@ -308,6 +476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wrong password, or this image has no hidden data. Images sent as photos through messengers lose it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードが違うか、この画像に隠しデータがありません。メッセンジャーで写真として送られた画像ではデータが失われます。"
           }
         },
         "ru" : {
@@ -321,6 +495,12 @@
             "state" : "translated",
             "value" : "Погрешна лозинка или на овој слици нема скривених података. Слике послате као фотографије преко апликација за поруке их губе."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码错误，或此图片中没有隐藏数据。通过即时通讯以照片形式发送的图片会丢失隐藏数据。"
+          }
         }
       }
     },
@@ -330,6 +510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "~%lld characters remaining"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り約 %lld 文字"
           }
         },
         "ru" : {
@@ -343,6 +529,12 @@
             "state" : "translated",
             "value" : "≈ %lld карактера преостало"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还可输入约 %lld 个字符"
+          }
         }
       }
     },
@@ -352,6 +544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add your secret"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密を追加"
           }
         },
         "ru" : {
@@ -364,6 +562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додајте тајну"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加你的秘密"
           }
         }
       }
@@ -380,6 +584,12 @@
             "value" : "AES-256-GCM is the safe default. Add a password — without it, nobody can read the hidden content back."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AES-256-GCM が安全な標準設定です。パスワードを設定してください。パスワードがなければ、隠した内容は誰にも読み出せません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -391,6 +601,12 @@
             "state" : "translated",
             "value" : "AES-256-GCM је безбедан подразумевани избор. Поставите лозинку — без ње нико не може прочитати скривени садржај."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AES-256-GCM 是安全的默认选项。请设置密码——没有密码，任何人都无法读取隐藏的内容。"
+          }
         }
       }
     },
@@ -400,6 +616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Analyzing image…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を解析中…"
           }
         },
         "ru" : {
@@ -413,6 +635,12 @@
             "state" : "translated",
             "value" : "Анализа слике…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在分析图片…"
+          }
         }
       }
     },
@@ -422,6 +650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple proprietary format. On Android requires a JNI-port of lzfse — messages compressed with LZFSE cannot be opened without it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 独自の形式です。Android では lzfse の JNI 移植が必要で、それがないと LZFSE で圧縮したメッセージは開けません。"
           }
         },
         "ru" : {
@@ -435,6 +669,12 @@
             "state" : "translated",
             "value" : "Власнички Apple формат. На Android-у је потребан JNI-порт lzfse — поруке компресоване LZFSE-ом без њега се не могу отворити."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 专有格式。Android 上需要 lzfse 的 JNI 移植版，否则无法打开用 LZFSE 压缩的消息。"
+          }
         }
       }
     },
@@ -444,6 +684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attach file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを添付"
           }
         },
         "ru" : {
@@ -457,6 +703,12 @@
             "state" : "translated",
             "value" : "Приложи фајл"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附加文件"
+          }
         }
       }
     },
@@ -466,6 +718,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Camera access is disabled. Enable it in Settings."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラへのアクセスがオフになっています。「設定」でオンにしてください。"
           }
         },
         "ru" : {
@@ -479,6 +737,12 @@
             "state" : "translated",
             "value" : "Приступ камери је онемогућен. Омогућите га у Подешавањима."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相机访问已关闭。请在“设置”中开启。"
+          }
         }
       }
     },
@@ -488,6 +752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
           }
         },
         "ru" : {
@@ -501,6 +771,12 @@
             "state" : "translated",
             "value" : "Откажи"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -510,6 +786,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Capacity exceeded"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容量を超えています"
           }
         },
         "ru" : {
@@ -522,6 +804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Капацитет премашен"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超出容量"
           }
         }
       }
@@ -538,6 +826,12 @@
             "value" : "Choose an image"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を選択"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +843,12 @@
             "state" : "translated",
             "value" : "Изаберите слику"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择图片"
+          }
         }
       }
     },
@@ -558,6 +858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear message"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージを消去"
           }
         },
         "ru" : {
@@ -571,6 +877,12 @@
             "state" : "translated",
             "value" : "Очисти поруку"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除消息"
+          }
         }
       }
     },
@@ -580,6 +892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear result"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果を消去"
           }
         },
         "ru" : {
@@ -593,6 +911,12 @@
             "state" : "translated",
             "value" : "Очисти резултат"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除结果"
+          }
         }
       }
     },
@@ -603,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collapse settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を折りたたむ"
           }
         },
         "ru" : {
@@ -616,6 +946,12 @@
             "state" : "translated",
             "value" : "Скупи подешавања"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起设置"
+          }
         }
       }
     },
@@ -626,6 +962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "collapsed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "折りたたみ"
           }
         },
         "ru" : {
@@ -639,6 +981,12 @@
             "state" : "translated",
             "value" : "скупљено"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收起"
+          }
         }
       }
     },
@@ -648,6 +996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compact (1024)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小（1024）"
           }
         },
         "ru" : {
@@ -661,6 +1015,12 @@
             "state" : "translated",
             "value" : "Компактно (1024)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紧凑（1024）"
+          }
         }
       }
     },
@@ -670,6 +1030,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compression"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圧縮"
           }
         },
         "ru" : {
@@ -683,6 +1049,12 @@
             "state" : "translated",
             "value" : "Компресија"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩"
+          }
         }
       }
     },
@@ -692,6 +1064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続ける"
           }
         },
         "ru" : {
@@ -705,6 +1083,12 @@
             "state" : "translated",
             "value" : "Настави"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
         }
       }
     },
@@ -714,6 +1098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードをコピー"
           }
         },
         "ru" : {
@@ -727,6 +1117,12 @@
             "state" : "translated",
             "value" : "Копирај лозинку"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制密码"
+          }
         }
       }
     },
@@ -736,6 +1132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy result"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果をコピー"
           }
         },
         "ru" : {
@@ -749,6 +1151,12 @@
             "state" : "translated",
             "value" : "Копирај резултат"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制结果"
+          }
         }
       }
     },
@@ -758,6 +1166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't prepare the image for export"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を書き出す準備ができませんでした"
           }
         },
         "ru" : {
@@ -771,6 +1185,12 @@
             "state" : "translated",
             "value" : "Слика се не може припремити за извоз"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法准备要导出的图片"
+          }
         }
       }
     },
@@ -780,6 +1200,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data is embedded as-is with a visible marker — anyone can find and extract it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データは目印付きでそのまま埋め込まれます。誰でも見つけて取り出せます。"
           }
         },
         "ru" : {
@@ -793,6 +1219,12 @@
             "state" : "translated",
             "value" : "Подаци се уграђују какви јесу, са видљивом ознаком — свако их може пронаћи и извући."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据会带着可识别的标记原样嵌入——任何人都能找到并提取。"
+          }
         }
       }
     },
@@ -802,6 +1234,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Decrypt"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復号"
           }
         },
         "ru" : {
@@ -815,6 +1253,12 @@
             "state" : "translated",
             "value" : "Дешифруј"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解密"
+          }
         }
       }
     },
@@ -824,6 +1268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Don't show again"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後表示しない"
           }
         },
         "ru" : {
@@ -837,6 +1287,12 @@
             "state" : "translated",
             "value" : "Не приказуј поново"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不再显示"
+          }
         }
       }
     },
@@ -846,6 +1302,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
           }
         },
         "ru" : {
@@ -859,6 +1321,12 @@
             "state" : "translated",
             "value" : "Готово"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -868,6 +1336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done. Data embedded."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了しました。データを埋め込みました。"
           }
         },
         "ru" : {
@@ -881,6 +1355,12 @@
             "state" : "translated",
             "value" : "Готово. Подаци су уграђени."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成，数据已嵌入。"
+          }
         }
       }
     },
@@ -890,6 +1370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Embed and extract"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "埋め込みと取り出し"
           }
         },
         "ru" : {
@@ -903,6 +1389,12 @@
             "state" : "translated",
             "value" : "Угради и издвој"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嵌入与提取"
+          }
         }
       }
     },
@@ -912,6 +1404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Embed file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを埋め込む"
           }
         },
         "ru" : {
@@ -925,6 +1423,12 @@
             "state" : "translated",
             "value" : "Угради фајл"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嵌入文件"
+          }
         }
       }
     },
@@ -934,6 +1438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Embed text"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストを埋め込む"
           }
         },
         "ru" : {
@@ -947,6 +1457,12 @@
             "state" : "translated",
             "value" : "Угради текст"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嵌入文本"
+          }
         }
       }
     },
@@ -956,6 +1472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Embedding data…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを埋め込み中…"
           }
         },
         "ru" : {
@@ -969,6 +1491,12 @@
             "state" : "translated",
             "value" : "Уграђивање података…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在嵌入数据…"
+          }
         }
       }
     },
@@ -978,6 +1506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encryption"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化"
           }
         },
         "ru" : {
@@ -991,6 +1525,12 @@
             "state" : "translated",
             "value" : "Шифровање"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密"
+          }
         }
       }
     },
@@ -1000,6 +1540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter a password or turn off encryption"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを入力するか、暗号化をオフにしてください"
           }
         },
         "ru" : {
@@ -1013,6 +1559,12 @@
             "state" : "translated",
             "value" : "Унесите лозинку или искључите шифровање"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入密码或关闭加密"
+          }
         }
       }
     },
@@ -1022,6 +1574,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter hidden text"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠すテキストを入力"
           }
         },
         "ru" : {
@@ -1035,6 +1593,12 @@
             "state" : "translated",
             "value" : "Унесите скривени текст"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入要隐藏的文本"
+          }
         }
       }
     },
@@ -1044,6 +1608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter the password and tap Decrypt."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを入力して「復号」をタップしてください。"
           }
         },
         "ru" : {
@@ -1057,6 +1627,12 @@
             "state" : "translated",
             "value" : "Унесите лозинку и притисните „Дешифруј“."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入密码并轻点“解密”。"
+          }
         }
       }
     },
@@ -1066,6 +1642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excellent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非常に強い"
           }
         },
         "ru" : {
@@ -1079,6 +1661,12 @@
             "state" : "translated",
             "value" : "Одлична"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极强"
+          }
         }
       }
     },
@@ -1089,6 +1677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expand settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を展開"
           }
         },
         "ru" : {
@@ -1102,6 +1696,12 @@
             "state" : "translated",
             "value" : "Прошири подешавања"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展开设置"
+          }
         }
       }
     },
@@ -1112,6 +1712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "expanded"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開"
           }
         },
         "ru" : {
@@ -1125,6 +1731,12 @@
             "state" : "translated",
             "value" : "проширено"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已展开"
+          }
         }
       }
     },
@@ -1134,6 +1746,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を書き出す"
           }
         },
         "ru" : {
@@ -1147,6 +1765,12 @@
             "state" : "translated",
             "value" : "Извезите слику"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出图片"
+          }
         }
       }
     },
@@ -1156,6 +1780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Extracting data…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを取り出し中…"
           }
         },
         "ru" : {
@@ -1169,6 +1799,12 @@
             "state" : "translated",
             "value" : "Издвајање података…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在提取数据…"
+          }
         }
       }
     },
@@ -1178,6 +1814,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed to compress data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを圧縮できませんでした"
           }
         },
         "ru" : {
@@ -1191,6 +1833,12 @@
             "state" : "translated",
             "value" : "Компресија није успела"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据压缩失败"
+          }
         }
       }
     },
@@ -1200,6 +1848,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed to decode data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データをデコードできませんでした"
           }
         },
         "ru" : {
@@ -1213,6 +1867,12 @@
             "state" : "translated",
             "value" : "Декодирање података није успело"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据解码失败"
+          }
         }
       }
     },
@@ -1222,6 +1882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed to decode image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像をデコードできませんでした"
           }
         },
         "ru" : {
@@ -1235,6 +1901,12 @@
             "state" : "translated",
             "value" : "Декодирање слике није успело"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片解码失败"
+          }
         }
       }
     },
@@ -1244,6 +1916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed to decompress data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを展開できませんでした"
           }
         },
         "ru" : {
@@ -1257,6 +1935,12 @@
             "state" : "translated",
             "value" : "Декомпресија није успела"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据解压失败"
+          }
         }
       }
     },
@@ -1266,6 +1950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed to encrypt data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを暗号化できませんでした"
           }
         },
         "ru" : {
@@ -1279,6 +1969,12 @@
             "state" : "translated",
             "value" : "Шифровање података није успело"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据加密失败"
+          }
         }
       }
     },
@@ -1288,6 +1984,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed to process image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を処理できませんでした"
           }
         },
         "ru" : {
@@ -1301,6 +2003,12 @@
             "state" : "translated",
             "value" : "Обрада слике није успела"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片处理失败"
+          }
         }
       }
     },
@@ -1310,6 +2018,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fair"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通"
           }
         },
         "ru" : {
@@ -1323,6 +2037,12 @@
             "state" : "translated",
             "value" : "Осредња"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般"
+          }
         }
       }
     },
@@ -1332,6 +2052,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "File loading error: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルの読み込みエラー：%@"
           }
         },
         "ru" : {
@@ -1345,6 +2071,12 @@
             "state" : "translated",
             "value" : "Грешка при учитавању фајла: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件加载错误：%@"
+          }
         }
       }
     },
@@ -1354,6 +2086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Header is corrupted"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘッダが壊れています"
           }
         },
         "ru" : {
@@ -1367,6 +2105,12 @@
             "state" : "translated",
             "value" : "Заглавље је оштећено"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件头已损坏"
+          }
         }
       }
     },
@@ -1376,6 +2120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heavier exports (~10–15 MB), ~2.7 MB capacity."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出しは重め（約 10〜15 MB）、容量は約 2.7 MB。"
           }
         },
         "ru" : {
@@ -1389,6 +2139,12 @@
             "state" : "translated",
             "value" : "Тежи извоз (~10–15 MB), капацитет ~2,7 MB."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出文件较大（约 10–15 MB），容量约 2.7 MB。"
+          }
         }
       }
     },
@@ -1398,6 +2154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hidden data detected"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隠しデータが見つかりました"
           }
         },
         "ru" : {
@@ -1411,6 +2173,12 @@
             "state" : "translated",
             "value" : "Откривени су скривени подаци"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到隐藏数据"
+          }
         }
       }
     },
@@ -1420,6 +2188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを隠す"
           }
         },
         "ru" : {
@@ -1433,6 +2207,12 @@
             "state" : "translated",
             "value" : "Сакриј лозинку"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏密码"
+          }
         }
       }
     },
@@ -1442,6 +2222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image size"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像サイズ"
           }
         },
         "ru" : {
@@ -1455,6 +2241,12 @@
             "state" : "translated",
             "value" : "Величина слике"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片尺寸"
+          }
         }
       }
     },
@@ -1464,6 +2256,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Industry standard with hardware acceleration on iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "業界標準。iPhone ではハードウェアで高速化されます。"
           }
         },
         "ru" : {
@@ -1477,6 +2275,12 @@
             "state" : "translated",
             "value" : "Индустријски стандард, хардверско убрзање на iPhone-у."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行业标准，在 iPhone 上有硬件加速。"
+          }
         }
       }
     },
@@ -1486,6 +2290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keeps native resolution. Exports can grow to 30–50 MB."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元の解像度のまま。書き出しは 30〜50 MB になることがあります。"
           }
         },
         "ru" : {
@@ -1499,6 +2309,12 @@
             "state" : "translated",
             "value" : "Чува изворну резолуцију. Извоз може порасти на 30–50 MB."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持原始分辨率。导出文件可能达到 30–50 MB。"
+          }
         }
       }
     },
@@ -1508,6 +2324,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Large (4096)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大（4096）"
           }
         },
         "ru" : {
@@ -1521,6 +2343,12 @@
             "state" : "translated",
             "value" : "Велико (4096)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大（4096）"
+          }
         }
       }
     },
@@ -1530,6 +2358,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limits the long edge before embedding. Bigger images carry more, but the exported PNG grows fast."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "埋め込み前に長辺を制限します。画像が大きいほど多く隠せますが、書き出す PNG も急に大きくなります。"
           }
         },
         "ru" : {
@@ -1543,6 +2377,12 @@
             "state" : "translated",
             "value" : "Ограничава дужу страну пре уграђивања. Веће слике носе више, али извезени PNG нагло расте."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嵌入前限制长边尺寸。图片越大能隐藏的内容越多，但导出的 PNG 也会迅速变大。"
+          }
         }
       }
     },
@@ -1552,6 +2392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Load from files"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルから読み込む"
           }
         },
         "ru" : {
@@ -1564,6 +2410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учитај из фајлова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从文件载入"
           }
         }
       }
@@ -1584,6 +2436,12 @@
             "value" : "Maximum compression, slowest."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大圧縮、最も低速。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1595,6 +2453,12 @@
             "state" : "translated",
             "value" : "Максимална компресија, најспорији."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩率最高，速度最慢。"
+          }
         }
       }
     },
@@ -1604,6 +2468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modern cipher, efficient without AES hardware."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新の暗号方式。AES 用ハードウェアがなくても高速です。"
           }
         },
         "ru" : {
@@ -1617,6 +2487,12 @@
             "state" : "translated",
             "value" : "Модеран шифар, ефикасан и без AES хардвера."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现代密码算法，在没有 AES 硬件时也很高效。"
+          }
         }
       }
     },
@@ -1626,6 +2502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More info"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細"
           }
         },
         "ru" : {
@@ -1639,6 +2521,12 @@
             "state" : "translated",
             "value" : "Више информација"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "了解更多"
+          }
         }
       }
     },
@@ -1648,6 +2536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次へ"
           }
         },
         "ru" : {
@@ -1661,6 +2555,12 @@
             "state" : "translated",
             "value" : "Даље"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步"
+          }
         }
       }
     },
@@ -1670,6 +2570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No compression"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圧縮なし"
           }
         },
         "ru" : {
@@ -1683,6 +2589,12 @@
             "state" : "translated",
             "value" : "Без компресије"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不压缩"
+          }
         }
       }
     },
@@ -1692,6 +2604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No compression — uses more LSB bits."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圧縮なし。より多くの LSB ビットを使います。"
           }
         },
         "ru" : {
@@ -1705,6 +2623,12 @@
             "state" : "translated",
             "value" : "Без компресије — користи више LSB битова."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不压缩——会占用更多 LSB 位。"
+          }
         }
       }
     },
@@ -1714,6 +2638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No encryption"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化なし"
           }
         },
         "ru" : {
@@ -1727,6 +2657,12 @@
             "state" : "translated",
             "value" : "Без шифровања"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不加密"
+          }
         }
       }
     },
@@ -1736,6 +2672,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hidden data in the image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像に隠しデータはありません"
           }
         },
         "ru" : {
@@ -1749,6 +2691,12 @@
             "state" : "translated",
             "value" : "У слици нема скривених података"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片中没有隐藏数据"
+          }
         }
       }
     },
@@ -1758,6 +2706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not in Android SDK; requires an external library (e.g. org.tukaani:xz)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK には含まれず、外部ライブラリ（例：org.tukaani:xz）が必要です。"
           }
         },
         "ru" : {
@@ -1771,6 +2725,12 @@
             "state" : "translated",
             "value" : "Не постоји у Android SDK; потребна је спољна библиотека (нпр. org.tukaani:xz)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android SDK 未内置，需要外部库（例如 org.tukaani:xz）。"
+          }
         }
       }
     },
@@ -1780,6 +2740,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing to embed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "埋め込む内容がありません"
           }
         },
         "ru" : {
@@ -1793,6 +2759,12 @@
             "state" : "translated",
             "value" : "Нема шта уградити"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可嵌入的内容"
+          }
         }
       }
     },
@@ -1802,6 +2774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On Android available from API 28 (Android 9); below — via Tink/Conscrypt."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android では API 28（Android 9）から利用可能。それ以前は Tink/Conscrypt 経由です。"
           }
         },
         "ru" : {
@@ -1815,6 +2793,12 @@
             "state" : "translated",
             "value" : "На Android-у доступан од API 28 (Android 9); испод — преко Tink/Conscrypt-а."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android 从 API 28（Android 9）起可用；更低版本需通过 Tink/Conscrypt。"
+          }
         }
       }
     },
@@ -1824,6 +2808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opening image…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を開いています…"
           }
         },
         "ru" : {
@@ -1837,6 +2827,12 @@
             "state" : "translated",
             "value" : "Отварање слике…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在打开图片…"
+          }
         }
       }
     },
@@ -1846,6 +2842,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optimized by Apple: faster than zlib, denser."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple による最適化。zlib より高速で高圧縮。"
           }
         },
         "ru" : {
@@ -1859,6 +2861,12 @@
             "state" : "translated",
             "value" : "Оптимизован од стране Apple-а: бржи од zlib-а, гушћи."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 优化：比 zlib 更快、压缩更紧凑。"
+          }
         }
       }
     },
@@ -1868,6 +2876,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Original"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オリジナル"
           }
         },
         "ru" : {
@@ -1881,6 +2895,12 @@
             "state" : "translated",
             "value" : "Оригинал"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始尺寸"
+          }
         }
       }
     },
@@ -1890,6 +2910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワード"
           }
         },
         "ru" : {
@@ -1903,6 +2929,12 @@
             "state" : "translated",
             "value" : "Лозинка"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
+          }
         }
       }
     },
@@ -1912,6 +2944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Password and secret data were cleared after inactivity."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "しばらく操作がなかったため、パスワードと秘密のデータを消去しました。"
           }
         },
         "ru" : {
@@ -1925,6 +2963,12 @@
             "state" : "translated",
             "value" : "Лозинка и тајни подаци су обрисани након неактивности."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由于长时间未操作，密码和秘密数据已被清除。"
+          }
         }
       }
     },
@@ -1934,6 +2978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Payload is too large for this image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この画像には大きすぎるデータです"
           }
         },
         "ru" : {
@@ -1947,6 +2997,12 @@
             "state" : "translated",
             "value" : "Садржај је превелик за ову слику"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据太大，此图片放不下"
+          }
         }
       }
     },
@@ -1956,6 +3012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo from gallery"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真ライブラリから"
           }
         },
         "ru" : {
@@ -1969,6 +3031,12 @@
             "state" : "translated",
             "value" : "Фотографија из галерије"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从相册选择"
+          }
         }
       }
     },
@@ -1978,6 +3046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick encryption"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化を選ぶ"
           }
         },
         "ru" : {
@@ -1991,6 +3065,12 @@
             "state" : "translated",
             "value" : "Изаберите шифровање"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择加密方式"
+          }
         }
       }
     },
@@ -2000,6 +3080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparing export…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出しを準備中…"
           }
         },
         "ru" : {
@@ -2013,6 +3099,12 @@
             "state" : "translated",
             "value" : "Припрема извоза…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备导出…"
+          }
         }
       }
     },
@@ -2022,6 +3114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Processing…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "処理中…"
           }
         },
         "ru" : {
@@ -2035,6 +3133,12 @@
             "state" : "translated",
             "value" : "Обрада…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在处理…"
+          }
         }
       }
     },
@@ -2044,6 +3148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protects hidden data from being read without a password. Without it, anyone who opens the image in Veilix can extract the contents."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードなしで隠しデータを読まれないよう保護します。暗号化しないと、Veilix で画像を開いた誰もが内容を取り出せます。"
           }
         },
         "ru" : {
@@ -2057,6 +3167,12 @@
             "state" : "translated",
             "value" : "Штити скривене податке од читања без лозинке. Без ње, свако ко отвори слику у Veilix-у може извући садржај."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "防止在没有密码的情况下读取隐藏数据。不加密的话，任何人用 Veilix 打开图片都能提取其中内容。"
+          }
         }
       }
     },
@@ -2066,6 +3182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove attachment"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添付を削除"
           }
         },
         "ru" : {
@@ -2079,6 +3201,12 @@
             "state" : "translated",
             "value" : "Уклони прилог"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除附件"
+          }
         }
       }
     },
@@ -2088,6 +3216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Result:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果："
           }
         },
         "ru" : {
@@ -2101,6 +3235,12 @@
             "state" : "translated",
             "value" : "Резултат:"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结果："
+          }
         }
       }
     },
@@ -2110,6 +3250,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを保存"
           }
         },
         "ru" : {
@@ -2123,6 +3269,12 @@
             "state" : "translated",
             "value" : "Сачувај фајл"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存文件"
+          }
         }
       }
     },
@@ -2132,6 +3284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send as a file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルとして送信"
           }
         },
         "ru" : {
@@ -2145,6 +3303,12 @@
             "state" : "translated",
             "value" : "Шаљите као фајл"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以文件形式发送"
+          }
         }
       }
     },
@@ -2154,6 +3318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
           }
         },
         "ru" : {
@@ -2167,6 +3337,12 @@
             "state" : "translated",
             "value" : "Подешавања"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
         }
       }
     },
@@ -2176,6 +3352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを表示"
           }
         },
         "ru" : {
@@ -2189,6 +3371,12 @@
             "state" : "translated",
             "value" : "Прикажи лозинку"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示密码"
+          }
         }
       }
     },
@@ -2198,6 +3386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shrinks the payload before encryption — fewer LSB bits used, less detectable, room for larger files."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化の前にデータを縮小します。使う LSB ビットが減って検出されにくくなり、大きなファイルも入ります。"
           }
         },
         "ru" : {
@@ -2211,6 +3405,12 @@
             "state" : "translated",
             "value" : "Скуплја податке пре шифровања — користи се мање LSB битова, мање је уочљиво, стане већи фајл."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在加密前缩小数据——占用的 LSB 位更少，更难被发现，也能容纳更大的文件。"
+          }
         }
       }
     },
@@ -2220,6 +3420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skip"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ"
           }
         },
         "ru" : {
@@ -2233,6 +3439,12 @@
             "state" : "translated",
             "value" : "Прескочи"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过"
+          }
         }
       }
     },
@@ -2242,6 +3454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard (2048)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準（2048）"
           }
         },
         "ru" : {
@@ -2255,6 +3473,12 @@
             "state" : "translated",
             "value" : "Стандардно (2048)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准（2048）"
+          }
         }
       }
     },
@@ -2264,6 +3488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start with an image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず画像を選びましょう"
           }
         },
         "ru" : {
@@ -2277,6 +3507,12 @@
             "state" : "translated",
             "value" : "Почните од слике"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从一张图片开始"
+          }
         }
       }
     },
@@ -2286,6 +3522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strong"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強い"
           }
         },
         "ru" : {
@@ -2299,6 +3541,12 @@
             "state" : "translated",
             "value" : "Јака"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强"
+          }
         }
       }
     },
@@ -2308,6 +3556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sweet spot: ~3–5 MB exports, ~700 KB capacity."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バランス重視：書き出し約 3〜5 MB、容量約 700 KB。"
           }
         },
         "ru" : {
@@ -2321,6 +3575,12 @@
             "state" : "translated",
             "value" : "Златна средина: извоз ~3–5 MB, капацитет ~700 KB."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最佳平衡：导出约 3–5 MB，容量约 700 KB。"
+          }
         }
       }
     },
@@ -2330,6 +3590,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take a photo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を撮る"
           }
         },
         "ru" : {
@@ -2343,6 +3609,12 @@
             "state" : "translated",
             "value" : "Направи снимак"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拍照"
+          }
         }
       }
     },
@@ -2352,6 +3624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap Embed to hide your message or file inside the image. Later you can open any Veilix-encoded image and tap Decrypt to read it back."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「埋め込む」をタップすると、メッセージやファイルを画像の中に隠せます。後で Veilix で作った画像を開き、「復号」をタップすれば読み出せます。"
           }
         },
         "ru" : {
@@ -2365,6 +3643,12 @@
             "state" : "translated",
             "value" : "Додирните „Угради“ да сакријете поруку или фајл унутар слике. Касније отворите било коју Veilix слику и додирните „Дешифруј“ да их прочитате."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点“嵌入”即可将消息或文件隐藏到图片中。之后打开任何用 Veilix 编码的图片，轻点“解密”即可读取。"
+          }
         }
       }
     },
@@ -2374,6 +3658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap here to pick from gallery, camera, or files. The image becomes the carrier for your hidden message or file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここをタップして、写真ライブラリ、カメラ、ファイルから選びます。その画像が、隠すメッセージやファイルの入れ物になります。"
           }
         },
         "ru" : {
@@ -2387,6 +3677,12 @@
             "state" : "translated",
             "value" : "Додирните да изаберете из галерије, направите снимак или учитате из фајлова. Та слика постаје носилац скривене поруке или фајла."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点这里，从相册、相机或文件中选择。这张图片将成为隐藏消息或文件的载体。"
+          }
         }
       }
     },
@@ -2396,6 +3692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiny exports (~1 MB), modest capacity (~170 KB)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出しはごく軽量（約 1 MB）、容量は控えめ（約 170 KB）。"
           }
         },
         "ru" : {
@@ -2409,6 +3711,12 @@
             "state" : "translated",
             "value" : "Мали извоз (~1 MB), скромни капацитет (~170 KB)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出文件很小（约 1 MB），容量有限（约 170 KB）。"
+          }
         }
       }
     },
@@ -2418,6 +3726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Too many attempts. Try again in %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試行回数が多すぎます。%@ 後にもう一度お試しください。"
           }
         },
         "ru" : {
@@ -2431,6 +3745,12 @@
             "state" : "translated",
             "value" : "Превише покушаја. Сачекајте %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尝试次数过多。请在 %@ 后重试。"
+          }
         }
       }
     },
@@ -2440,6 +3760,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type a message or attach a file with the paperclip — Veilix compresses, encrypts, and weaves it into the image's pixels invisibly."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージを入力するか、クリップでファイルを添付してください。Veilix が圧縮・暗号化して、画像のピクセルに見えないように織り込みます。"
           }
         },
         "ru" : {
@@ -2453,6 +3779,12 @@
             "state" : "translated",
             "value" : "Унесите поруку или приложите фајл иконицом спајалице — Veilix га компресује, шифрује и невидљиво уткива у пикселе слике."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入消息，或用回形针附加文件——Veilix 会将其压缩、加密，并不留痕迹地织入图片像素中。"
+          }
         }
       }
     },
@@ -2462,6 +3794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Universal, balanced speed and ratio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汎用的。速度と圧縮率のバランスが良い。"
           }
         },
         "ru" : {
@@ -2475,6 +3813,12 @@
             "state" : "translated",
             "value" : "Универзалан, балансиран по брзини и густини."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用，速度与压缩率均衡。"
+          }
         }
       }
     },
@@ -2484,6 +3828,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsupported algorithm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応していないアルゴリズムです"
           }
         },
         "ru" : {
@@ -2497,6 +3847,12 @@
             "state" : "translated",
             "value" : "Неподржан алгоритам"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持的算法"
+          }
         }
       }
     },
@@ -2506,6 +3862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsupported format version: %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応していない形式のバージョンです：%lld"
           }
         },
         "ru" : {
@@ -2519,6 +3881,12 @@
             "state" : "translated",
             "value" : "Неподржана верзија формата: %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持的格式版本：%lld"
+          }
         }
       }
     },
@@ -2528,6 +3896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use Save to Files, AirDrop or Mail — these keep the hidden data intact. Messages and social networks recompress images and destroy the encrypted text."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイルに保存」、AirDrop、メールを使ってください。これらなら隠しデータはそのまま残ります。メッセージアプリや SNS は画像を再圧縮し、暗号化したテキストを壊してしまいます。"
           }
         },
         "ru" : {
@@ -2541,6 +3915,12 @@
             "state" : "translated",
             "value" : "Користите „Сачувај у Фајлове“, AirDrop или Mail — они чувају скривене податке. Messages и друштвене мреже препакују слике и уништавају шифровани текст."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请使用“存储到文件”、隔空投送或邮件——这些方式能完整保留隐藏数据。即时通讯和社交网络会重新压缩图片，破坏加密内容。"
+          }
         }
       }
     },
@@ -2550,6 +3930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weak"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弱い"
           }
         },
         "ru" : {
@@ -2563,6 +3949,12 @@
             "state" : "translated",
             "value" : "Слаба"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弱"
+          }
         }
       }
     },
@@ -2572,6 +3964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wrong password or data is corrupted"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードが違うか、データが壊れています"
           }
         },
         "ru" : {
@@ -2584,6 +3982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Погрешна лозинка или су подаци оштећени"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码错误或数据已损坏"
           }
         }
       }
@@ -2600,6 +4004,12 @@
             "value" : "Attach photo"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を添付"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2611,6 +4021,12 @@
             "state" : "translated",
             "value" : "Приложи фотографију"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附加照片"
+          }
         }
       }
     },
@@ -2620,6 +4036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo compression"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真の圧縮"
           }
         },
         "ru" : {
@@ -2633,6 +4055,12 @@
             "state" : "translated",
             "value" : "Компресија фотографије"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片压缩"
+          }
         }
       }
     },
@@ -2642,6 +4070,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Size"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイズ"
           }
         },
         "ru" : {
@@ -2655,6 +4089,12 @@
             "state" : "translated",
             "value" : "Величина"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尺寸"
+          }
         }
       }
     },
@@ -2664,6 +4104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quality"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画質"
           }
         },
         "ru" : {
@@ -2677,6 +4123,12 @@
             "state" : "translated",
             "value" : "Квалитет"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画质"
+          }
         }
       }
     },
@@ -2686,6 +4138,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収める"
           }
         },
         "ru" : {
@@ -2699,6 +4157,12 @@
             "state" : "translated",
             "value" : "Уклопи"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动适配"
+          }
         }
       }
     },
@@ -2708,6 +4172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attach"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添付"
           }
         },
         "ru" : {
@@ -2721,6 +4191,12 @@
             "state" : "translated",
             "value" : "Приложи"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附加"
+          }
         }
       }
     },
@@ -2730,6 +4206,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doesn't fit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入りません"
           }
         },
         "ru" : {
@@ -2743,6 +4225,12 @@
             "state" : "translated",
             "value" : "Не стаје"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放不下"
+          }
         }
       }
     },
@@ -2752,6 +4240,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The photo doesn't fit in this image. Choose a larger cover image or increase the size in settings."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この写真はこの画像に入りきりません。より大きな画像を選ぶか、設定でサイズを大きくしてください。"
           }
         },
         "ru" : {
@@ -2765,6 +4259,12 @@
             "state" : "translated",
             "value" : "Фотографија не стаје у ову слику. Изаберите већу слику или повећајте величину у подешавањима."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这张照片放不进此图片。请选择更大的载体图片，或在设置中调大尺寸。"
+          }
         }
       }
     },
@@ -2774,6 +4274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Metadata and location will be removed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メタデータと位置情報は削除されます"
           }
         },
         "ru" : {
@@ -2787,6 +4293,12 @@
             "state" : "translated",
             "value" : "Метаподаци и локација биће уклоњени"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元数据和位置信息将被移除"
+          }
         }
       }
     },
@@ -2796,6 +4308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change compression"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圧縮を変更"
           }
         },
         "ru" : {
@@ -2809,6 +4327,12 @@
             "state" : "translated",
             "value" : "Измени компресију"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改压缩"
+          }
         }
       }
     },
@@ -2818,6 +4342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open photo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を開く"
           }
         },
         "ru" : {
@@ -2831,6 +4361,12 @@
             "state" : "translated",
             "value" : "Отвори фотографију"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开照片"
+          }
         }
       }
     },
@@ -2840,6 +4376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$lld%% of capacity"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 容量の %2$lld%%"
           }
         },
         "ru" : {
@@ -2853,12 +4395,24 @@
             "state" : "translated",
             "value" : "%1$@ · %2$lld%% простора"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 占容量 %2$lld%%"
+          }
         }
       }
     },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -2871,6 +4425,12 @@
           }
         },
         "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -2886,6 +4446,12 @@
             "value" : "Buy for %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で購入"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2897,6 +4463,12 @@
             "state" : "translated",
             "value" : "Купи за %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 %@ 购买"
+          }
         }
       }
     },
@@ -2906,6 +4478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose an image to see how much fits"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を選ぶと、どれだけ入るかがわかります"
           }
         },
         "ru" : {
@@ -2919,6 +4497,12 @@
             "state" : "translated",
             "value" : "Изаберите слику да видите колико стаје"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择图片后即可查看能放下多少"
+          }
         }
       }
     },
@@ -2928,6 +4512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't record. Try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "録音できませんでした。もう一度お試しください。"
           }
         },
         "ru" : {
@@ -2941,6 +4531,12 @@
             "state" : "translated",
             "value" : "Снимање није успело. Покушајте поново."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法录音，请重试。"
+          }
         }
       }
     },
@@ -2950,6 +4546,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Extracting and listening are always free."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り出しと再生はいつでも無料です。"
           }
         },
         "ru" : {
@@ -2963,6 +4565,12 @@
             "state" : "translated",
             "value" : "Извлачење и слушање су увек бесплатни."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提取和收听始终免费。"
+          }
         }
       }
     },
@@ -2972,6 +4580,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fits up to %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 %@ まで入ります"
           }
         },
         "ru" : {
@@ -2985,6 +4599,12 @@
             "state" : "translated",
             "value" : "Стаје до %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多可容纳 %@"
+          }
         }
       }
     },
@@ -2994,6 +4614,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listen or record again"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生するか、録音し直してください"
           }
         },
         "ru" : {
@@ -3007,6 +4633,12 @@
             "state" : "translated",
             "value" : "Преслушај или сними поново"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收听或重新录制"
+          }
         }
       }
     },
@@ -3016,6 +4648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No access to the microphone. Allow it in Settings."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクへのアクセスがありません。「設定」で許可してください。"
           }
         },
         "ru" : {
@@ -3029,6 +4667,12 @@
             "state" : "translated",
             "value" : "Нема приступа микрофону. Дозволите га у подешавањима."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法访问麦克风。请在“设置”中允许。"
+          }
         }
       }
     },
@@ -3038,6 +4682,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No purchases to restore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元できる購入はありません。"
           }
         },
         "ru" : {
@@ -3051,6 +4701,12 @@
             "state" : "translated",
             "value" : "Нема куповина за враћање."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可恢复的购买项目。"
+          }
         }
       }
     },
@@ -3060,6 +4716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Past this mark the note is easier to detect"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この目印を超えると検出されやすくなります"
           }
         },
         "ru" : {
@@ -3073,6 +4735,12 @@
             "state" : "translated",
             "value" : "После ове ознаке белешку је лакше открити"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超过此标记后更容易被发现"
+          }
         }
       }
     },
@@ -3082,6 +4750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pause"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止"
           }
         },
         "ru" : {
@@ -3095,6 +4769,12 @@
             "state" : "translated",
             "value" : "Пауза"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停"
+          }
         }
       }
     },
@@ -3104,6 +4784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Play"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生"
           }
         },
         "ru" : {
@@ -3117,6 +4803,12 @@
             "state" : "translated",
             "value" : "Пусти"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
         }
       }
     },
@@ -3126,6 +4818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Playback position"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生位置"
           }
         },
         "ru" : {
@@ -3139,6 +4837,12 @@
             "state" : "translated",
             "value" : "Позиција репродукције"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放位置"
+          }
         }
       }
     },
@@ -3148,6 +4852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record a voice note and hide it in a picture under a password. One-time purchase, no subscription."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボイスメモを録音し、パスワードをかけて画像に隠せます。買い切りで、サブスクリプションはありません。"
           }
         },
         "ru" : {
@@ -3161,6 +4871,12 @@
             "state" : "translated",
             "value" : "Снимајте гласовне белешке и сакријте их у слику под лозинком. Једнократна куповина, без претплате."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录制语音备忘，并用密码将其隐藏在图片中。一次性购买，无需订阅。"
+          }
         }
       }
     },
@@ -3170,6 +4886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record again"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "録音し直す"
           }
         },
         "ru" : {
@@ -3183,6 +4905,12 @@
             "state" : "translated",
             "value" : "Сними поново"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新录制"
+          }
         }
       }
     },
@@ -3192,6 +4920,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record voice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声を録音"
           }
         },
         "ru" : {
@@ -3205,6 +4939,12 @@
             "state" : "translated",
             "value" : "Сними глас"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录制语音"
+          }
         }
       }
     },
@@ -3214,6 +4954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recording is too short"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "録音が短すぎます"
           }
         },
         "ru" : {
@@ -3227,6 +4973,12 @@
             "state" : "translated",
             "value" : "Снимак је прекратак"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音太短"
+          }
         }
       }
     },
@@ -3236,6 +4988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restore purchases"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元"
           }
         },
         "ru" : {
@@ -3249,6 +5007,12 @@
             "state" : "translated",
             "value" : "Врати куповине"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复购买"
+          }
         }
       }
     },
@@ -3258,6 +5022,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start recording"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "録音を開始"
           }
         },
         "ru" : {
@@ -3271,6 +5041,12 @@
             "state" : "translated",
             "value" : "Почни снимање"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始录音"
+          }
         }
       }
     },
@@ -3280,6 +5056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
           }
         },
         "ru" : {
@@ -3293,6 +5075,12 @@
             "state" : "translated",
             "value" : "Стоп"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
         }
       }
     },
@@ -3302,6 +5090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The App Store is unavailable. Try again later."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store を利用できません。しばらくしてからもう一度お試しください。"
           }
         },
         "ru" : {
@@ -3315,6 +5109,12 @@
             "state" : "translated",
             "value" : "App Store није доступан. Покушајте касније."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 暂不可用，请稍后重试。"
+          }
         }
       }
     },
@@ -3324,6 +5124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The purchase didn't go through."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を完了できませんでした。"
           }
         },
         "ru" : {
@@ -3337,6 +5143,12 @@
             "state" : "translated",
             "value" : "Куповина није успела."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买未能完成。"
+          }
         }
       }
     },
@@ -3346,6 +5158,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The purchase is waiting for approval."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入は承認待ちです。"
           }
         },
         "ru" : {
@@ -3359,6 +5177,12 @@
             "state" : "translated",
             "value" : "Куповина чека одобрење."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买正在等待批准。"
+          }
         }
       }
     },
@@ -3368,6 +5192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unnoticeable up to %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ までは目立ちません"
           }
         },
         "ru" : {
@@ -3381,6 +5211,12 @@
             "state" : "translated",
             "value" : "Неприметно до %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 以内不易被察觉"
+          }
         }
       }
     },
@@ -3390,6 +5226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Up to %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 %@"
           }
         },
         "ru" : {
@@ -3403,6 +5245,12 @@
             "state" : "translated",
             "value" : "До %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长 %@"
+          }
         }
       }
     },
@@ -3412,6 +5260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice note"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボイスメモ"
           }
         },
         "ru" : {
@@ -3425,6 +5279,12 @@
             "state" : "translated",
             "value" : "Гласовна белешка"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音备忘"
+          }
         }
       }
     },
@@ -3434,6 +5294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice notes with Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro でボイスメモ"
           }
         },
         "ru" : {
@@ -3446,6 +5312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гласовне белешке уз Pro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 版语音备忘"
           }
         }
       }
