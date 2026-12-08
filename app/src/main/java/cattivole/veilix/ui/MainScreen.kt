@@ -65,6 +65,9 @@ import cattivole.veilix.ui.components.StatusBannerView
 import cattivole.veilix.ui.components.VoiceNoteSheet
 import cattivole.veilix.ui.theme.BrandColors
 
+/** What "Load from files" offers: images and the ZIPs Veilix shares them in. */
+private val CARRIER_FILE_TYPES = arrayOf("image/*", "application/zip", "application/x-zip-compressed")
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MainScreen(vm: MainViewModel = viewModel()) {
@@ -79,6 +82,8 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     }
 
     // SAF picker for opening an image from arbitrary storage (Drive, Files).
+    // ZIPs are offered too: "Share as ZIP" wraps the PNG so messengers don't
+    // recompress it, and loadImage unpacks it.
     val imageFilePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -419,7 +424,7 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                 )
             },
             onTakePhoto = { startCameraCapture() },
-            onPickFile = { imageFilePicker.launch(arrayOf("image/*")) },
+            onPickFile = { imageFilePicker.launch(CARRIER_FILE_TYPES) },
             onDismiss = { showSourceChooser = false }
         )
     }
