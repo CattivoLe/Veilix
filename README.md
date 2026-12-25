@@ -8,6 +8,11 @@
 </p>
 
 <p align="center">
+  <a href="https://veilixlab.com/en/veilix/"><b>Website</b></a> ·
+  <a href="https://apps.apple.com/app/id6770262714"><b>iPhone app in the App Store</b></a>
+</p>
+
+<p align="center">
   <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/CattivoLe/Veilix?label=APK&color=4c1"></a>
   <a href="../../actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/CattivoLe/Veilix/ci.yml?branch=main&label=tests"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3ddc84">
