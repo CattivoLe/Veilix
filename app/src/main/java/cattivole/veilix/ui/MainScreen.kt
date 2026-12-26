@@ -1,6 +1,7 @@
 package cattivole.veilix.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -39,9 +40,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cattivole.veilix.R
 import cattivole.veilix.core.format.Payload
+import cattivole.veilix.ui.clean.CleanPhotoActivity
 import cattivole.veilix.ui.components.ActionDock
 import cattivole.veilix.ui.components.AppBackground
 import cattivole.veilix.ui.components.CarrierFill
+import cattivole.veilix.ui.components.CleanPhotoCard
 import cattivole.veilix.ui.components.DockAction
 import cattivole.veilix.ui.components.ExportWarningSheet
 import cattivole.veilix.ui.components.ExtractedFileSection
@@ -275,6 +278,10 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                     onTap = { showSourceChooser = true },
                     hiddenData = vm.probe?.takeIf { it.hasHiddenData }
                 )
+
+                if (vm.selectedBitmap == null) {
+                    CleanPhotoCard(onClick = { context.startActivity(Intent(context, CleanPhotoActivity::class.java)) })
+                }
 
                 // In decrypt mode (image already carries hidden data), skip the
                 // embed-side UI entirely.

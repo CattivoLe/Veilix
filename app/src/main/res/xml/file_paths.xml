@@ -5,6 +5,8 @@
       FileProvider URI. Lives in the app's cache so the OS can reclaim space.
     -->
     <cache-path name="veilix-exports" path="exports/" />
+    <!-- Cleaned photos, kept only while their screen is open. -->
+    <cache-path name="veilix-cleaned" path="cleaned/" />
     <!-- Camera captures land here as PNG; cleaned up by OS cache eviction. -->
     <cache-path name="veilix-captures" path="captures/" />
 </paths>

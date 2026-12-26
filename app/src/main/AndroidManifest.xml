@@ -65,7 +65,26 @@
         </activity>
 
         <!--
-          FileProvider for sharing encoded PNGs out. The content:// URI
+          "Clean photo": removes location and other metadata from photos
+          before sending. Listed in the share sheet under its own name, so
+          sharing to Veilix itself still opens the main screen.
+        -->
+        <activity
+            android:name=".ui.clean.CleanPhotoActivity"
+            android:exported="true"
+            android:label="@string/clean_title"
+            android:theme="@style/Theme.Veilix">
+
+            <intent-filter android:label="@string/clean_title">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          FileProvider for sharing encoded PNGs and cleaned photos out. The content:// URI
           lets other apps read the file without us needing storage permission.
         -->
         <provider

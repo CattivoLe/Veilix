@@ -59,35 +59,7 @@ fun ImagePickerCard(
     val replaceLabel = stringResource(R.string.action_replace_image)
 
     if (bitmap == null) {
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(Sizes.carrierPlaceholder)
-                .veilixCard()
-                .clickable(role = Role.Button, onClick = onTap),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(Sizes.overlayButton + Spacing.l)
-                    .clip(VeilixShapes.capsule)
-                    .background(colors.chip),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.AddPhotoAlternate,
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier.size(Sizes.icon + Spacing.xs)
-                )
-            }
-            Text(
-                text = stringResource(R.string.picker_choose),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary
-            )
-        }
+        PickerPlaceholder(label = stringResource(R.string.picker_choose), onTap = onTap, modifier = modifier)
         return
     }
 
@@ -144,6 +116,41 @@ fun ImagePickerCard(
                 modifier = Modifier.padding(horizontal = Spacing.xs)
             )
         }
+    }
+}
+
+/** Empty state of a picker: a card with an icon and what to choose. */
+@Composable
+fun PickerPlaceholder(label: String, onTap: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = VeilixTheme.colors
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(Sizes.carrierPlaceholder)
+            .veilixCard()
+            .clickable(role = Role.Button, onClick = onTap),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Sizes.overlayButton + Spacing.l)
+                .clip(VeilixShapes.capsule)
+                .background(colors.chip),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.AddPhotoAlternate,
+                contentDescription = null,
+                tint = colors.accent,
+                modifier = Modifier.size(Sizes.icon + Spacing.xs)
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.textPrimary
+        )
     }
 }
 

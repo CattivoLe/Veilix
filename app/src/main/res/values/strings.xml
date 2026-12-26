@@ -181,4 +181,42 @@
     <string name="state_expanded">Expanded</string>
     <string name="state_collapsed">Collapsed</string>
     <string name="info_more_about">More about: %1$s</string>
+
+    <!-- Clean photo -->
+    <string name="clean_title">Clean photo</string>
+    <string name="clean_card_title">Clean photo before sending</string>
+    <string name="clean_card_subtitle">Remove the location, date and camera</string>
+    <string name="clean_back">Back</string>
+    <string name="clean_choose">Choose photos</string>
+    <string name="clean_choose_other">Choose other photos</string>
+    <string name="clean_intro">A photo file remembers where and when it was taken, and with what phone. Veilix shows what it finds and makes a copy without it. The original isn\'t changed.</string>
+    <string name="clean_location">Location</string>
+    <string name="clean_date">Date and time</string>
+    <string name="clean_device">Camera and phone</string>
+    <string name="clean_other">Other</string>
+    <string name="clean_found">Found</string>
+    <string name="clean_not_found">Not found</string>
+    <string name="clean_location_not_found">Not in the file. The system may have hidden it from the app.</string>
+    <string name="clean_location_withheld">The location field is blank. The system probably hid the place from the app.</string>
+    <string name="clean_other_author">author</string>
+    <string name="clean_other_caption">description</string>
+    <string name="clean_other_software">app</string>
+    <string name="clean_other_video">embedded video</string>
+    <string name="clean_other_technical">technical data</string>
+    <string name="clean_list_separator">", "</string>
+    <string name="clean_hidden_message_warning">If a picture has a Veilix message hidden in it, don\'t clean it: compressing it again can destroy the message, and the app can\'t recognise such a picture.</string>
+    <string name="clean_visible_note">Hidden data of the file is removed. What you can see in the photo stays.</string>
+    <string name="clean_action">Clean</string>
+    <string name="clean_share">Share</string>
+    <string name="clean_save">Save a copy</string>
+    <string name="clean_reading">Reading photos…</string>
+    <string name="clean_cleaning">Cleaning…</string>
+    <string name="clean_done">Done. Veilix read the result again: no hidden data.</string>
+    <string name="clean_copy_ready">Hidden data removed</string>
+    <string name="clean_recompressed">This format can\'t be cleaned without saving the photo again, so it was saved anew in high quality.</string>
+    <string name="clean_hdr_lost">The brightness layer for HDR screens was removed. The photo may look less bright on them.</string>
+    <string name="clean_partial">Some photos couldn\'t be cleaned. They won\'t be shared or saved.</string>
+    <string name="clean_failed">Couldn\'t clean the photo. The original isn\'t changed.</string>
+    <string name="clean_unreadable">Couldn\'t open the photo</string>
+    <string name="clean_save_failed">Couldn\'t save every copy</string>
 </resources>

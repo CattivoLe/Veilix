@@ -176,6 +176,8 @@ object Sizes {
     val iconLarge = 40.dp
     /** Thumbnail in an attachment row. */
     val thumbnail = 44.dp
+    /** Photo in a cleaning report. */
+    val reportThumbnail = 72.dp
     /** Height of the empty carrier card. */
     val carrierPlaceholder = 200.dp
     /** Tallest preview of an extracted picture. */

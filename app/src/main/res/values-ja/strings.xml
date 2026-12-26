@@ -160,4 +160,42 @@
     <string name="state_expanded">展開</string>
     <string name="state_collapsed">折りたたみ</string>
     <string name="info_more_about">詳細：%1$s</string>
+
+    <!-- Clean photo -->
+    <string name="clean_title">写真をクリーンアップ</string>
+    <string name="clean_card_title">送信前に写真をクリーンアップ</string>
+    <string name="clean_card_subtitle">撮影場所、日時、カメラの情報を削除</string>
+    <string name="clean_back">戻る</string>
+    <string name="clean_choose">写真を選択</string>
+    <string name="clean_choose_other">別の写真を選択</string>
+    <string name="clean_intro">写真ファイルには、撮影した場所、日時、使ったスマートフォンが記録されています。Veilix は見つかった情報を表示し、それを含まないコピーを作成します。元の写真は変更されません。</string>
+    <string name="clean_location">撮影場所</string>
+    <string name="clean_date">日時</string>
+    <string name="clean_device">カメラとスマートフォン</string>
+    <string name="clean_other">その他</string>
+    <string name="clean_found">あり</string>
+    <string name="clean_not_found">見つかりません</string>
+    <string name="clean_location_not_found">ファイルにありません。システムがアプリに対して隠している可能性があります。</string>
+    <string name="clean_location_withheld">位置情報の欄はありますが空です。システムがアプリに対して隠したようです。</string>
+    <string name="clean_other_author">作成者</string>
+    <string name="clean_other_caption">説明</string>
+    <string name="clean_other_software">アプリ</string>
+    <string name="clean_other_video">埋め込み動画</string>
+    <string name="clean_other_technical">技術情報</string>
+    <string name="clean_list_separator">、</string>
+    <string name="clean_hidden_message_warning">画像に Veilix のメッセージが隠されている場合は、クリーンアップしないでください。再圧縮でメッセージが失われることがあり、アプリはそのような画像を見分けられません。</string>
+    <string name="clean_visible_note">ファイル内の隠れた情報が削除されます。写真に写っているものはそのまま残ります。</string>
+    <string name="clean_action">クリーンアップ</string>
+    <string name="clean_share">共有</string>
+    <string name="clean_save">コピーを保存</string>
+    <string name="clean_reading">写真を読み込み中…</string>
+    <string name="clean_cleaning">クリーンアップ中…</string>
+    <string name="clean_done">完了しました。Veilix が結果を読み直し、隠れた情報がないことを確認しました。</string>
+    <string name="clean_copy_ready">隠れた情報を削除しました</string>
+    <string name="clean_recompressed">この形式は保存し直さないとクリーンアップできないため、高画質で保存し直しました。</string>
+    <string name="clean_hdr_lost">HDR 画面用の明るさデータを削除しました。HDR 画面では少し暗く見えることがあります。</string>
+    <string name="clean_partial">一部の写真をクリーンアップできませんでした。共有や保存には含まれません。</string>
+    <string name="clean_failed">写真をクリーンアップできませんでした。元の写真は変更されていません。</string>
+    <string name="clean_unreadable">写真を開けませんでした</string>
+    <string name="clean_save_failed">一部のコピーを保存できませんでした</string>
 </resources>

@@ -163,4 +163,42 @@
     <string name="state_expanded">Проширено</string>
     <string name="state_collapsed">Скупљено</string>
     <string name="info_more_about">Више о томе: %1$s</string>
+
+    <!-- Clean photo -->
+    <string name="clean_title">Очисти фотографију</string>
+    <string name="clean_card_title">Очисти фотографију пре слања</string>
+    <string name="clean_card_subtitle">Уклони место, датум и камеру</string>
+    <string name="clean_back">Назад</string>
+    <string name="clean_choose">Изаберите фотографије</string>
+    <string name="clean_choose_other">Изабери друге фотографије</string>
+    <string name="clean_intro">Датотека фотографије памти где, када и којим телефоном је снимљена. Veilix приказује шта је пронашао и прави копију без тих података. Оригинал се не мења.</string>
+    <string name="clean_location">Место снимања</string>
+    <string name="clean_date">Датум и време</string>
+    <string name="clean_device">Камера и телефон</string>
+    <string name="clean_other">Остало</string>
+    <string name="clean_found">Пронађено</string>
+    <string name="clean_not_found">Није пронађено</string>
+    <string name="clean_location_not_found">Нема га у датотеци. Систем га је можда сакрио од апликације.</string>
+    <string name="clean_location_withheld">Поље постоји, али је празно. Систем је вероватно сакрио место од апликације.</string>
+    <string name="clean_other_author">аутор</string>
+    <string name="clean_other_caption">опис</string>
+    <string name="clean_other_software">програм</string>
+    <string name="clean_other_video">уграђени видео</string>
+    <string name="clean_other_technical">технички подаци</string>
+    <string name="clean_list_separator">", "</string>
+    <string name="clean_hidden_message_warning">Ако је у слици сакривена Veilix порука, немојте је чистити: поновна компресија може да је уништи, а апликација не може да препозна такву слику.</string>
+    <string name="clean_visible_note">Уклањају се скривени подаци датотеке. Оно што се види на снимку остаје.</string>
+    <string name="clean_action">Очисти</string>
+    <string name="clean_share">Подели</string>
+    <string name="clean_save">Сачувај копију</string>
+    <string name="clean_reading">Читање фотографија…</string>
+    <string name="clean_cleaning">Чишћење…</string>
+    <string name="clean_done">Готово. Veilix је поново прочитао резултат: нема скривених података.</string>
+    <string name="clean_copy_ready">Скривени подаци су уклоњени</string>
+    <string name="clean_recompressed">Овај формат не може да се очисти без поновног чувања, па је фотографија сачувана изнова у високом квалитету.</string>
+    <string name="clean_hdr_lost">Уклоњен је слој осветљености за HDR екране. На њима снимак може изгледати мање светао.</string>
+    <string name="clean_partial">Неке фотографије нису очишћене. Неће бити подељене ни сачуване.</string>
+    <string name="clean_failed">Чишћење фотографије није успело. Оригинал није измењен.</string>
+    <string name="clean_unreadable">Отварање фотографије није успело</string>
+    <string name="clean_save_failed">Нису све копије сачуване</string>
 </resources>

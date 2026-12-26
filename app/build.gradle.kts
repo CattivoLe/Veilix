@@ -66,6 +66,8 @@ android {
     // Test vectors live at the repository root and are shared with other
     // implementations of the format (see docs/FORMAT.md).
     sourceSets.getByName("test").resources.srcDir(rootProject.file("test-vectors"))
+    // The same sample photos for tests on a device, where real decoders are.
+    sourceSets.getByName("androidTest").assets.srcDir("src/test/resources")
 
     // The dependency metadata block is encrypted with a Google key and can't
     // be inspected, so F-Droid asks for it to be left out.

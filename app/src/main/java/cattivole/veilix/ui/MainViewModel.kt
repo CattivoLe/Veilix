@@ -2,14 +2,10 @@ package cattivole.veilix.ui
 
 import android.app.Application
 import android.content.ContentResolver
-import android.content.ContentValues
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Environment
-import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.MimeTypeMap
 import androidx.compose.runtime.getValue
@@ -40,6 +36,8 @@ import cattivole.veilix.core.stego.ImageSizePolicy
 import cattivole.veilix.core.stego.StegoError
 import cattivole.veilix.core.stego.StegoOptions
 import cattivole.veilix.core.stego.SteganographyService
+import cattivole.veilix.data.CleanedCopies
+import cattivole.veilix.data.PhotoExport
 import cattivole.veilix.data.UserPrefs
 import cattivole.veilix.ui.audio.AudioNotePlayer
 import cattivole.veilix.ui.audio.VoiceRecorder
@@ -56,7 +54,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.OutputStream
 import java.util.UUID
 
 /**
@@ -180,7 +177,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     init {
         // Nothing can be mid-share at launch, so whatever is here was orphaned
         // when the app was killed with a share sheet open.
-        viewModelScope.launch(Dispatchers.IO) { exportsDir().deleteRecursively() }
+        viewModelScope.launch(Dispatchers.IO) {
+            exportsDir().deleteRecursively()
+            CleanedCopies.clearLeftovers(application)
+        }
         // Left by a recording the app died in. Done right here rather than in
         // the background, so it can't race a recording started straight away.
         VoiceRecorder.clearLeftovers(application)
@@ -836,7 +836,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             startLoading(R.string.status_processing)
             val uri = withContext(Dispatchers.IO) {
-                saveBytesToDownloads(ctx, png, neutralFileName("png"), "image/png")
+                PhotoExport.saveToDownloads(ctx, png, PhotoExport.neutralFileName("png"), "image/png")
             }
             stopLoading()
             statusBanner = if (uri != null) {
@@ -859,9 +859,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             startLoading(R.string.status_processing)
             val uri = withContext(Dispatchers.IO) {
                 try {
-                    val zip = ZipArchive.makeStored(neutralFileName("png"), png)
+                    val zip = ZipArchive.makeStored(PhotoExport.neutralFileName("png"), png)
                     val dir = File(exportsDir(), UUID.randomUUID().toString()).apply { mkdirs() }
-                    val file = File(dir, neutralFileName("zip")).apply { writeBytes(zip) }
+                    val file = File(dir, PhotoExport.neutralFileName("zip")).apply { writeBytes(zip) }
                     FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
                 } catch (_: Throwable) { null }
             }
@@ -894,7 +894,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             startLoading(R.string.status_processing)
             val uri = withContext(Dispatchers.IO) {
-                saveBytesToDownloads(ctx, file.data, name, mime)
+                PhotoExport.saveToDownloads(ctx, file.data, name, mime)
             }
             stopLoading()
             statusBanner = if (uri != null) {
@@ -1062,9 +1062,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun exportsDir(): File = File(getApplication<Application>().cacheDir, "exports")
 
-    /** A camera-like name: the file leaves the device and its name goes with it. */
-    private fun neutralFileName(extension: String) = "IMG_${(1000..9999).random()}.$extension"
-
     /**
      * Reads the picked file, takes the PNG out of a ZIP if needed, and
      * reports what format the image bytes really are.
@@ -1078,45 +1075,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 bitmap to ImageSourceFormat.sniff(bytes)
             } catch (_: Throwable) { null }
         }
-
-    /**
-     * Writes a byte buffer into Downloads/Veilix/ as [displayName] with the
-     * given MIME type.
-     */
-    private fun saveBytesToDownloads(
-        context: Context,
-        data: ByteArray,
-        displayName: String,
-        mimeType: String
-    ): Uri? {
-        val resolver = context.contentResolver
-        val values = ContentValues().apply {
-            put(MediaStore.Downloads.DISPLAY_NAME, displayName)
-            put(MediaStore.Downloads.MIME_TYPE, mimeType)
-            put(
-                MediaStore.Downloads.RELATIVE_PATH,
-                Environment.DIRECTORY_DOWNLOADS + "/Veilix"
-            )
-            put(MediaStore.Downloads.IS_PENDING, 1)
-        }
-
-        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            ?: return null
-
-        return try {
-            resolver.openOutputStream(uri).use { os: OutputStream? ->
-                if (os == null) error("openOutputStream returned null")
-                os.write(data)
-            }
-            values.clear()
-            values.put(MediaStore.Downloads.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
-            uri
-        } catch (_: Throwable) {
-            resolver.delete(uri, null, null)
-            null
-        }
-    }
 
     /** Maps a file extension to a MIME type, falling back to octet-stream. */
     private fun guessMimeType(filename: String): String {

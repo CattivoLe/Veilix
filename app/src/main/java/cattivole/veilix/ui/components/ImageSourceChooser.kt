@@ -28,16 +28,17 @@ import cattivole.veilix.ui.theme.Spacing
 import cattivole.veilix.ui.theme.VeilixTheme
 
 /**
- * Carrier-image source chooser — bottom sheet with three rows. Mirrors
+ * Image source chooser — bottom sheet with a row per source; the camera is
+ * left out where a fresh photo makes no sense. Mirrors
  * iOS's `confirmationDialog` for "Pick photo / Take photo / Load file".
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImageSourceChooser(
     onPickGallery: () -> Unit,
-    onTakePhoto: () -> Unit,
     onPickFile: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onTakePhoto: (() -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState()
     ModalBottomSheet(
@@ -55,7 +56,7 @@ fun ImageSourceChooser(
                 label = stringResource(R.string.picker_from_gallery),
                 onClick = { onDismiss(); onPickGallery() }
             )
-            SourceRow(
+            if (onTakePhoto != null) SourceRow(
                 icon = Icons.Filled.PhotoCamera,
                 label = stringResource(R.string.picker_take_photo),
                 onClick = { onDismiss(); onTakePhoto() }

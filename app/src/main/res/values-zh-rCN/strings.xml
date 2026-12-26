@@ -160,4 +160,42 @@
     <string name="state_expanded">已展开</string>
     <string name="state_collapsed">已收起</string>
     <string name="info_more_about">详细了解：%1$s</string>
+
+    <!-- Clean photo -->
+    <string name="clean_title">清理照片</string>
+    <string name="clean_card_title">发送前清理照片</string>
+    <string name="clean_card_subtitle">移除拍摄地点、日期和相机信息</string>
+    <string name="clean_back">返回</string>
+    <string name="clean_choose">选择照片</string>
+    <string name="clean_choose_other">选择其他照片</string>
+    <string name="clean_intro">照片文件会记录拍摄的地点、时间和所用手机。Veilix 会显示找到的信息，并生成不含这些信息的副本。原照片不会改变。</string>
+    <string name="clean_location">拍摄地点</string>
+    <string name="clean_date">日期和时间</string>
+    <string name="clean_device">相机和手机</string>
+    <string name="clean_other">其他</string>
+    <string name="clean_found">已找到</string>
+    <string name="clean_not_found">未找到</string>
+    <string name="clean_location_not_found">文件中没有。系统可能对应用隐藏了它。</string>
+    <string name="clean_location_withheld">有位置字段，但内容为空。系统可能对应用隐藏了地点。</string>
+    <string name="clean_other_author">作者</string>
+    <string name="clean_other_caption">描述</string>
+    <string name="clean_other_software">软件</string>
+    <string name="clean_other_video">内嵌视频</string>
+    <string name="clean_other_technical">技术数据</string>
+    <string name="clean_list_separator">、</string>
+    <string name="clean_hidden_message_warning">如果图片中藏有 Veilix 消息，请不要清理：重新压缩可能会毁掉消息，而应用无法识别这样的图片。</string>
+    <string name="clean_visible_note">移除的是文件中的隐藏数据。照片上看得见的内容会保留。</string>
+    <string name="clean_action">清理</string>
+    <string name="clean_share">分享</string>
+    <string name="clean_save">保存副本</string>
+    <string name="clean_reading">正在读取照片…</string>
+    <string name="clean_cleaning">正在清理…</string>
+    <string name="clean_done">完成。Veilix 已重新读取结果：没有隐藏数据。</string>
+    <string name="clean_copy_ready">隐藏数据已移除</string>
+    <string name="clean_recompressed">此格式必须重新保存才能清理，因此照片已以高质量重新保存。</string>
+    <string name="clean_hdr_lost">已移除用于 HDR 屏幕的亮度图层。在这类屏幕上，照片可能没那么亮。</string>
+    <string name="clean_partial">部分照片无法清理，不会被分享或保存。</string>
+    <string name="clean_failed">无法清理照片。原照片未改变。</string>
+    <string name="clean_unreadable">无法打开照片</string>
+    <string name="clean_save_failed">部分副本未能保存</string>
 </resources>
