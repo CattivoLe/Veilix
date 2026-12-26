@@ -56,6 +56,8 @@ jobs:
           "$apksigner" verify --print-certs "$apk" | tee signing.txt
           mkdir dist
           cp "$apk" "dist/Veilix-$VERSION.apk"
+          cp LICENSE dist/LICENSE.txt
+          cp THIRD_PARTY_LICENSES.md dist/
           (cd dist && sha256sum "Veilix-$VERSION.apk" > "Veilix-$VERSION.apk.sha256")
           rm -f "$RUNNER_TEMP/release.jks"
 

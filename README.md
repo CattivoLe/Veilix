@@ -4,7 +4,7 @@
 
 <p align="center">
   Hide an encrypted message, photo, voice note or file inside an ordinary picture.<br>
-  Offline, open source, with a documented format.
+  Offline, with public source code and a documented format.
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
   <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/CattivoLe/Veilix?label=APK&color=4c1"></a>
   <a href="../../actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/CattivoLe/Veilix/ci.yml?branch=main&label=tests"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3ddc84">
-  <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+  <a href="LICENSE"><img alt="Source-available" src="https://img.shields.io/badge/license-source--available-blue"></a>
 </p>
 
 <p align="center">
@@ -217,11 +217,16 @@ test-vectors/      images written by the iOS app, used by the unit tests
 
 ## Contributing
 
-Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). If
-you find a security problem, follow [SECURITY.md](SECURITY.md) instead of opening
-a public issue.
+Bug reports and ideas are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). If you
+find a security problem, follow [SECURITY.md](SECURITY.md) instead of opening a
+public issue.
 
 ## License
 
-[GPL-3.0](LICENSE). Forks and derived apps must stay open source under the same
-terms.
+[Veilix License](LICENSE): you can read the code, check it and build it for
+yourself. Copying it into other products, publishing changed versions and
+selling it need written permission. This is not an open-source license.
+
+Everything published here before this license, versions 1.1 to 2.0.1 included,
+stays available under GPL-3.0. The libraries keep their own licenses, see
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
