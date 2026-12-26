@@ -3,7 +3,7 @@
 //  Veilix
 //
 //  Removes everything a photo file says about itself without touching the
-//  compressed picture. JPEG, PNG, WebP and HEIF are containers: the picture is
+//  compressed picture. JPEG, PNG, WebP, GIF and HEIF are containers: the picture is
 //  one part, and the metadata sits next to it in parts of its own. Rebuilding
 //  the container keeps the exact pixels and needs almost no memory, which
 //  matters in an extension that couldn't decode a 48 MP photo.
@@ -26,13 +26,14 @@ nonisolated enum MetadataStripper {
     }
 
     enum Container: Equatable, Sendable {
-        case jpeg, png, webp, heic, avif
+        case jpeg, png, webp, gif, heic, avif
 
         var fileExtension: String {
             switch self {
             case .jpeg: return "jpg"
             case .png:  return "png"
             case .webp: return "webp"
+            case .gif:  return "gif"
             case .heic: return "heic"
             case .avif: return "avif"
             }
@@ -61,6 +62,7 @@ nonisolated enum MetadataStripper {
             case .jpeg:        return try stripJPEG(bytes, exif: exif, profile: profile)
             case .png:         return try stripPNG(bytes, exif: exif)
             case .webp:        return try stripWebP(bytes, exif: exif)
+            case .gif:         return try stripGIF(bytes)
             case .heic, .avif: return try HEIFStripper.strip(bytes, container: container)
             }
         }
@@ -74,6 +76,7 @@ nonisolated enum MetadataStripper {
         }
         if matches([0xFF, 0xD8, 0xFF]) { return .jpeg }
         if matches([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) { return .png }
+        if matches(Array("GIF87a".utf8)) || matches(Array("GIF89a".utf8)) { return .gif }
         if matches(Array("RIFF".utf8)), matches(Array("WEBP".utf8), at: 8) { return .webp }
         if matches(Array("ftyp".utf8), at: 4) {
             let brand = String(decoding: head.dropFirst(8), as: UTF8.self)
@@ -345,6 +348,71 @@ nonisolated enum MetadataStripper {
             data: out, container: .webp,
             removedAnything: removed || removedOther, removedMoreThanEXIF: removedOther
         )
+    }
+
+    // MARK: - GIF
+
+    /// Application blocks that make an animation repeat or name its colors.
+    private static let gifDisplayApplications: Set<String> = ["NETSCAPE2.0", "ANIMEXTS1.0", "ICCRGBG1012"]
+
+    private static func stripGIF(_ bytes: UnsafeRawBufferPointer) throws -> Output {
+        var reader = ByteReader(bytes, from: 6)
+        func skipColorTable(_ flags: UInt8) throws {
+            if flags & 0x80 != 0 { try reader.skip(3 << (Int(flags & 0x07) + 1)) }
+        }
+        func skipSubBlocks() throws {
+            while case let size = try reader.uint8(), size > 0 { try reader.skip(Int(size)) }
+        }
+
+        try reader.skip(4)
+        let screenFlags = try reader.uint8()
+        try reader.skip(2)
+        try skipColorTable(screenFlags)
+        var out = Data(capacity: bytes.count)
+        out.append(contentsOf: bytes[0..<reader.position])
+
+        var removed = false
+        var sawPicture = false
+        blocks: while true {
+            let start = reader.position
+            var isKept = true
+            switch try reader.uint8() {
+            case 0x3B: // end of file
+                out.append(0x3B)
+                break blocks
+            case 0x2C: // a frame
+                sawPicture = true
+                try reader.skip(8)
+                try skipColorTable(try reader.uint8())
+                try reader.skip(1)
+                try skipSubBlocks()
+            case 0x21:
+                switch try reader.uint8() {
+                case 0xF9: // timing and transparency of the next frame
+                    try skipSubBlocks()
+                case 0xFF:
+                    let nameStart = reader.position + 1
+                    let nameLength = Int(try reader.uint8())
+                    try reader.skip(nameLength)
+                    let name = String(decoding: bytes[nameStart..<(nameStart + nameLength)], as: UTF8.self)
+                    isKept = gifDisplayApplications.contains(name)
+                    try skipSubBlocks()
+                default: // comments, captions
+                    isKept = false
+                    try skipSubBlocks()
+                }
+            default:
+                throw Failure.malformed
+            }
+            if isKept {
+                out.append(contentsOf: bytes[start..<reader.position])
+            } else {
+                removed = true
+            }
+        }
+        guard sawPicture else { throw Failure.malformed }
+        if reader.position < bytes.count { removed = true }
+        return Output(data: out, container: .gif, removedAnything: removed, removedMoreThanEXIF: removed)
     }
 }
 

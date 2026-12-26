@@ -169,10 +169,7 @@ nonisolated private extension PhotoCleaner {
     /// Saves the picture anew: PNG when the source is lossless or transparent,
     /// otherwise HEIC for HEIC and JPEG for the rest (camera RAW included).
     static func reencode(_ source: CGImageSource, traits: Traits) throws -> Data {
-        // Only the first frame would survive, and that isn't the same picture.
         let type = CGImageSourceGetType(source).flatMap { UTType($0 as String) }
-        if type == .gif, CGImageSourceGetCount(source) > 1 { throw Failure.notClean }
-
         let index = CGImageSourceGetPrimaryImageIndex(source)
         guard let image = CGImageSourceCreateImageAtIndex(
             source, index, [kCGImageSourceShouldCache: false] as CFDictionary
@@ -180,7 +177,7 @@ nonisolated private extension PhotoCleaner {
             throw Failure.unreadable
         }
 
-        let lossless: [UTType] = [.png, .tiff, .bmp, .gif, .ico, .icns]
+        let lossless: [UTType] = [.png, .tiff, .bmp, .ico, .icns]
         let candidates: [UTType]
         if traits.hasAlpha || type.map(lossless.contains) == true {
             candidates = [.png]
@@ -189,6 +186,9 @@ nonisolated private extension PhotoCleaner {
         } else {
             candidates = [.jpeg]
         }
+        // One frame can't stand for an animation.
+        let isAnimated = [.gif, .png, .webP].contains(type) && CGImageSourceGetCount(source) > 1
+        guard !isAnimated else { throw Failure.notClean }
         // Only these two: no properties of the source are copied over.
         let properties = [
             kCGImageDestinationLossyCompressionQuality: reencodingQuality,
