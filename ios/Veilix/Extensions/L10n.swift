@@ -234,6 +234,11 @@ nonisolated enum L10n {
     enum Share {
         static let close = LocalizedStringResource("Close")
         static let tooLarge = LocalizedStringResource("This image is too large to open here. Open it in the Veilix app instead.")
+        static func cannotCarryData(_ format: String) -> LocalizedStringResource {
+            LocalizedStringResource("A \(format) image can't contain a hidden message: compression destroys it. If someone sent it to you, ask them to send the image as a file.")
+        }
+        /// The name in quotes is CFBundleDisplayName of VeilixClean.
+        static let cleanHint = LocalizedStringResource("To remove the location, date and camera from the photo, choose “Clean Photo” in the share menu.")
     }
 
     // MARK: - Clean a photo

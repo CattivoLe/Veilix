@@ -52,6 +52,42 @@ nonisolated enum ImagePreviewDecoder {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
+    /// Above this even a scaled-down decode is not attempted.
+    private static let maxScaledPixels = 50_000_000
+
+    /// Preview of a photo too large to decode in an extension. A baseline JPEG
+    /// is scaled down while it is read, and HEIC usually carries a small copy or
+    /// is decoded in tiles. Anything else, a progressive JPEG included, would be
+    /// held in memory whole, so it gets no preview.
+    static func lightThumbnail(of source: CGImageSource, format: ImageSourceFormat, maxEdge: Int) -> CGImage? {
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        guard
+            let width = properties?[kCGImagePropertyPixelWidth] as? Int,
+            let height = properties?[kCGImagePropertyPixelHeight] as? Int
+        else {
+            return nil
+        }
+        let jfif = properties?[kCGImagePropertyJFIFDictionary] as? [CFString: Any]
+        let isProgressive = jfif?[kCGImagePropertyJFIFIsProgressive] as? Bool ?? false
+        let isSmallEnough = width.multipliedReportingOverflow(by: height).overflow == false
+            && width * height <= maxScaledPixels
+
+        var options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxEdge,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        switch format {
+        case .jpeg where isSmallEnough && !isProgressive:
+            options[kCGImageSourceCreateThumbnailFromImageAlways] = true
+        case .heif where isSmallEnough:
+            options[kCGImageSourceCreateThumbnailFromImageIfAbsent] = true
+        default:
+            return nil
+        }
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
     /// `RIFF....WEBP`, lossy or lossless (`ImageSourceFormat` singles out only
     /// lossy WebP, because that's what matters for a carrier).
     private static func isWebP(_ data: Data) -> Bool {

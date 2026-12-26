@@ -4,6 +4,7 @@
 //
 
 import Combine
+import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,6 +13,9 @@ final class ShareDecryptModel: ObservableObject {
         case loading
         case failed(LocalizedStringResource)
         case ready(PickedImage, SteganographyService.ProbeResult)
+        /// A large photo in a lossy format, by name. There can't be a message
+        /// in it, so it is never decoded in full.
+        case lossy(preview: UIImage?, format: String)
     }
 
     nonisolated static let acceptedTypes: [UTType] = [.image, .zip]
@@ -48,6 +52,7 @@ final class ShareDecryptModel: ObservableObject {
 
     private enum Loaded: @unchecked Sendable {
         case image(PickedImage)
+        case lossy(preview: UIImage?, format: String)
         case tooLarge
         case failed
     }
@@ -73,6 +78,8 @@ final class ShareDecryptModel: ObservableObject {
         case .image(let picked):
             let probe = await SteganographyService.probe(picked.image)
             phase = .ready(picked, probe)
+        case .lossy(let preview, let format):
+            phase = .lossy(preview: preview, format: format)
         case .tooLarge:
             phase = .failed(L10n.Share.tooLarge)
         case .failed:
@@ -88,13 +95,16 @@ final class ShareDecryptModel: ObservableObject {
             // Any ZIP can be sent here, and reading it would use up the memory
             // limit before there's a chance to look at what's inside.
             let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-            guard size <= fileSizeLimit else { return .tooLarge }
+            guard size <= fileSizeLimit else {
+                let start = try? FileHandle(forReadingFrom: url).read(upToCount: 16)
+                return oversized(CGImageSourceCreateWithURL(url as CFURL, nil), start: start ?? Data())
+            }
             data = try? Data(contentsOf: url)
         }
         if let data {
             guard let imageData = PickedImage.imageData(from: data) else { return .failed }
             if let pixels = PickedImage.pixelCount(of: imageData), pixels > pixelLimit {
-                return .tooLarge
+                return oversized(CGImageSourceCreateWithData(imageData as CFData, nil), start: imageData)
             }
             return PickedImage(data: imageData).map(Loaded.image) ?? .failed
         }
@@ -105,6 +115,16 @@ final class ShareDecryptModel: ObservableObject {
                 : .image(PickedImage(image: image, format: .unknown))
         }
         return .failed
+    }
+
+    /// Only an image that could hold a message is worth sending to the app.
+    private nonisolated static func oversized(_ source: CGImageSource?, start: Data) -> Loaded {
+        let format = ImageSourceFormat(sniffing: start)
+        guard !format.canCarryData, let name = format.lossyName else { return .tooLarge }
+        let preview = source.flatMap {
+            ImagePreviewDecoder.lightThumbnail(of: $0, format: format, maxEdge: ImagePreviewDecoder.extensionMaxEdge)
+        }
+        return .lossy(preview: preview.map { UIImage(cgImage: $0) }, format: name)
     }
 
     // MARK: - Decrypting

@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import ImageIO
 import XCTest
 @testable import Veilix
 
@@ -99,5 +100,43 @@ final class PickedImageTests: XCTestCase {
 
         let payload = try await SteganographyService.decode(from: received.image, password: "pw")
         XCTAssertEqual(payload.textValue, "secret")
+    }
+
+    // MARK: - Photos too large for the share extension
+
+    private func encoded(_ type: String, width: Int, height: Int, options: [CFString: Any] = [:]) throws -> CGImageSource {
+        let context = try XCTUnwrap(CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        ))
+        context.setFillColor(red: 0.8, green: 0.2, blue: 0.4, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        let data = NSMutableData()
+        let destination = try XCTUnwrap(CGImageDestinationCreateWithData(data, type as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, try XCTUnwrap(context.makeImage()), options as CFDictionary)
+        XCTAssertTrue(CGImageDestinationFinalize(destination))
+        return try XCTUnwrap(CGImageSourceCreateWithData(data, nil))
+    }
+
+    /// 24 MP is what recent iPhones shoot by default.
+    func testLightThumbnailOfFullSizeIPhonePhotos() throws {
+        for (type, format) in [("public.jpeg", ImageSourceFormat.jpeg), ("public.heic", .heif)] {
+            let source = try encoded(type, width: 5712, height: 4284, options: [kCGImagePropertyOrientation: 6])
+            let preview = try XCTUnwrap(
+                ImagePreviewDecoder.lightThumbnail(of: source, format: format, maxEdge: 1024), type
+            )
+            XCTAssertEqual(preview.height, 1024, type)
+            XCTAssertEqual(preview.width, 768, "Turned upright: \(type)")
+        }
+    }
+
+    /// These would have to be held in memory whole.
+    func testLightThumbnailSkipsExpensiveFormats() throws {
+        let progressive = try encoded("public.jpeg", width: 600, height: 400, options: [
+            kCGImagePropertyJFIFDictionary: [kCGImagePropertyJFIFIsProgressive: true],
+        ])
+        XCTAssertNil(ImagePreviewDecoder.lightThumbnail(of: progressive, format: .jpeg, maxEdge: 100))
+        let gif = try encoded("com.compuserve.gif", width: 600, height: 400)
+        XCTAssertNil(ImagePreviewDecoder.lightThumbnail(of: gif, format: .gif, maxEdge: 100))
     }
 }

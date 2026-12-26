@@ -82,11 +82,28 @@ struct ShareDecryptView: View {
                 }
             }
             if !probe.hasHiddenData, !picked.format.canCarryData, let name = picked.format.lossyName {
-                StatusBannerView(banner: .info(L10n.Status.cannotCarryData(name)))
+                lossyExplanation(format: name)
             } else {
                 decryptControls(probe: probe)
             }
+        case .lossy(let image, let format):
+            if let image {
+                preview(of: image, hasHiddenData: false)
+            }
+            lossyExplanation(format: format)
         }
+    }
+
+    /// Why there is nothing to decrypt, and what can be done with the photo.
+    @ViewBuilder
+    private func lossyExplanation(format: String) -> some View {
+        StatusBannerView(banner: .info(L10n.Share.cannotCarryData(format)))
+        Text(L10n.Share.cleanHint)
+            .font(.caption)
+            .foregroundStyle(DS.Palette.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, DS.Spacing.xs)
     }
 
     private func preview(of image: UIImage, hasHiddenData: Bool) -> some View {

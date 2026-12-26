@@ -6715,6 +6715,74 @@
           }
         }
       }
+    },
+    "A %@ image can't contain a hidden message: compression destroys it. If someone sent it to you, ask them to send the image as a file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %@ image can't contain a hidden message: compression destroys it. If someone sent it to you, ask them to send the image as a file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 画像に隠しメッセージは含められません。圧縮で失われるためです。受け取った画像の場合は、ファイルとして送ってもらってください。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В картинке %@ скрытого сообщения быть не может: его уничтожает сжатие. Если вам её прислали, попросите отправить картинку файлом."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У %@ слици скривена порука не може да постоји: компресија је уништава. Ако вам ју је неко послао, замолите да је пошаље као датотеку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 图片无法包含隐藏消息：压缩会将其破坏。如果是别人发给你的，请让对方以文件形式发送图片。"
+          }
+        }
+      }
+    },
+    "To remove the location, date and camera from the photo, choose “Clean Photo” in the share menu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To remove the location, date and camera from the photo, choose “Clean Photo” in the share menu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真から場所、日付、カメラの情報を削除するには、共有メニューで「写真をクリーンにする」を選んでください。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы убрать из фото место, дату и камеру, выберите «Очистить фото» в меню «Поделиться»."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Да бисте из фотографије уклонили место, датум и камеру, изаберите „Очисти фотографију“ у менију за дељење."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除照片中的位置、日期和相机信息，请在共享菜单中选择“清理照片”。"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
