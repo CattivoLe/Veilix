@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **Clean photo before sending.** A card on the main screen and a "Clean photo"
+  entry in the share sheet show what a photo gives away (location, date,
+  camera, author and the rest) and make a copy without it. Several photos can
+  be cleaned at once.
+- JPEG, PNG, WebP, GIF, HEIC and AVIF are cleaned without recompressing; size,
+  colours and orientation stay. Other formats are saved anew in high quality,
+  and the app says so.
+- Every copy is read back before it's offered, gets a neutral name, and can be
+  shared or saved. The original is never changed.
+- Sharing to Veilix itself works as before. No new permissions: Android may
+  hide the location from the app, and the screen says when that's possible.
+
 ## 2.0.1
 
 - After you decrypt a picture, the screen switches to reading mode: the

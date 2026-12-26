@@ -75,6 +75,7 @@ To get updates automatically, add this repository to
 - **Survives messengers.** They recompress photos and wipe hidden data, so
   Veilix can wrap the PNG in a ZIP, which messengers deliver untouched. Veilix
   opens the ZIP directly.
+- **Cleans photos before you send them.** See [below](#cleaning-photos).
 - **Checks every export.** After writing the PNG, Veilix reads it back and
   compares every carrier bit before offering it to you.
 - **Has an open mode too.** Without a password Veilix writes a format with a
@@ -87,6 +88,39 @@ To get updates automatically, add this repository to
   a minute, repeated wrong passwords trigger a growing lockout, and the
   interface is in English, Russian, Serbian, Japanese and Simplified
   Chinese, with light and dark themes.
+
+### Cleaning photos
+
+"Clean photo before sending" on the main screen, or "Clean photo" in the share
+sheet of any app, takes one or more photos and:
+
+1. shows what their files give away: location, date and time, camera and phone,
+   and the rest (author, description, app, embedded video, technical data);
+2. makes copies without it: no GPS, EXIF, IPTC, XMP, maker notes, thumbnail or
+   motion photo video, under a neutral name like `IMG_1234.jpg`;
+3. reads each copy back, with its own reader and with Android's, and says it's
+   done only if nothing is left and the picture looks the same.
+
+Then you share the copies or save them to Downloads/Veilix. The originals are
+never changed. The copies wait in the app's private cache and are deleted when
+you close the screen.
+
+JPEG, PNG, WebP, GIF, HEIC and AVIF are repacked without recompressing, so the
+picture is the same down to the pixel. Size, colour profile and orientation
+stay; in JPEG, PNG and WebP that takes an EXIF block with the orientation tag
+alone. Other formats are saved anew, as JPEG at 95 % quality or as PNG, and the
+app says so.
+
+What to know:
+
+- Android blanks the location in photos it hands to apps without a special
+  permission. Veilix doesn't ask for that permission, so it may not see a
+  location that is there. The copy has none either way.
+- Only hidden data of the file goes. What you can see in the photo stays: faces,
+  street signs, reflections.
+- The extra brightness layer for HDR screens is removed, and the app says so.
+- Don't clean a picture that has a Veilix message in it. Saving a picture anew
+  can destroy the message, and Veilix can't recognise a protected one to warn you.
 
 ## How it works
 
@@ -124,6 +158,9 @@ Please read this before you rely on Veilix.
   Send the PNG as a file or as a ZIP.
 - **A compromised phone.** Malware or anyone with access to your unlocked device
   can see what you type.
+- **Recognising the camera.** Cleaning a photo removes what is written in the
+  file. Sensor noise and the way the camera compresses pictures stay, and an
+  expert can sometimes match them to a device.
 - **Comparison with the original.** If someone has both the original photo and
   the Veilix image, the difference shows. Use a photo you haven't published.
 
@@ -136,6 +173,7 @@ You need JDK 17 or newer and the Android SDK (Android Studio installs both).
 ```bash
 ./gradlew testDebugUnitTest   # unit tests, including the iOS test vectors
 ./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
+./gradlew connectedDebugAndroidTest   # photo cleaning, on a device or emulator
 ```
 
 A release build is signed when it finds `keystore.properties` in the project
@@ -159,6 +197,7 @@ app/src/main/java/cattivole/veilix/
 │   ├── stego/         position streams, v4 writer and reader, capacity
 │   ├── crypto/        PBKDF2, HKDF, AEAD
 │   ├── format/        envelope, v1–v3 header, ZIP transport
+│   ├── photo/         reading and removing photo metadata, one file per format
 │   └── compression/
 ├── ui/            Jetpack Compose screens and view model
 └── data/          settings and lockout state
