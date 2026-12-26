@@ -173,7 +173,7 @@ You need JDK 17 or newer and the Android SDK (Android Studio installs both).
 ```bash
 ./gradlew testDebugUnitTest   # unit tests, including the iOS test vectors
 ./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
-./gradlew connectedDebugAndroidTest   # photo cleaning, on a device or emulator
+./gradlew connectedDebugAndroidTest   # photo opening and cleaning, on a device or emulator
 ```
 
 A release build is signed when it finds `keystore.properties` in the project

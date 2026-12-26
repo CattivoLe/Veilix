@@ -41,6 +41,7 @@ import cattivole.veilix.data.PhotoExport
 import cattivole.veilix.data.UserPrefs
 import cattivole.veilix.ui.audio.AudioNotePlayer
 import cattivole.veilix.ui.audio.VoiceRecorder
+import cattivole.veilix.ui.image.CarrierDecoder
 import cattivole.veilix.ui.image.ImagePreviewDecoder
 import cattivole.veilix.ui.image.PhotoAttachmentCompressor
 import kotlinx.coroutines.CancellationException
@@ -1071,7 +1072,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val raw = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return@withContext null
                 val bytes = if (ZipArchive.isArchive(raw)) ZipArchive.firstPng(raw) ?: return@withContext null else raw
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@withContext null
+                val bitmap = CarrierDecoder.decode(bytes) ?: return@withContext null
                 bitmap to ImageSourceFormat.sniff(bytes)
             } catch (_: Throwable) { null }
         }

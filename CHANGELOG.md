@@ -13,6 +13,9 @@
   shared or saved. The original is never changed.
 - Sharing to Veilix itself works as before. No new permissions: Android may
   hide the location from the app, and the screen says when that's possible.
+- **Portrait photos open upright.** A JPEG, HEIC or WebP that the camera stored
+  on its side is now turned as in the gallery, both on the screen and in the
+  exported PNG. PNG and other lossless pictures open pixel for pixel, as before.
 
 ## 2.0.1
 

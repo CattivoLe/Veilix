@@ -84,6 +84,11 @@ internal object WebpContainer : PhotoContainer {
         return out.toByteArray()
     }
 
+    /** A still WebP compressed with loss, whichever layout it's in. */
+    fun isLossyPicture(data: ByteArray): Boolean =
+        data.hasAscii("RIFF", 0) && data.hasAscii("WEBP", 8) &&
+            parse(data)?.chunks?.any { it.name == "VP8 " } == true
+
     /** Some writers put the JPEG-style "Exif" prefix here too. */
     private fun exifStart(data: ByteArray, chunk: Chunk) =
         if (chunk.end - chunk.body > 6 && data.hasAscii("Exif\u0000\u0000", chunk.body)) chunk.body + 6 else chunk.body

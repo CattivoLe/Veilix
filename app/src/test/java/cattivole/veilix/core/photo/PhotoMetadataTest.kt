@@ -219,6 +219,21 @@ class PhotoMetadataTest {
     // ─── Hostile input ────────────────────────────────────────────────
 
     @Test
+    fun `lossy WebP is told from lossless in both layouts`() {
+        fun webp(vararg chunks: String): ByteArray {
+            val body = chunks.fold(ByteArray(0)) { all, name -> all + TestPhotos.ascii(name) + byteArrayOf(10, 0, 0, 0) + ByteArray(10) }
+            return TestPhotos.ascii("RIFF") + byteArrayOf((body.size + 4).toByte(), 0, 0, 0) + TestPhotos.ascii("WEBP") + body
+        }
+        assertTrue(WebpContainer.isLossyPicture(TestPhotos.file("photo.webp")))
+        assertTrue(WebpContainer.isLossyPicture(webp("VP8 ")))
+        assertTrue(WebpContainer.isLossyPicture(webp("VP8X", "ALPH", "VP8 ", "EXIF")))
+        assertFalse(WebpContainer.isLossyPicture(webp("VP8L")))
+        assertFalse(WebpContainer.isLossyPicture(webp("VP8X", "VP8L", "EXIF")))
+        assertFalse(WebpContainer.isLossyPicture(plainPng()))
+        assertFalse(WebpContainer.isLossyPicture(ByteArray(0)))
+    }
+
+    @Test
     fun `damaged files never crash, and a repacked one is always clean`() {
         val random = Random(42)
         for (name in TestPhotos.FILES) {
