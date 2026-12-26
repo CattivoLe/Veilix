@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		FABD1BEB2FB8B499004F9A59 /* VeilixShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FABD1BE22FB8B499004F9A59 /* VeilixShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FAC1EA092FF0C1EA00C1EA00 /* VeilixClean.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FAC1EA022FF0C1EA00C1EA00 /* VeilixClean.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -25,6 +26,13 @@
 			remoteGlobalIDString = FABD1BE02FB8B499004F9A59;
 			remoteInfo = VeilixShare;
 		};
+		FAC1EA082FF0C1EA00C1EA00 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FABD1BAB2FB8B498004F9A59 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FAC1EA012FF0C1EA00C1EA00;
+			remoteInfo = VeilixClean;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -35,6 +43,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				FABD1BEB2FB8B499004F9A59 /* VeilixShare.appex in Embed Foundation Extensions */,
+				FAC1EA092FF0C1EA00C1EA00 /* VeilixClean.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -45,6 +54,7 @@
 		FABD1BB32FB8B498004F9A59 /* Veilix.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Veilix.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FABD1BD22FB8B499004F9A59 /* VeilixTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VeilixTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FABD1BE22FB8B499004F9A59 /* VeilixShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VeilixShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAC1EA022FF0C1EA00C1EA00 /* VeilixClean.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VeilixClean.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -106,6 +116,41 @@
 			);
 			target = FABD1BE02FB8B499004F9A59 /* VeilixShare */;
 		};
+		FAC1EA0A2FF0C1EA00C1EA00 /* Exceptions for "Veilix" folder in "VeilixClean" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Extensions/Constants.swift,
+				Extensions/DesignTokens.swift,
+				Extensions/Icons.swift,
+				Extensions/L10n.swift,
+				Localizable.xcstrings,
+				Pickers/MultiPhotoPicker.swift,
+				Pickers/ShareSheet.swift,
+				Service/CRC32.swift,
+				Service/HEIFStripper.swift,
+				Service/MetadataStripper.swift,
+				Service/PhotoCleaner.swift,
+				Service/PhotoCleanupFiles.swift,
+				Service/PhotoFindings.swift,
+				Service/SeededRNG.swift,
+				Service/TempExportStore.swift,
+				View/Components/AppBackground.swift,
+				View/Components/BrandButtonStyles.swift,
+				View/Components/LoadingOverlay.swift,
+				View/Components/PhotoCleanupModel.swift,
+				View/Components/PhotoCleanupScreen.swift,
+				View/Components/StatusBanner.swift,
+				View/Components/Surface.swift,
+			);
+			target = FAC1EA012FF0C1EA00C1EA00 /* VeilixClean */;
+		};
+		FAC1EA0B2FF0C1EA00C1EA00 /* Exceptions for "VeilixClean" folder in "VeilixClean" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = FAC1EA012FF0C1EA00C1EA00 /* VeilixClean */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -114,6 +159,7 @@
 			exceptions = (
 				FA2B80352FB8BE0D00E2E43D /* Exceptions for "Veilix" folder in "Veilix" target */,
 				FABD1BED2FB8B499004F9A59 /* Exceptions for "Veilix" folder in "VeilixShare" target */,
+				FAC1EA0A2FF0C1EA00C1EA00 /* Exceptions for "Veilix" folder in "VeilixClean" target */,
 			);
 			path = Veilix;
 			sourceTree = "<group>";
@@ -129,6 +175,14 @@
 				FABD1BEE2FB8B499004F9A59 /* Exceptions for "VeilixShare" folder in "VeilixShare" target */,
 			);
 			path = VeilixShare;
+			sourceTree = "<group>";
+		};
+		FAC1EA032FF0C1EA00C1EA00 /* VeilixClean */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				FAC1EA0B2FF0C1EA00C1EA00 /* Exceptions for "VeilixClean" folder in "VeilixClean" target */,
+			);
+			path = VeilixClean;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -155,6 +209,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FAC1EA052FF0C1EA00C1EA00 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -164,6 +225,7 @@
 				FABD1BB52FB8B498004F9A59 /* Veilix */,
 				FABD1BD32FB8B499004F9A59 /* VeilixTests */,
 				FABD1BE32FB8B499004F9A59 /* VeilixShare */,
+				FAC1EA032FF0C1EA00C1EA00 /* VeilixClean */,
 				FABD1BB42FB8B498004F9A59 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -174,6 +236,7 @@
 				FABD1BB32FB8B498004F9A59 /* Veilix.app */,
 				FABD1BD22FB8B499004F9A59 /* VeilixTests.xctest */,
 				FABD1BE22FB8B499004F9A59 /* VeilixShare.appex */,
+				FAC1EA022FF0C1EA00C1EA00 /* VeilixClean.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -194,6 +257,7 @@
 			);
 			dependencies = (
 				FABD1BE72FB8B499004F9A59 /* PBXTargetDependency */,
+				FAC1EA072FF0C1EA00C1EA00 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				FABD1BB52FB8B498004F9A59 /* Veilix */,
@@ -250,6 +314,28 @@
 			productReference = FABD1BE22FB8B499004F9A59 /* VeilixShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		FAC1EA012FF0C1EA00C1EA00 /* VeilixClean */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FAC1EA0E2FF0C1EA00C1EA00 /* Build configuration list for PBXNativeTarget "VeilixClean" */;
+			buildPhases = (
+				FAC1EA042FF0C1EA00C1EA00 /* Sources */,
+				FAC1EA052FF0C1EA00C1EA00 /* Frameworks */,
+				FAC1EA062FF0C1EA00C1EA00 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				FAC1EA032FF0C1EA00C1EA00 /* VeilixClean */,
+			);
+			name = VeilixClean;
+			packageProductDependencies = (
+			);
+			productName = VeilixClean;
+			productReference = FAC1EA022FF0C1EA00C1EA00 /* VeilixClean.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -269,6 +355,9 @@
 					};
 					FABD1BE02FB8B499004F9A59 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					FAC1EA012FF0C1EA00C1EA00 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -293,6 +382,7 @@
 				FABD1BB22FB8B498004F9A59 /* Veilix */,
 				FABD1BD02FB8B499004F9A59 /* VeilixTests */,
 				FABD1BE02FB8B499004F9A59 /* VeilixShare */,
+				FAC1EA012FF0C1EA00C1EA00 /* VeilixClean */,
 			);
 		};
 /* End PBXProject section */
@@ -313,6 +403,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		FABD1BE62FB8B499004F9A59 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAC1EA062FF0C1EA00C1EA00 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -343,6 +440,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FAC1EA042FF0C1EA00C1EA00 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -355,6 +459,11 @@
 			isa = PBXTargetDependency;
 			target = FABD1BE02FB8B499004F9A59 /* VeilixShare */;
 			targetProxy = FABD1BE12FB8B499004F9A59 /* PBXContainerItemProxy */;
+		};
+		FAC1EA072FF0C1EA00C1EA00 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FAC1EA012FF0C1EA00C1EA00 /* VeilixClean */;
+			targetProxy = FAC1EA082FF0C1EA00C1EA00 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -495,7 +604,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Veilix records a voice note that you hide inside a picture. The recording stays on your device until you send it.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves an image extracted from a picture to Photos when you ask it to.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves an image to Photos when you ask it to: one extracted from a picture, or a clean copy of a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -534,7 +643,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Veilix records a voice note that you hide inside a picture. The recording stays on your device until you send it.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves an image extracted from a picture to Photos when you ask it to.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves an image to Photos when you ask it to: one extracted from a picture, or a clean copy of a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -654,6 +763,68 @@
 			};
 			name = Release;
 		};
+		FAC1EA0C2FF0C1EA00C1EA00 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = GR7A3F4BM7;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VeilixClean/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Clean Photo";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves the clean copy of a photo to Photos when you ask it to.";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.7;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = cattivole.Veilix.Clean;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FAC1EA0D2FF0C1EA00C1EA00 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = GR7A3F4BM7;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VeilixClean/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Clean Photo";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Veilix saves the clean copy of a photo to Photos when you ask it to.";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.7;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = cattivole.Veilix.Clean;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -689,6 +860,15 @@
 			buildConfigurations = (
 				FABD1BE82FB8B499004F9A59 /* Debug */,
 				FABD1BE92FB8B499004F9A59 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FAC1EA0E2FF0C1EA00C1EA00 /* Build configuration list for PBXNativeTarget "VeilixClean" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAC1EA0C2FF0C1EA00C1EA00 /* Debug */,
+				FAC1EA0D2FF0C1EA00C1EA00 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
