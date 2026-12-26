@@ -32,6 +32,16 @@ nonisolated enum TempExportStore {
         return target
     }
 
+    /// Same as `write`, for a file that is already on disk.
+    static func copy(_ source: URL, fileName: String) throws -> URL {
+        let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let target = folder.appendingPathComponent(fileName)
+        try FileManager.default.copyItem(at: source, to: target)
+        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: target.path)
+        return target
+    }
+
     static func remove(_ url: URL) {
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }

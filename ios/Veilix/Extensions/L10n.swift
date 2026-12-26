@@ -236,6 +236,55 @@ nonisolated enum L10n {
         static let tooLarge = LocalizedStringResource("This image is too large to open here. Open it in the Veilix app instead.")
     }
 
+    // MARK: - Clean a photo
+
+    enum Clean {
+        static let title = LocalizedStringResource("Clean a photo")
+        static let cardSubtitle = LocalizedStringResource("Remove the location, date and camera before sending")
+        static let intro = LocalizedStringResource("A photo file can tell where and when it was taken and with what device. Veilix shows what it finds and makes a clean copy. The original stays as it is.")
+        static let found = LocalizedStringResource("Found in the file")
+        static let removed = LocalizedStringResource("Removed")
+        static let location = LocalizedStringResource("Where it was taken")
+        static let date = LocalizedStringResource("Date and time")
+        static let device = LocalizedStringResource("Camera and phone")
+        static let other = LocalizedStringResource("Other")
+        static let author = LocalizedStringResource("author")
+        static let caption = LocalizedStringResource("description")
+        static let software = LocalizedStringResource("software")
+        static let technical = LocalizedStringResource("technical data")
+        static let notFound = LocalizedStringResource("Not found")
+        static let present = LocalizedStringResource("Present")
+        static let noLocation = LocalizedStringResource("There is no location in the file. The system may have hidden it from Veilix.")
+        static let visibleStays = LocalizedStringResource("Only the hidden data of the file is removed. What can be seen in the photo stays.")
+        static let stegoWarning = LocalizedStringResource("If an image hides a Veilix message, don't clean it: saving it again can destroy the message, and Veilix can't tell that one is there.")
+        static let clean = LocalizedStringResource("Clean")
+        static let cleaning = LocalizedStringResource("Cleaning…")
+        static let done = LocalizedStringResource("Done. Veilix read the result again: no hidden data is left.")
+        static let reencoded = LocalizedStringResource("Some formats can't be cleaned without saving the picture again, so it was saved in high quality.")
+        static let lostHDR = LocalizedStringResource("The HDR effect was stored with the hidden data and is gone: the photo has ordinary brightness.")
+        static let share = LocalizedStringResource("Share")
+        static let saveCopy = LocalizedStringResource("Save a copy")
+        static let saved = LocalizedStringResource("The clean copy is in Photos. The original is unchanged.")
+        static let photosDenied = LocalizedStringResource("No permission to add to Photos. Allow it in Settings, or tap Share and save the copy to Files.")
+        static let saveFailed = LocalizedStringResource("Couldn't save the copy to Photos.")
+        static let failed = LocalizedStringResource("Couldn't clean this photo. The original is unchanged.")
+        static let tooLarge = LocalizedStringResource("The photo is too large to clean. The original is unchanged.")
+        static let tooLargeHere = LocalizedStringResource("The photo is too large to clean here. Open Veilix and choose it there.")
+        static let chooseOther = LocalizedStringResource("Choose other photos")
+
+        static func photoCount(_ n: Int) -> LocalizedStringResource {
+            LocalizedStringResource("Photos: \(n)")
+        }
+
+        static func countOfTotal(_ count: Int, _ total: Int) -> LocalizedStringResource {
+            LocalizedStringResource("In \(count) of \(total)")
+        }
+
+        static func failedCount(_ n: Int) -> LocalizedStringResource {
+            LocalizedStringResource("Not cleaned: \(n). The originals are unchanged.")
+        }
+    }
+
     // MARK: - Capacity indicator
 
     enum Capacity {

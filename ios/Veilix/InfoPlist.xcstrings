@@ -101,31 +101,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix saves an image extracted from a picture to Photos when you ask it to."
+            "value" : "Veilix saves an image to Photos when you ask it to: one extracted from a picture, or a clean copy of a photo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix は、画像から取り出した画像を、指示したときに「写真」に保存します。"
+            "value" : "Veilix は、指示したときに画像を「写真」に保存します。画像から取り出した画像や、写真のクリーンなコピーです。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix сохраняет в Фото изображение, извлечённое из картинки, когда вы просите об этом."
+            "value" : "Veilix сохраняет изображение в Фото, когда вы просите об этом: извлечённое из картинки или чистую копию фото."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix чува у Фотографијама слику извучену из друге слике када то затражите."
+            "value" : "Veilix чува слику у Фотографијама када то затражите: извучену из друге слике или чисту копију фотографије."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当你要求时，Veilix 会把从图片中提取出的图片保存到“照片”。"
+            "value" : "当你要求时，Veilix 会把图片保存到“照片”：从图片中提取出的图片，或照片的干净副本。"
           }
         }
       }

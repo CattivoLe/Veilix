@@ -66,6 +66,16 @@ nonisolated enum Icons {
     /// Note that a hidden photo loses its metadata.
     static let metadataRemoved = "location.slash"
 
+    /// "Clean a photo" and the rows of what was found in it.
+    static let cleanPhoto = "location.slash"
+    static let foundLocation = "mappin.and.ellipse"
+    static let foundDate = "calendar"
+    static let foundDevice = "camera"
+    static let foundOther = "text.below.photo"
+
+    /// Leads to another screen.
+    static let forward = "chevron.right"
+
     /// Reopens the compression sheet of an attached photo.
     static let editCompression = "slider.horizontal.3"
 

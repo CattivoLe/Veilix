@@ -41,6 +41,10 @@ struct MainView: View {
     /// Between the tap on Record and the sheet: Pro and permission checks.
     @State private var isOpeningVoice = false
 
+    // "Clean a photo": a screen of its own, unrelated to hiding messages.
+    @StateObject private var photoCleanup = PhotoCleanupModel(limits: .app)
+    @State private var showPhotoCleanup = false
+
     struct AttachedFile: Equatable {
         let name: String
         let data: Data
@@ -186,7 +190,7 @@ struct MainView: View {
             VStack(spacing: DS.Spacing.cardGap) {
                 VStack(spacing: DS.Spacing.s) {
                     ImagePickerMenu(
-                        displayedImage: encodedImage ?? selectedImage,
+                        displayedImage: displayedCarrier,
                         hasHiddenData: probe?.hasHiddenData == true,
                         onPickPhoto: { presentPicker(.photoLibrary) },
                         onTakePhoto: { presentPicker(.camera) },
@@ -198,6 +202,10 @@ struct MainView: View {
                         HiddenDataSummary(probe: probe)
                     }
                 }
+
+                // Offered up front on the empty screen; once there's a carrier,
+                // it moves out of the way of the message.
+                if displayedCarrier == nil { cleanPhotoCard }
 
                 // In decrypt mode (the image already carries hidden data) the
                 // embed-side UI is irrelevant — and showing it suggests
@@ -262,6 +270,8 @@ struct MainView: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
+
+                if displayedCarrier != nil { cleanPhotoCard }
             }
             .padding(.horizontal, DS.Spacing.screen)
             .padding(.vertical, DS.Spacing.m)
@@ -340,6 +350,11 @@ struct MainView: View {
                 onUnlocked: { showProSheet = false }
             )
         }
+        .sheet(isPresented: $showPhotoCleanup, onDismiss: photoCleanup.reset) {
+            PhotoCleanupScreen(model: photoCleanup) { showPhotoCleanup = false }
+                .presentationDragIndicator(.visible)
+                .dsSheetBackground()
+        }
         .fileImporter(
             isPresented: $showAttachmentImporter,
             allowedContentTypes: [.data],
@@ -399,6 +414,15 @@ struct MainView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 44)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    private var displayedCarrier: UIImage? { encodedImage ?? selectedImage }
+
+    private var cleanPhotoCard: some View {
+        CleanPhotoCard {
+            focusedField = nil
+            showPhotoCleanup = true
+        }
     }
 
     private func hintText(_ text: LocalizedStringResource) -> some View {
