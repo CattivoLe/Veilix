@@ -4,7 +4,7 @@
 
 - **New license.** The code stays public: you can read it, check it and build it
   for yourself. Copying it into other products, publishing changed versions and
-  selling it now need permission. Versions up to 2.0.1 stay under GPL-3.0.
+  selling it now need permission.
 - **Clean photo before sending.** A card on the main screen and a "Clean photo"
   entry in the share sheet show what a photo gives away (location, date,
   camera, author and the rest) and make a copy without it. Several photos can

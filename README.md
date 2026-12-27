@@ -227,6 +227,5 @@ public issue.
 yourself. Copying it into other products, publishing changed versions and
 selling it need written permission. This is not an open-source license.
 
-Everything published here before this license, versions 1.1 to 2.0.1 included,
-stays available under GPL-3.0. The libraries keep their own licenses, see
+The libraries keep their own licenses, see
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
