@@ -51,7 +51,8 @@ and forking. A fork made there gives no rights beyond this license.
 
 - Earlier versions. Everything published in this repository before this file
   replaced the GNU General Public License stays available under GPL-3.0,
-  including versions 1.1, 2.0 and 2.0.1.
+  including Android versions 1.1, 2.0 and 2.0.1. The iOS app was added to this
+  repository later, with its history, and was never under the GPL.
   This license covers what was added or changed after that.
 - Third-party components keep their own licenses, listed in
   THIRD_PARTY_LICENSES.md.

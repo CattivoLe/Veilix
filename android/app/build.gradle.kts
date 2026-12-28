@@ -65,7 +65,7 @@ android {
     }
     // Test vectors live at the repository root and are shared with other
     // implementations of the format (see docs/FORMAT.md).
-    sourceSets.getByName("test").resources.srcDir(rootProject.file("test-vectors"))
+    sourceSets.getByName("test").resources.srcDir(rootProject.file("../test-vectors"))
     // The same sample photos for tests on a device, where real decoders are.
     sourceSets.getByName("androidTest").assets.srcDir("src/test/resources")
 

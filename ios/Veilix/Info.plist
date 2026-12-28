@@ -37,7 +37,7 @@
       Independent of this declaration, an annual mass-market
       self-classification report (EAR 740.17(b)(1), ECCN 5D992.c) is filed
       with BIS (crypt@bis.doc.gov) and NSA (enc@nsa.gov) as a
-      belt-and-suspenders measure. See Compliance/ in the repo.
+      belt-and-suspenders measure.
     -->
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>

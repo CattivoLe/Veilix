@@ -1,15 +1,14 @@
 *.iml
 .gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/android/.idea/caches
+/android/.idea/libraries
+/android/.idea/modules.xml
+/android/.idea/workspace.xml
+/android/.idea/navEditor.xml
+/android/.idea/assetWizardSettings.xml
 .DS_Store
-/build
-/captures
+/android/build
+/android/captures
 .externalNativeBuild
 .cxx
 local.properties
@@ -18,3 +17,18 @@ local.properties
 keystore.properties
 *.jks
 *.keystore
+
+# Xcode
+xcuserdata/
+DerivedData/
+/ios/build
+/ios/Config/Signing.local.xcconfig
+
+# Export paperwork and store materials live outside this public repository
+/ios/Compliance/
+/ios/store/
+
+# Local tool state
+.claude/worktrees/
+.claude/settings.local.json
+.kotlin/

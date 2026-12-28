@@ -1,5 +1,9 @@
 # Releasing
 
+This page is about Android. The iOS app is archived in Xcode and released in the
+App Store; its versions are tagged `ios-v<version>`, so they never start the
+Android release.
+
 Releases are built by [`.github/workflows/release.yml`](.github/workflows/release.yml)
 when a `v*` tag is pushed.
 
@@ -30,7 +34,7 @@ when a `v*` tag is pushed.
 
 ## Each release
 
-1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+1. Raise `versionCode` and `versionName` in `android/app/build.gradle.kts`.
 2. Add a `## <versionName>` section to `CHANGELOG.md`. It becomes the release
    notes.
 3. Commit, then tag and push:
@@ -45,5 +49,5 @@ checks the signature and publishes the APK with its SHA-256.
 
 ## Local release build
 
-Create an untracked `keystore.properties` in the project root, as shown in the
-README, and run `./gradlew assembleRelease`.
+Create an untracked `keystore.properties` in `android/`, as shown in the README,
+and run `./gradlew assembleRelease` there.

@@ -1,0 +1,7 @@
+// Signing settings, kept out of the project file so the project builds for
+// anyone. Copy Signing.local.xcconfig.example to Signing.local.xcconfig
+// (git-ignored) and fill in your own team.
+
+DEVELOPMENT_TEAM =
+
+#include? "Signing.local.xcconfig"

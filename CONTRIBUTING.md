@@ -8,13 +8,16 @@ something, describe it in an issue.
 
 Rules for changes to this repository:
 
-- Run `./gradlew testDebugUnitTest` before merging.
-- Keep `core/` free of Android UI code. It's the part that shares the format
-  with the iOS app.
+- Run the tests of the app you changed before merging: `./gradlew
+  testDebugUnitTest` in `android/`, the `Veilix` scheme in Xcode for `ios/`. CI
+  runs only the Android ones.
+- Keep `core/` in the Android app free of UI code. It's the part that shares the
+  format with the iOS app.
 - **Format changes need three things together:** an update to
   [docs/FORMAT.md](docs/FORMAT.md), new files in [test-vectors](test-vectors)
-  with a row in the table at the end of FORMAT.md, and a version bump that
-  keeps old images readable. Images people already made must keep opening.
-- No network access, analytics or crash reporting. The app has no `INTERNET`
-  permission, and that won't change.
-- New UI strings go into `values/strings.xml` and into every translation.
+  (copied to `ios/VeilixTests/Fixtures`) with a row in the table at the end of
+  FORMAT.md, and a version bump that keeps old images readable. Images people already made must keep opening.
+- No network access, analytics or crash reporting. The Android app has no
+  `INTERNET` permission, and that won't change.
+- New UI strings go into every translation: `values*/strings.xml` on Android,
+  `Localizable.xcstrings` on iOS.

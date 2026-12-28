@@ -15,6 +15,7 @@
 <p align="center">
   <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/CattivoLe/Veilix?label=APK&color=4c1"></a>
   <a href="../../actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/CattivoLe/Veilix/ci.yml?branch=main&label=tests"></a>
+  <img alt="iOS 16.7+" src="https://img.shields.io/badge/iOS-16.7%2B-0a84ff">
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3ddc84">
   <a href="LICENSE"><img alt="Source-available" src="https://img.shields.io/badge/license-source--available-blue"></a>
 </p>
@@ -34,12 +35,19 @@ looks the same and opens anywhere, and with the password Veilix gets the data
 back out. A password-protected image carries no magic bytes, header or length
 field, so a program that doesn't have the password has nothing to recognise.
 
-The app has no `INTERNET` permission. Nothing leaves the phone unless you share
-it.
+This repository holds both apps: [`ios/`](ios) in SwiftUI and
+[`android/`](android) in Jetpack Compose.
+
+The Android app has no `INTERNET` permission, and the iOS app makes no network
+requests of its own. Nothing leaves the phone unless you share it.
 
 ## Download
 
-Get the APK from [**Releases**](../../releases/latest). It needs Android 10 or
+**iPhone and iPad:** [App Store](https://apps.apple.com/app/id6770262714), iOS
+16.7 or newer. The app is free; recording voice notes in it is a one-time
+purchase, listening to them is not.
+
+**Android:** get the APK from [**Releases**](../../releases/latest). It needs Android 10 or
 newer.
 
 Each release lists the SHA-256 of the APK. Every release is signed with the
@@ -81,7 +89,7 @@ To get updates automatically, add this repository to
 - **Has an open mode too.** Without a password Veilix writes a format with a
   visible marker that anyone with Veilix can read. Use it for things that aren't
   secret.
-- **Reads images from iOS.** A separate iOS app implements the same format, and
+- **Works across iPhone and Android.** Both apps implement the same format, and
   images go both ways.
 - Smaller things: images are named like camera shots (`IMG_1234.png`), the
   screen is hidden in recent apps, copied secrets clear from the clipboard after
@@ -90,6 +98,10 @@ To get updates automatically, add this repository to
   Chinese, with light and dark themes.
 
 ### Cleaning photos
+
+This part describes the Android app. The iOS app cleans photos the same way in
+outline, and the details may differ. In both it's in the code but not in a
+release yet.
 
 "Clean photo before sending" on the main screen, or "Clean photo" in the share
 sheet of any app, takes one or more photos and:
@@ -168,16 +180,18 @@ Veilix has not had an independent security audit.
 
 ## Building
 
-You need JDK 17 or newer and the Android SDK (Android Studio installs both).
+### Android
+
+You need JDK 17 to 21 and the Android SDK (Android Studio installs both).
 
 ```bash
+cd android
 ./gradlew testDebugUnitTest   # unit tests, including the iOS test vectors
 ./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew connectedDebugAndroidTest   # photo opening and cleaning, on a device or emulator
 ```
 
-A release build is signed when it finds `keystore.properties` in the project
-root:
+A release build is signed when it finds `keystore.properties` in `android/`:
 
 ```properties
 storeFile=veilix-release.jks
@@ -189,10 +203,17 @@ keyPassword=…
 Without the file the release APK is built unsigned. CI reads the same values
 from environment variables (see [RELEASING.md](RELEASING.md)).
 
+### iOS
+
+You need Xcode 26 or newer. The app has no dependencies and runs on iOS 16.7 or
+newer. Open `ios/Veilix.xcodeproj` and run the `Veilix` scheme in a simulator. To
+run it on a device, copy `ios/Config/Signing.local.xcconfig.example` to
+`Signing.local.xcconfig`, put your team there and change the bundle identifiers.
+
 ## Project layout
 
 ```
-app/src/main/java/cattivole/veilix/
+android/app/src/main/java/cattivole/veilix/
 ├── core/          format, crypto, steganography (no Android UI dependencies)
 │   ├── stego/         position streams, v4 writer and reader, capacity
 │   ├── crypto/        PBKDF2, HKDF, AEAD
@@ -201,7 +222,12 @@ app/src/main/java/cattivole/veilix/
 │   └── compression/
 ├── ui/            Jetpack Compose screens and view model
 └── data/          settings and lockout state
-docs/FORMAT.md     format specification
+ios/
+├── Veilix/        SwiftUI app; Service/ holds the format and crypto
+├── VeilixShare/   share extension that decrypts a picture
+├── VeilixClean/   share extension that cleans photos
+└── VeilixTests/
+docs/FORMAT.md     format specification, shared by both apps
 test-vectors/      images written by the iOS app, used by the unit tests
 ```
 

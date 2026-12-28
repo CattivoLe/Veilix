@@ -55,6 +55,7 @@
 		FABD1BD22FB8B499004F9A59 /* VeilixTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VeilixTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FABD1BE22FB8B499004F9A59 /* VeilixShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VeilixShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FAC1EA022FF0C1EA00C1EA00 /* VeilixClean.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VeilixClean.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAC1EA102FF0C1EA00C1EA00 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -226,6 +227,7 @@
 				FABD1BD32FB8B499004F9A59 /* VeilixTests */,
 				FABD1BE32FB8B499004F9A59 /* VeilixShare */,
 				FAC1EA032FF0C1EA00C1EA00 /* VeilixClean */,
+				FAC1EA112FF0C1EA00C1EA00 /* Config */,
 				FABD1BB42FB8B498004F9A59 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -239,6 +241,14 @@
 				FAC1EA022FF0C1EA00C1EA00 /* VeilixClean.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		FAC1EA112FF0C1EA00C1EA00 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				FAC1EA102FF0C1EA00C1EA00 /* Signing.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -470,6 +480,7 @@
 /* Begin XCBuildConfiguration section */
 		FABD1BBC2FB8B499004F9A59 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = FAC1EA102FF0C1EA00C1EA00 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -503,7 +514,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -534,6 +544,7 @@
 		};
 		FABD1BBD2FB8B499004F9A59 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = FAC1EA102FF0C1EA00C1EA00 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -567,7 +578,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -596,7 +606,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Veilix/Info.plist;
@@ -635,7 +644,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Veilix/Info.plist;
@@ -673,7 +681,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.7;
 				MARKETING_VERSION = 2.0.1;
@@ -692,7 +699,6 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.7;
 				MARKETING_VERSION = 2.0.1;
@@ -710,7 +716,6 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = VeilixShare/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Veilix;
@@ -739,7 +744,6 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = VeilixShare/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Veilix;
@@ -769,7 +773,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = VeilixClean/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Clean Photo";
@@ -800,7 +803,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = GR7A3F4BM7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = VeilixClean/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Clean Photo";

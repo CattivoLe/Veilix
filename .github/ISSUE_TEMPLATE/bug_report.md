@@ -18,7 +18,7 @@ labels: bug
 **Device and versions**
 
 - Veilix version:
-- Android version and phone model:
-- Where the image came from (camera, gallery, file, iOS app, messenger):
+- Android or iOS version and device model:
+- Where the image came from (camera, gallery, file, Veilix on the other platform, messenger):
 
 <!-- Don't attach images that contain real secrets. -->

@@ -9,8 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  android:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
     steps:
       - uses: actions/checkout@v7
 
@@ -31,5 +34,5 @@ jobs:
         if: always()
         with:
           name: test-reports
-          path: app/build/reports/tests/
+          path: android/app/build/reports/tests/
           if-no-files-found: ignore

@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v1.1 to build a signed APK and publish a GitHub release.
+# Push a tag like v1.1 to build a signed Android APK and publish a GitHub
+# release. iOS versions are tagged ios-v1.1, which this workflow ignores.
 on:
   push:
     tags: ["v*"]
@@ -23,7 +24,7 @@ jobs:
 
       - name: Check that the tag matches versionName
         run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $version"
             exit 1
@@ -41,6 +42,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
       - name: Test and build
+        working-directory: android
         env:
           VEILIX_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           VEILIX_KEYSTORE_PASSWORD: ${{ secrets.VEILIX_KEYSTORE_PASSWORD }}
@@ -50,7 +52,7 @@ jobs:
 
       - name: Verify signature and collect files
         run: |
-          apk=app/build/outputs/apk/release/app-release.apk
+          apk=android/app/build/outputs/apk/release/app-release.apk
           test -f "$apk" || { echo "::error::Signed APK not found"; exit 1; }
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs "$apk" | tee signing.txt

@@ -1,11 +1,15 @@
 # Veilix image format
 
-This describes what a decoder on any platform must do. The Android
-implementation is in
-[`app/src/main/java/cattivole/veilix/core`](../app/src/main/java/cattivole/veilix/core)
-(start with `stego/StealthFormat.kt`), and [`test-vectors/`](../test-vectors)
-holds images written by the separate iOS implementation (see the end of this
-document). Both apps read each other's output.
+This describes what a decoder on any platform must do. There are two
+implementations, and each app reads the other's output:
+
+- iOS: [`ios/Veilix/Service`](../ios/Veilix/Service), start with
+  `StealthFormat.swift`;
+- Android: [`android/app/src/main/java/cattivole/veilix/core`](../android/app/src/main/java/cattivole/veilix/core),
+  start with `stego/StealthFormat.kt`.
+
+[`test-vectors/`](../test-vectors) holds images to check a decoder against (see
+the end of this document).
 
 ## Carrier
 
@@ -189,7 +193,8 @@ envelope above.
 ## Test vectors
 
 [`test-vectors/`](../test-vectors). All were written by the iOS app, and the
-Android unit tests run against every one of them. Android can't yet decompress
+unit tests of both apps run against them. The iOS tests keep a copy in
+[`ios/VeilixTests/Fixtures`](../ios/VeilixTests/Fixtures). Android can't yet decompress
 LZFSE or LZMA, so for `v3-aes.png` and `v3-chacha.png` the tests only check that
 it reports the compression as unsupported.
 

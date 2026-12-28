@@ -1,17 +1,19 @@
 # Third-party components
 
-Veilix's own code is under the [Veilix License](LICENSE). The app is built with
-the libraries below, and each of them keeps its own license.
+Veilix's own code is under the [Veilix License](LICENSE). The iOS app uses only
+Apple's system frameworks. The Android app is built with the libraries below, and
+each of them keeps its own license.
 
 | Component | Version | License | Copyright |
 |-----------|---------|---------|-----------|
-| [AndroidX](https://developer.android.com/jetpack/androidx) (Compose, Material 3, Material Icons Extended, Activity, Lifecycle, Core and what they bring in) | see [`gradle/libs.versions.toml`](gradle/libs.versions.toml) | Apache-2.0 | The Android Open Source Project |
+| [AndroidX](https://developer.android.com/jetpack/androidx) (Compose, Material 3, Material Icons Extended, Activity, Lifecycle, Core and what they bring in) | see [`libs.versions.toml`](android/gradle/libs.versions.toml) | Apache-2.0 | The Android Open Source Project |
 | [Kotlin](https://kotlinlang.org) standard library | 2.0.21 | Apache-2.0 | JetBrains s.r.o. and Kotlin Programming Language contributors |
 | [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) | 1.9.0 | Apache-2.0 | JetBrains s.r.o. and contributors |
 | [JetBrains annotations](https://github.com/JetBrains/java-annotations), [Guava ListenableFuture](https://github.com/google/guava) | brought in by the above | Apache-2.0 | JetBrains s.r.o.; The Guava Authors |
-| Gradle wrapper (builds only, not in the app) | in `gradle/wrapper/` | Apache-2.0 | The original authors |
+| Gradle wrapper (builds only, not in the app) | in `android/gradle/wrapper/` | Apache-2.0 | The original authors |
 
-The cryptography is the phone's own (`javax.crypto`).
+The cryptography is the phone's own (`javax.crypto` on Android, CryptoKit and
+CommonCrypto on iOS).
 
 ## Apache License 2.0
 
