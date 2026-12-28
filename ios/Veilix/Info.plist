@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+      Register Veilix as a Viewer for any image type. This makes "Open in
+      Veilix" / "Copy to Veilix" appear in the system share sheet of Photos,
+      Mail, Files, Messages, AirDrop receipts, etc.
+
+      • LSHandlerRank = Alternate — we don't try to claim default for images
+        (Photos stays the primary). We just appear in the long-press / share menu.
+      • CFBundleTypeRole = Viewer — we read the image, we don't modify the
+        original file in place.
+      • LSItemContentTypes = public.image — covers PNG/JPEG/HEIC/etc. via the
+        UTI hierarchy, with one entry.
+    -->
+    <!--
+      We don't modify the source file — we read it into our pixel buffer,
+      embed/decode, and produce a new image for export. So no need (and no
+      desire) to claim in-place editing. iOS will hand us a copy.
+    -->
+    <!--
+      Export compliance declaration.
+
+      Veilix only uses encryption that the operating system itself
+      supplies — AES-256-GCM, ChaCha20-Poly1305, HMAC-SHA256, HKDF-SHA256
+      via Apple CryptoKit, and PBKDF2 via Apple CommonCrypto. Images from
+      earlier versions are opened with an application-level PBKDF2 loop on
+      top of CryptoKit's HMAC primitive; it is a key derivation utility, not
+      an additional encryption algorithm.
+
+      Under Apple's published guidance, an app that uses only encryption
+      provided by Apple's OS may declare itself exempt from compliance
+      documentation. Setting this key to NO tells App Store Connect to
+      stop asking the export-compliance question on each submission.
+
+      Independent of this declaration, an annual mass-market
+      self-classification report (EAR 740.17(b)(1), ECCN 5D992.c) is filed
+      with BIS (crypt@bis.doc.gov) and NSA (enc@nsa.gov) as a
+      belt-and-suspenders measure. See Compliance/ in the repo.
+    -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <false/>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Image</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.image</string>
+            </array>
+        </dict>
+        <!-- A PNG sent through a messenger inside a ZIP, to survive the trip. -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>ZIP archive</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.zip-archive</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
