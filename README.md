@@ -100,7 +100,7 @@ To get updates automatically, add this repository to
 
 ### Contacts
 
-In the code but not in a release yet.
+Both phones need Veilix 2.2 or newer.
 
 Meet once, let each phone scan the code on the other, compare the 12 digits both
 show, and save the contact. From then on you pick a contact instead of typing a
@@ -127,8 +127,7 @@ that there is anything in it.
 ### Cleaning photos
 
 This part describes the Android app. The iOS app cleans photos the same way in
-outline, and the details may differ. In both it's in the code but not in a
-release yet.
+outline, and the details may differ.
 
 "Clean photo before sending" on the main screen, or "Clean photo" in the share
 sheet of any app, takes one or more photos and:
