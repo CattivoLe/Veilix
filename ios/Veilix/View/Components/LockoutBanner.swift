@@ -5,7 +5,7 @@
 //  Live countdown shown while the user is in decode lock-out. Uses
 //  TimelineView to redraw every second without spawning Timers manually. When
 //  the deadline passes, calls `onExpire` so the parent can clear persistent
-//  state (we keep the lock in @AppStorage so closing the app doesn't reset it).
+//  state (we keep the lock on disk so closing the app doesn't reset it).
 //
 
 import SwiftUI

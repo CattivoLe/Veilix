@@ -85,6 +85,10 @@ nonisolated enum Icons {
     /// Clears a field or a result.
     static let clear = "xmark.circle.fill"
 
+    /// Contacts: a person in the list, and the actions for one.
+    static let contact = "person.crop.circle"
+    static let more = "ellipsis"
+
     /// Toolbar buttons of a sheet: dismiss and confirm.
     static let close = "xmark"
     static let confirm = "checkmark"

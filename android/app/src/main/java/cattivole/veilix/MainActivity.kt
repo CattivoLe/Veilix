@@ -13,8 +13,8 @@ import androidx.activity.viewModels
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import cattivole.veilix.ui.MainScreen
 import cattivole.veilix.ui.MainViewModel
+import cattivole.veilix.ui.VeilixApp
 import cattivole.veilix.ui.theme.VeilixTheme
 
 class MainActivity : ComponentActivity() {
@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIncomingIntent(intent)
         setContent {
             VeilixTheme {
-                MainScreen(vm = vm)
+                VeilixApp(vm = vm)
             }
         }
     }

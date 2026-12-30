@@ -84,6 +84,7 @@ To get updates automatically, add this repository to
   Veilix can wrap the PNG in a ZIP, which messengers deliver untouched. Veilix
   opens the ZIP directly.
 - **Cleans photos before you send them.** See [below](#cleaning-photos).
+- **Can do without passwords.** See [Contacts](#contacts).
 - **Checks every export.** After writing the PNG, Veilix reads it back and
   compares every carrier bit before offering it to you.
 - **Has an open mode too.** Without a password Veilix writes a format with a
@@ -97,11 +98,36 @@ To get updates automatically, add this repository to
   interface is in English, Russian, Serbian, Japanese and Simplified
   Chinese, with light and dark themes.
 
+### Contacts
+
+Both phones need Veilix 2.2 or newer.
+
+Meet once, let each phone scan the code on the other, compare the 12 digits both
+show, and save the contact. From then on you pick a contact instead of typing a
+password, and the other person opens the picture with their face, finger or
+phone passcode. The key is long and random, so it can't be guessed the way a
+weak password can. A picture doesn't show that it was made for a contact, nor
+that there is anything in it.
+
+- The codes hold only public keys, so a photo of one gives nothing away.
+  Comparing the digits is what protects you from someone swapping the codes:
+  don't skip it.
+- Keys stay on the phone, behind its screen lock, and out of backups. A new
+  phone means a new exchange, and turning the screen lock off erases them.
+  Pictures from before can't be opened then.
+- If the other person doesn't have Veilix yet, **Invite to Veilix** shows a code
+  and a link to [veilixlab.com/get](https://veilixlab.com/get). Send it ahead of
+  time or in another chat: next to a picture it gives away that something is in
+  it.
+- **Protection from coercion** is optional. A contacts password is asked for
+  after the phone's own unlock. A separate wipe password, typed in its place or
+  in the password field when decrypting, erases all contacts and whatever is
+  open, and gets the ordinary answer. The app never shows whether one is set.
+
 ### Cleaning photos
 
 This part describes the Android app. The iOS app cleans photos the same way in
-outline, and the details may differ. In both it's in the code but not in a
-release yet.
+outline, and the details may differ.
 
 "Clean photo before sending" on the main screen, or "Clean photo" in the share
 sheet of any app, takes one or more photos and:
@@ -151,6 +177,9 @@ password ──PBKDF2 (600k)──► master ──HKDF──┬─► meta key 
 4. The body is compressed, encrypted with authentication, and bound to the salt
    and header as associated data.
 
+For a contact, `master` comes from the key you both hold instead of a password,
+and the rest is the same.
+
 The full byte-level description is in **[docs/FORMAT.md](docs/FORMAT.md)**, with
 [test vectors](test-vectors) you can check another implementation against.
 
@@ -166,6 +195,15 @@ Please read this before you rely on Veilix.
 - **A weak password.** Anyone can extract the salt and run an offline guessing
   attack. PBKDF2 slows that down but can't make a short password safe. The
   in-app lockout only applies inside Veilix.
+- **Whoever can unlock your phone can open your contacts**, unless you set a
+  contacts password. Keep what matters most under a password.
+- **The wipe password can't reach everything.** Pictures in the gallery and in
+  chats, saved files, the other person's phone and earlier copies of the phone's
+  memory stay as they are. This page describes the feature, so an empty contact
+  list may raise questions.
+- **Keys that leak later.** Whoever gets a contact's key out of a phone can read
+  the older pictures too. A future quantum computer could derive the key from
+  photos of both codes; pictures under a password are not affected.
 - **Recompression, resizing or editing.** Any lossy step destroys the payload.
   Send the PNG as a file or as a ZIP.
 - **A compromised phone.** Malware or anyone with access to your unlocked device
@@ -216,12 +254,12 @@ run it on a device, copy `ios/Config/Signing.local.xcconfig.example` to
 android/app/src/main/java/cattivole/veilix/
 ├── core/          format, crypto, steganography (no Android UI dependencies)
 │   ├── stego/         position streams, v4 writer and reader, capacity
-│   ├── crypto/        PBKDF2, HKDF, AEAD
+│   ├── crypto/        PBKDF2, HKDF, AEAD, key exchange
 │   ├── format/        envelope, v1–v3 header, ZIP transport
 │   ├── photo/         reading and removing photo metadata, one file per format
 │   └── compression/
 ├── ui/            Jetpack Compose screens and view model
-└── data/          settings and lockout state
+└── data/          settings, lockout state, contacts and the wipe password
 ios/
 ├── Veilix/        SwiftUI app; Service/ holds the format and crypto
 ├── VeilixShare/   share extension that decrypts a picture

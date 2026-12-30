@@ -2,8 +2,8 @@
 //  StealthFormat.swift
 //  Veilix
 //
-//  Format v4, used for everything protected by a password. Nothing in the image
-//  announces that a payload is there: no magic bytes, no readable header, and
+//  Format v4, used for everything protected by a password or a contact's key.
+//  Nothing in the image announces that a payload is there: no magic bytes, no readable header, and
 //  without the password the embedded bits can't be told apart from noise by
 //  reading them. Full specification: docs/FORMAT.md.
 //
@@ -16,7 +16,6 @@
 //
 
 import Foundation
-import CommonCrypto
 import CryptoKit
 
 nonisolated enum StealthFormat {
@@ -46,7 +45,7 @@ nonisolated enum StealthFormat {
         _ plaintext: Data,
         encryption: EncryptionAlgorithm,
         compression: CompressionAlgorithm,
-        password: String,
+        secret: StegoSecret,
         into pixels: inout [UInt8],
         rgbCount: Int
     ) throws {
@@ -57,7 +56,7 @@ nonisolated enum StealthFormat {
         }
 
         let salt = CryptoService.randomBytes(count: saltSize)
-        let keys = try deriveKeys(password: password, salt: salt)
+        let keys = try deriveKeys(secret: secret, salt: salt)
 
         var meta = Data([version, encryption.rawValue, compression.rawValue])
         let bodySize = UInt32(plaintext.count + tagSize)
@@ -107,7 +106,7 @@ nonisolated enum StealthFormat {
     static func extract(
         from pixels: [UInt8],
         rgbCount: Int,
-        password: String
+        secret: StegoSecret
     ) throws -> Extracted {
         guard fits(bodySize: 0, rgbCount: rgbCount) else {
             throw StegoError.wrongPasswordOrCorrupted
@@ -119,7 +118,7 @@ nonisolated enum StealthFormat {
             saltPositions.next()
         }
 
-        let keys = try deriveKeys(password: password, salt: salt)
+        let keys = try deriveKeys(secret: secret, salt: salt)
         var positions = KeystreamRNG(key: keys.positions)
 
         let sealedMeta = try read(sealedMetaSize, from: pixels, taken: &taken, range: rgbCount) {
@@ -161,6 +160,29 @@ nonisolated enum StealthFormat {
         return Extracted(encryption: encryption, compression: compression, plaintext: plaintext)
     }
 
+    /// Finds which of several contact keys opens the image. Only the sealed
+    /// meta is read for each, and in small sets: the full bookkeeping of taken
+    /// positions costs megabytes, and there may be hundreds of keys.
+    static func firstMatch(in pixels: [UInt8], rgbCount: Int, contactKeys: [Data]) -> Int? {
+        guard !contactKeys.isEmpty, fits(bodySize: 0, rgbCount: rgbCount) else { return nil }
+        var saltTaken = SmallPositionSet()
+        var saltPositions = SplitMix64(seed: saltPositionSeed)
+        let salt = read(saltSize, from: pixels, taken: &saltTaken, range: rgbCount) { saltPositions.next() }
+
+        return contactKeys.firstIndex { key in
+            guard let keys = try? deriveKeys(secret: .contact(key), salt: salt) else { return false }
+            var taken = saltTaken
+            var positions = KeystreamRNG(key: keys.positions, firstRead: 4096)
+            let sealed = try? read(sealedMetaSize, from: pixels, taken: &taken, range: rgbCount) {
+                try positions.next()
+            }
+            guard let sealed else { return false }
+            return (try? CryptoService.decrypt(
+                sealed, algorithm: .aesGCM, key: keys.meta, nonce: fixedNonce, authenticating: salt
+            )) != nil
+        }
+    }
+
     /// The bytes that would be the salt if the image holds a v4 payload. Any
     /// image has them, so this says nothing about whether one is there. Used
     /// only to tell images apart.
@@ -182,31 +204,33 @@ nonisolated enum StealthFormat {
     }
 
     static func deriveKeys(password: String, salt: Data) throws -> Keys {
-        // The same password can arrive as different bytes depending on the
-        // keyboard and platform ("й" as one code point or two).
-        let passwordBytes = Data(password.precomposedStringWithCanonicalMapping.utf8)
-        var master = [UInt8](repeating: 0, count: CryptoService.keySize)
-        let status = passwordBytes.withUnsafeBytes { passwordPointer in
-            salt.withUnsafeBytes { saltPointer in
-                CCKeyDerivationPBKDF(
-                    CCPBKDFAlgorithm(kCCPBKDF2),
-                    passwordPointer.bindMemory(to: CChar.self).baseAddress,
-                    passwordBytes.count,
-                    saltPointer.bindMemory(to: UInt8.self).baseAddress,
-                    salt.count,
-                    CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256),
-                    kdfRounds,
-                    &master,
-                    master.count
-                )
-            }
-        }
-        guard status == kCCSuccess else { throw StegoError.encryptionFailed }
+        try deriveKeys(secret: .password(password), salt: salt)
+    }
 
-        let masterKey = SymmetricKey(data: master)
+    static func deriveKeys(secret: StegoSecret, salt: Data) throws -> Keys {
+        let master: SymmetricKey
+        switch secret {
+        case .password(let password):
+            // The same password can arrive as different bytes depending on the
+            // keyboard and platform ("й" as one code point or two).
+            master = SymmetricKey(data: try CryptoService.pbkdf2(
+                password: Data(password.precomposedStringWithCanonicalMapping.utf8),
+                salt: salt,
+                rounds: kdfRounds,
+                count: CryptoService.keySize
+            ))
+        case .contact(let key):
+            // Already random, so there is nothing to slow down.
+            master = HKDF<SHA256>.deriveKey(
+                inputKeyMaterial: SymmetricKey(data: key),
+                salt: salt,
+                info: Data("veilix.v4.contact".utf8),
+                outputByteCount: CryptoService.keySize
+            )
+        }
         func expand(_ label: String) -> SymmetricKey {
             HKDF<SHA256>.deriveKey(
-                inputKeyMaterial: masterKey,
+                inputKeyMaterial: master,
                 salt: Data(),
                 info: Data(label.utf8),
                 outputByteCount: CryptoService.keySize
@@ -222,8 +246,8 @@ nonisolated enum StealthFormat {
     // MARK: - Bit plumbing
 
     @inline(__always)
-    private static func nextFreeOffset(
-        in taken: inout PositionSet,
+    private static func nextFreeOffset<Taken: TakenPositions>(
+        in taken: inout Taken,
         range: Int,
         using next: () throws -> UInt64
     ) rethrows -> Int {
@@ -234,10 +258,10 @@ nonisolated enum StealthFormat {
         return offset
     }
 
-    private static func read(
+    private static func read<Taken: TakenPositions>(
         _ byteCount: Int,
         from pixels: [UInt8],
-        taken: inout PositionSet,
+        taken: inout Taken,
         range: Int,
         using next: () throws -> UInt64
     ) rethrows -> Data {
@@ -306,6 +330,20 @@ nonisolated enum StealthFormat {
     }
 }
 
+/// Remembers which positions are in use; `insert` is false for a taken one.
+nonisolated protocol TakenPositions {
+    mutating func insert(_ position: Int) -> Bool
+}
+
+nonisolated extension PositionSet: TakenPositions { }
+
+/// For a few hundred positions out of millions.
+nonisolated struct SmallPositionSet: TakenPositions {
+    private var taken: Set<Int> = []
+
+    mutating func insert(_ position: Int) -> Bool { taken.insert(position).inserted }
+}
+
 /// Cryptographic source of carrier positions: AES-CTR keystream, produced by
 /// sealing zeros with AES-GCM from CryptoKit, read as big-endian 64-bit values.
 nonisolated struct KeystreamRNG {
@@ -316,8 +354,13 @@ nonisolated struct KeystreamRNG {
     private var buffer: [UInt8] = []
     private var position = 0
 
-    init(key: SymmetricKey) {
+    /// `firstRead` limits how much of the first chunk is prepared up front, for
+    /// a caller that needs only the beginning.
+    private let firstRead: Int
+
+    init(key: SymmetricKey, firstRead: Int = KeystreamRNG.chunkSize) {
         self.key = key
+        self.firstRead = min(firstRead, Self.chunkSize)
     }
 
     mutating func next() throws -> UInt64 {
@@ -333,15 +376,21 @@ nonisolated struct KeystreamRNG {
     }
 
     private mutating func refill() throws {
-        var nonce = Data(count: 4)
-        nonce.append(contentsOf: withUnsafeBytes(of: chunkIndex.bigEndian, Array.init))
-        let sealed = try AES.GCM.seal(
-            Data(count: Self.chunkSize),
-            using: key,
-            nonce: AES.GCM.Nonce(data: nonce)
-        )
-        buffer = Array(sealed.ciphertext)
+        if chunkIndex == 0 {
+            // The start of the same keystream, so growing it keeps the place.
+            buffer = try chunk(0, size: buffer.isEmpty ? firstRead : Self.chunkSize)
+            if buffer.count == Self.chunkSize { chunkIndex = 1 }
+            return
+        }
+        buffer = try chunk(chunkIndex, size: Self.chunkSize)
         position = 0
         chunkIndex += 1
+    }
+
+    private func chunk(_ index: UInt64, size: Int) throws -> [UInt8] {
+        var nonce = Data(count: 4)
+        nonce.append(contentsOf: withUnsafeBytes(of: index.bigEndian, Array.init))
+        let sealed = try AES.GCM.seal(Data(count: size), using: key, nonce: AES.GCM.Nonce(data: nonce))
+        return Array(sealed.ciphertext)
     }
 }

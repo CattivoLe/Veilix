@@ -8,6 +8,20 @@
 
 import SwiftUI
 
+private struct PrivacyCoveredKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// The share extension can't put a window over its host, so what it opens
+    /// full screen covers itself when this is set. The app uses
+    /// `privacyCovered(staysVisibleWhenInactive:)` instead.
+    var isPrivacyCovered: Bool {
+        get { self[PrivacyCoveredKey.self] }
+        set { self[PrivacyCoveredKey.self] = newValue }
+    }
+}
+
 struct PrivacyCover: View {
     var body: some View {
         ZStack {

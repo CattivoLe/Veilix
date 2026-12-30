@@ -80,7 +80,7 @@ private val CARRIER_FILE_TYPES = arrayOf("image/*", "application/zip", "applicat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(vm: MainViewModel = viewModel()) {
+fun MainScreen(vm: MainViewModel = viewModel(), onInvite: () -> Unit = {}) {
     val context = LocalContext.current
 
     // Photo Picker — no permission needed, runs out-of-process (Android's
@@ -202,9 +202,11 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
     val canEncode = vm.selectedBitmap != null &&
         (vm.attachedFile != null || vm.message.isNotEmpty()) &&
         !hasHiddenData
-    val decryptEnabled = !vm.isLoading &&
+    // The wait after wrong passwords is about guessing them; a contact's key
+    // can't be guessed.
+    val decryptEnabled = !vm.isLoading && !vm.contacts.isBusy &&
         !(vm.decodeNeedsPassword && vm.password.isEmpty()) &&
-        !vm.isDecodeLocked
+        (vm.usesContact || !vm.isDecodeLocked)
     val justEmbedded = vm.encodedBitmap != null
 
     // The dock holds the main action of the current state; the rest of the
@@ -325,6 +327,10 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                 val requiresPasswordFromProbe = vm.probe?.requiresPassword == true
                 if (vm.encryption.requiresPassword || requiresPasswordFromProbe) {
                     PasswordCard(
+                        usesContact = vm.usesContact,
+                        onUsesContactChange = if (vm.canChooseContact) vm::onClosesWithContactChange else null,
+                        contactName = vm.contacts.selected?.name,
+                        onChooseContact = { focusManager.clearFocus(); vm.contacts.showList() },
                         value = vm.password,
                         onValueChange = { vm.password = it },
                         forExtraction = requiresPasswordFromProbe,
@@ -347,7 +353,10 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
 
                 // Live lockout countdown — replaces the regular statusBanner
                 // while a decode lock is in effect.
-                if (vm.isDecodeLocked) {
+                val contactsNotice = vm.contacts.screenNotice?.takeIf { vm.usesContact }
+                if (contactsNotice != null) {
+                    StatusBannerView(StatusBanner(StatusBanner.Kind.Error, stringResource(contactsNotice)))
+                } else if (vm.isDecodeLocked && !vm.usesContact) {
                     LockoutBanner(
                         untilMs = vm.decodeLockedUntilMs,
                         onExpire = vm::onLockoutExpired
@@ -359,7 +368,8 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                 when (val payload = vm.extractedPayload) {
                     is Payload.Text -> ExtractedTextSection(
                         text = payload.text,
-                        onClear = vm::onClearExtracted
+                        onClear = vm::onClearExtracted,
+                        origin = vm.extractedOrigin
                     )
                     is Payload.File -> ExtractedFileSection(
                         name = payload.name,
@@ -367,7 +377,8 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                         onSave = vm::saveExtractedFileToDownloads,
                         onClear = vm::onClearExtracted,
                         preview = vm.extractedPreview,
-                        audioPlayer = vm.extractedPlayer
+                        audioPlayer = vm.extractedPlayer,
+                        origin = vm.extractedOrigin
                     )
                     null -> Unit
                 }
@@ -375,6 +386,12 @@ fun MainScreen(vm: MainViewModel = viewModel()) {
                 // Hints that belong to the dock's action stay in the content, just above it.
                 if (justEmbedded) {
                     Hint(stringResource(R.string.export_zip_hint))
+                    if (!vm.isEncodedForContact) {
+                        TertiaryActionButton(
+                            label = stringResource(R.string.invite_question),
+                            onClick = { focusManager.clearFocus(); onInvite() }
+                        )
+                    }
                     if (vm.canDecode) {
                         TertiaryActionButton(
                             label = stringResource(R.string.action_decrypt),

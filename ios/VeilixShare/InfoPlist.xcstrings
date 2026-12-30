@@ -1,0 +1,41 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix checks that it is you before opening your contacts and the keys shared with them."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連絡先と共有した鍵を開く前に、Veilix がご本人であることを確認します。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix проверяет, что это вы, прежде чем открыть контакты и общие с ними ключи."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix проверава да сте то ви пре него што отвори контакте и кључеве које делите с њима."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在打开联系人及其共享密钥之前，Veilix 会确认是您本人。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

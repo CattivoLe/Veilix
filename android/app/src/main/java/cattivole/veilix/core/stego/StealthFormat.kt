@@ -7,15 +7,15 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Format v4, used for everything protected by a password. Nothing in the
- * image announces that a payload is there: no magic bytes, no readable
- * header, and without the password the embedded bits can't be told apart from
- * noise by reading them. Full specification: docs/FORMAT.md in the iOS repo.
+ * Format v4, used for everything protected by a password or a contact's key.
+ * Nothing in the image announces that a payload is there: no magic bytes, no
+ * readable header, and without the secret the embedded bits can't be told
+ * apart from noise by reading them. Full specification: docs/FORMAT.md in the iOS repo.
  *
  * ```
  * salt (16 B)        fixed public pseudo-random positions
- * sealed meta (23 B) password-derived positions, AES-256-GCM
- * body               password-derived positions, chosen AEAD
+ * sealed meta (23 B) secret-derived positions, AES-256-GCM
+ * body               secret-derived positions, chosen AEAD
  * ```
  *
  * Bits are written with LSB matching (±1) rather than LSB replacement, which
@@ -49,7 +49,7 @@ object StealthFormat {
         plaintext: ByteArray,
         encryption: EncryptionAlgorithm,
         compression: CompressionAlgorithm,
-        password: String,
+        secret: StegoSecret,
         pixels: ByteArray,
         rgbCount: Int
     ) {
@@ -59,7 +59,7 @@ object StealthFormat {
         if (!fits(plaintext.size + TAG_SIZE, rgbCount)) throw StegoError.MessageTooLarge
 
         val salt = CryptoService.randomBytes(SALT_SIZE)
-        val keys = deriveKeys(password, salt)
+        val keys = deriveKeys(secret, salt)
 
         val bodySize = plaintext.size + TAG_SIZE
         val meta = byteArrayOf(
@@ -104,37 +104,93 @@ object StealthFormat {
      * here — both end in [StegoError.WrongPasswordOrCorrupted]. That's the point.
      */
     fun extract(pixels: ByteArray, rgbCount: Int, password: String): Extracted {
-        if (!fits(0, rgbCount)) throw StegoError.WrongPasswordOrCorrupted
+        val reader = Reader(pixels, rgbCount)
+        val keys = deriveKeys(StegoSecret.Password(password), reader.salt)
+        val opened = reader.openMeta(keys) ?: throw StegoError.WrongPasswordOrCorrupted
+        return reader.readBody(opened)
+    }
 
-        val taken = PositionSet(rgbCount)
-        val saltPositions = SplitMix64(SALT_POSITION_SEED)
-        val salt = read(SALT_SIZE, pixels, taken, rgbCount) { saltPositions.next() }
+    class ContactMatch(
+        val contactIndex: Int,
+        val direction: ContactDirection,
+        val extracted: Extracted
+    )
 
-        val keys = deriveKeys(password, salt)
-        val positions = KeystreamRng(keys.positions)
-
-        val sealedMeta = read(SEALED_META_SIZE, pixels, taken, rgbCount) { positions.next() }
-        val meta = CryptoService.decrypt(
-            sealedMeta, EncryptionAlgorithm.AES_GCM, keys.meta, FIXED_NONCE, aad = salt
-        )
-        if (meta.size != META_SIZE) throw StegoError.WrongPasswordOrCorrupted
-        if (meta[0] != VERSION) throw StegoError.UnsupportedVersion(meta[0].toInt() and 0xFF)
-        val encryption = EncryptionAlgorithm.fromRaw(meta[1])
-            ?.takeIf { it.requiresPassword } ?: throw StegoError.UnsupportedAlgorithm
-        val compression = CompressionAlgorithm.fromRaw(meta[2]) ?: throw StegoError.UnsupportedAlgorithm
-
-        var bodySizeLong = 0L
-        for (i in 3..6) bodySizeLong = (bodySizeLong shl 8) or (meta[i].toLong() and 0xFF)
-        if (bodySizeLong > Int.MAX_VALUE || !fits(bodySizeLong.toInt(), rgbCount)) {
-            throw StegoError.WrongPasswordOrCorrupted
+    /**
+     * Tries every contact: the image doesn't say whose it is. The salt is read
+     * once, and for each key only the sealed meta, so a wrong contact costs
+     * next to nothing. The body is read once a tag has verified.
+     *
+     * No match and nothing in the image end in the same error, as above.
+     */
+    fun extractForContacts(pixels: ByteArray, rgbCount: Int, contacts: List<ContactKeys>): ContactMatch {
+        val reader = Reader(pixels, rgbCount)
+        contacts.forEachIndexed { index, contact ->
+            for (direction in ContactDirection.entries) {
+                val key = when (direction) {
+                    ContactDirection.FROM_CONTACT -> contact.receive
+                    ContactDirection.TO_CONTACT -> contact.send
+                }
+                val keys = deriveKeys(StegoSecret.ContactKey(key), reader.salt)
+                val opened = reader.openMeta(keys) ?: continue
+                return ContactMatch(index, direction, reader.readBody(opened))
+            }
         }
-        val bodySize = bodySizeLong.toInt()
+        throw StegoError.WrongPasswordOrCorrupted
+    }
 
-        val body = read(bodySize, pixels, taken, rgbCount) { positions.next() }
-        val plaintext = CryptoService.decrypt(
-            body, encryption, keys.body, FIXED_NONCE, aad = salt + meta
-        )
-        return Extracted(encryption, compression, plaintext)
+    private class OpenedMeta(val meta: ByteArray, val keys: Keys, val positions: KeystreamRng)
+
+    /** Reads one image, with the salt and the positions it takes found once. */
+    private class Reader(private val pixels: ByteArray, private val rgbCount: Int) {
+        private val taken: PositionSet
+        val salt: ByteArray
+
+        init {
+            if (!fits(0, rgbCount)) throw StegoError.WrongPasswordOrCorrupted
+            taken = PositionSet(rgbCount)
+            val saltPositions = SplitMix64(SALT_POSITION_SEED)
+            salt = read(SALT_SIZE, pixels, taken, rgbCount) { saltPositions.next() }
+        }
+
+        /** Null if the tag doesn't verify; the reader can then try other keys. */
+        fun openMeta(keys: Keys): OpenedMeta? {
+            val positions = KeystreamRng(keys.positions)
+            val used = IntArray(SEALED_META_SIZE * 8)
+            var count = 0
+            val sealedMeta = read(SEALED_META_SIZE, pixels, taken, rgbCount, onTaken = { used[count++] = it }) {
+                positions.next()
+            }
+            val meta = try {
+                CryptoService.decrypt(sealedMeta, EncryptionAlgorithm.AES_GCM, keys.meta, FIXED_NONCE, aad = salt)
+            } catch (_: StegoError.WrongPasswordOrCorrupted) {
+                // Only the salt's positions stay taken for the next key.
+                for (position in used) taken.remove(position)
+                return null
+            }
+            return OpenedMeta(meta, keys, positions)
+        }
+
+        fun readBody(opened: OpenedMeta): Extracted {
+            val meta = opened.meta
+            if (meta.size != META_SIZE) throw StegoError.WrongPasswordOrCorrupted
+            if (meta[0] != VERSION) throw StegoError.UnsupportedVersion(meta[0].toInt() and 0xFF)
+            val encryption = EncryptionAlgorithm.fromRaw(meta[1])
+                ?.takeIf { it.requiresPassword } ?: throw StegoError.UnsupportedAlgorithm
+            val compression = CompressionAlgorithm.fromRaw(meta[2]) ?: throw StegoError.UnsupportedAlgorithm
+
+            var bodySizeLong = 0L
+            for (i in 3..6) bodySizeLong = (bodySizeLong shl 8) or (meta[i].toLong() and 0xFF)
+            if (bodySizeLong > Int.MAX_VALUE || !fits(bodySizeLong.toInt(), rgbCount)) {
+                throw StegoError.WrongPasswordOrCorrupted
+            }
+
+            val body = read(bodySizeLong.toInt(), pixels, taken, rgbCount) { opened.positions.next() }
+            val plaintext = CryptoService.decrypt(
+                body, encryption, opened.keys.body, FIXED_NONCE, aad = salt + meta
+            )
+            return Extracted(encryption, compression, plaintext)
+        }
     }
 
     /**
@@ -151,27 +207,42 @@ object StealthFormat {
 
     // ─── Keys ─────────────────────────────────────────────────────────────
 
-    class Keys(val meta: ByteArray, val body: ByteArray, val positions: ByteArray)
+    /** The body key is derived only when a body is actually read or written. */
+    class Keys(master: ByteArray) {
+        val meta: ByteArray = expand(master, "veilix.v4.meta")
+        val positions: ByteArray = expand(master, "veilix.v4.positions")
+        val body: ByteArray by lazy(LazyThreadSafetyMode.NONE) { expand(master, "veilix.v4.body") }
 
-    fun deriveKeys(password: String, salt: ByteArray): Keys {
-        // The same password can arrive as different bytes depending on the
-        // keyboard and platform ("й" as one code point or two).
-        val passwordBytes = Normalizer.normalize(password, Normalizer.Form.NFC)
-            .toByteArray(Charsets.UTF_8)
-        if (passwordBytes.isEmpty()) throw StegoError.PasswordRequired
-        val master = pbkdf2Sha256(passwordBytes, salt, KDF_ROUNDS)
-        fun expand(label: String) = CryptoService.hkdfSha256(
+        private fun expand(master: ByteArray, label: String) = CryptoService.hkdfSha256(
             ikm = master,
             salt = ByteArray(0),
             info = label.toByteArray(Charsets.UTF_8),
             outputLen = CryptoService.KEY_SIZE
         )
-        return Keys(
-            meta = expand("veilix.v4.meta"),
-            body = expand("veilix.v4.body"),
-            positions = expand("veilix.v4.positions")
+    }
+
+    fun deriveKeys(secret: StegoSecret, salt: ByteArray): Keys = Keys(deriveMaster(secret, salt))
+
+    internal fun deriveMaster(secret: StegoSecret, salt: ByteArray): ByteArray = when (secret) {
+        is StegoSecret.Password -> {
+            val password = passwordBytes(secret.text)
+            if (password.isEmpty()) throw StegoError.PasswordRequired
+            pbkdf2Sha256(password, salt, KDF_ROUNDS)
+        }
+        is StegoSecret.ContactKey -> CryptoService.hkdfSha256(
+            ikm = secret.key,
+            salt = salt,
+            info = "veilix.v4.contact".toByteArray(Charsets.UTF_8),
+            outputLen = CryptoService.KEY_SIZE
         )
     }
+
+    /**
+     * The same password can arrive as different bytes depending on the
+     * keyboard and platform ("й" as one code point or two).
+     */
+    internal fun passwordBytes(password: String): ByteArray =
+        Normalizer.normalize(password, Normalizer.Form.NFC).toByteArray(Charsets.UTF_8)
 
     /**
      * PBKDF2-HMAC-SHA256 with a single 32-byte block, on the platform `Mac`
@@ -208,6 +279,7 @@ object StealthFormat {
         pixels: ByteArray,
         taken: PositionSet,
         range: Int,
+        onTaken: (Int) -> Unit = {},
         next: () -> Long
     ): ByteArray {
         val out = ByteArray(byteCount)
@@ -215,6 +287,7 @@ object StealthFormat {
             var byte = 0
             repeat(8) {
                 val offset = nextFreeOffset(taken, range, next)
+                onTaken(offset)
                 byte = (byte shl 1) or (pixels[byteIndexFor(offset)].toInt() and 1)
             }
             out[i] = byte.toByte()

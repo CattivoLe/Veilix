@@ -129,10 +129,16 @@ fun PasswordField(
 
 /**
  * "Password" card: the field with generator, eye and copy, and the strength
- * meter. In extract mode only the field (no generator, no meter).
+ * meter. In extract mode only the field (no generator, no meter). The switch
+ * at the top turns it into the choice of a contact.
  */
 @Composable
 fun PasswordCard(
+    usesContact: Boolean,
+    /** Null where only a password can work, so there's nothing to choose. */
+    onUsesContactChange: ((Boolean) -> Unit)?,
+    contactName: String?,
+    onChooseContact: () -> Unit,
     value: String,
     onValueChange: (String) -> Unit,
     forExtraction: Boolean,
@@ -142,7 +148,15 @@ fun PasswordCard(
     modifier: Modifier = Modifier
 ) {
     VeilixCard(modifier = modifier, spacing = Spacing.s) {
-        CardCaption(stringResource(R.string.field_password))
+        if (onUsesContactChange != null) {
+            SecretSwitch(usesContact, onUsesContactChange)
+        } else {
+            CardCaption(stringResource(R.string.field_password))
+        }
+        if (usesContact) {
+            ContactChoice(contactName, onChooseContact)
+            return@VeilixCard
+        }
         PasswordField(
             value = value,
             onValueChange = onValueChange,

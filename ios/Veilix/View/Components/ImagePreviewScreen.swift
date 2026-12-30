@@ -11,6 +11,8 @@ struct ImagePreviewScreen: View {
     let image: UIImage
     let onClose: () -> Void
 
+    @Environment(\.isPrivacyCovered) private var isPrivacyCovered
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Color.black.ignoresSafeArea()
@@ -29,6 +31,10 @@ struct ImagePreviewScreen: View {
                     .padding()
             }
             .accessibilityLabel(Text(L10n.Share.close))
+
+            if isPrivacyCovered {
+                PrivacyCover()
+            }
         }
         .preferredColorScheme(.dark)
     }

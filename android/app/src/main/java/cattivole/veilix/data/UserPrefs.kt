@@ -56,6 +56,30 @@ class UserPrefs(context: Context) {
         get() = sp.getBoolean(KEY_HAS_SEEN_ONBOARDING, false)
         set(value) { sp.edit().putBoolean(KEY_HAS_SEEN_ONBOARDING, value).apply() }
 
+    /** Wrong contacts passwords; see [ContactsAttempts]. */
+    val contactsAttempts: ContactsAttempts.Log = object : ContactsAttempts.Log {
+        override var failures: Int
+            get() = sp.getInt(KEY_CONTACTS_FAILURES, 0)
+            set(value) { sp.edit().putInt(KEY_CONTACTS_FAILURES, value).apply() }
+
+        override var lastFailureMs: Long
+            get() = sp.getLong(KEY_CONTACTS_LAST_FAILURE_MS, 0L)
+            set(value) { sp.edit().putLong(KEY_CONTACTS_LAST_FAILURE_MS, value).apply() }
+
+        override var lockedUntilMs: Long
+            get() = sp.getLong(KEY_CONTACTS_LOCKED_UNTIL_MS, 0L)
+            set(value) { sp.edit().putLong(KEY_CONTACTS_LOCKED_UNTIL_MS, value).apply() }
+
+        /** Written before returning, unlike the rest: a wipe relies on it. */
+        override fun clear() {
+            sp.edit()
+                .remove(KEY_CONTACTS_FAILURES)
+                .remove(KEY_CONTACTS_LAST_FAILURE_MS)
+                .remove(KEY_CONTACTS_LOCKED_UNTIL_MS)
+                .commit()
+        }
+    }
+
     companion object {
         private const val FILE = "veilix-prefs"
         private const val KEY_HIDE_EXPORT_WARNING   = "hideExportWarning"
@@ -67,5 +91,8 @@ class UserPrefs(context: Context) {
         private const val KEY_DECODE_LAST_FAILURE_MS  = "decodeLastFailureMs"
         private const val KEY_PHOTO_ATTACHMENT_MAX_EDGE = "photoAttachmentMaxEdge"
         private const val KEY_PHOTO_ATTACHMENT_QUALITY  = "photoAttachmentQuality"
+        private const val KEY_CONTACTS_FAILURES        = "contactsFailures"
+        private const val KEY_CONTACTS_LAST_FAILURE_MS = "contactsLastFailureMs"
+        private const val KEY_CONTACTS_LOCKED_UNTIL_MS = "contactsLockedUntilMs"
     }
 }

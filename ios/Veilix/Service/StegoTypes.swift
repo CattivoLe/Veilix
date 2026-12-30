@@ -89,12 +89,23 @@ nonisolated enum CompressionAlgorithm: UInt8, CaseIterable, Identifiable, Sendab
     }
 }
 
+/// What a hidden payload is locked with.
+nonisolated enum StegoSecret: Sendable {
+    case password(String)
+    /// A 32-byte key agreed with a contact.
+    case contact(Data)
+}
+
 nonisolated struct StegoOptions: Sendable {
     var encryption: EncryptionAlgorithm
     var compression: CompressionAlgorithm
     var password: String
     /// Long-edge pixel cap before embedding. nil = keep original resolution.
     var maxImageEdge: Int?
+    /// Locks the payload for a contact instead of with the password.
+    var contactKey: Data? = nil
+
+    var secret: StegoSecret { contactKey.map(StegoSecret.contact) ?? .password(password) }
 
     static let `default` = StegoOptions(
         encryption: .aesGCM,

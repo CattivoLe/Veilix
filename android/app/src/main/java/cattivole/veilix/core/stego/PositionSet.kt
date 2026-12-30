@@ -17,4 +17,10 @@ class PositionSet(count: Int) {
         words[word] = words[word] or mask
         return true
     }
+
+    /** Frees a position again, so a set can be reused after a failed attempt. */
+    fun remove(position: Int) {
+        val word = position ushr 6
+        words[word] = words[word] and (1L shl (position and 63)).inv()
+    }
 }

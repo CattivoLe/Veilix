@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Base64
 import android.webkit.MimeTypeMap
 import androidx.compose.runtime.getValue
@@ -15,11 +16,13 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cattivole.veilix.R
+import cattivole.veilix.core.AttemptDelay
 import cattivole.veilix.core.PasswordGenerator
 import cattivole.veilix.core.audio.VoiceNoteBudget
 import cattivole.veilix.core.bitmap.BitmapPixels
 import cattivole.veilix.core.bitmap.RgbaBuffer
 import cattivole.veilix.core.compression.CompressionService
+import cattivole.veilix.core.crypto.PairingSession
 import cattivole.veilix.core.format.AudioNoteCompactor
 import cattivole.veilix.core.format.AudioNoteFormat
 import cattivole.veilix.core.format.ImageSourceFormat
@@ -31,16 +34,25 @@ import cattivole.veilix.core.image.PhotoCompressionSettings
 import cattivole.veilix.core.image.PhotoFitSearch
 import cattivole.veilix.core.image.PreviewPolicy
 import cattivole.veilix.core.stego.CompressionAlgorithm
+import cattivole.veilix.core.stego.ContactDirection
 import cattivole.veilix.core.stego.EncryptionAlgorithm
 import cattivole.veilix.core.stego.ImageSizePolicy
 import cattivole.veilix.core.stego.StegoError
 import cattivole.veilix.core.stego.StegoOptions
+import cattivole.veilix.core.stego.StegoSecret
 import cattivole.veilix.core.stego.SteganographyService
 import cattivole.veilix.data.CleanedCopies
+import cattivole.veilix.data.ContactStore
+import cattivole.veilix.data.ContactsAttempts
+import cattivole.veilix.data.DirectoryFiles
+import cattivole.veilix.data.DuressGuard
+import cattivole.veilix.data.KeystoreOwnerKey
 import cattivole.veilix.data.PhotoExport
 import cattivole.veilix.data.UserPrefs
 import cattivole.veilix.ui.audio.AudioNotePlayer
 import cattivole.veilix.ui.audio.VoiceRecorder
+import cattivole.veilix.ui.contacts.ContactsModel
+import cattivole.veilix.ui.contacts.OwnerPrompt
 import cattivole.veilix.ui.image.CarrierDecoder
 import cattivole.veilix.ui.image.ImagePreviewDecoder
 import cattivole.veilix.ui.image.PhotoAttachmentCompressor
@@ -76,8 +88,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private set
     /** The exact PNG bytes checked after embedding — exported as is. */
     private var encodedPng: ByteArray? = null
+    /** The new image is for a contact, who has Veilix already. */
+    var isEncodedForContact by mutableStateOf(false)
+        private set
     var probe by mutableStateOf<SteganographyService.ProbeResult?>(null)
         private set
+
+    // ─── Contacts ─────────────────────────────────────────────────────
+    /** The system screen where the owner confirms who they are. */
+    val ownerPrompt = OwnerPrompt(application)
+    val contacts: ContactsModel
+    /** Chosen on the card: a password, or a key shared with a contact. */
+    var closesWithContact by mutableStateOf(false)
+        private set
+    /** An old image whose readable header says it takes a password. */
+    private var isPasswordImage by mutableStateOf(false)
 
     // ─── Form state ───────────────────────────────────────────────────
     var message by mutableStateOf("")
@@ -129,6 +154,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ─── Result + status ──────────────────────────────────────────────
     var extractedPayload by mutableStateOf<Payload?>(null)
         private set
+    /** "From: Masha" or "You → Masha" for a message a contact's key opened. */
+    var extractedOrigin by mutableStateOf<String?>(null)
+        private set
     /** Picture of an extracted file whose bytes are an image; decoded in the background. */
     var extractedPreview by mutableStateOf<Bitmap?>(null)
         private set
@@ -176,6 +204,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var backgroundedAtMs: Long? = null
 
     init {
+        val files = DirectoryFiles(File(application.noBackupFilesDir, "contacts"))
+        val store = ContactStore(files)
+        val attempts = ContactsAttempts(prefs.contactsAttempts)
+        val ownerKey = KeystoreOwnerKey(application, ownerPrompt::confirm)
+        val guard = DuressGuard(files, object : DuressGuard.Storage {
+            override fun deleteKey() = ownerKey.delete()
+            override fun deleteFiles() {
+                store.delete()
+                attempts.clear()
+                application.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+                VoiceRecorder.clearLeftovers(application)
+            }
+        })
+        // Before anything else: this may be the rest of an interrupted wipe.
+        guard.prepare()
+        contacts = ContactsModel(
+            scope = viewModelScope,
+            store = store,
+            ownerKey = ownerKey,
+            guard = guard,
+            attempts = attempts,
+            newSession = { PairingSession(clock = SystemClock::elapsedRealtime) },
+            clearOpenSecrets = { withContext(Dispatchers.Main.immediate) { eraseOpenSecrets(keepsPassword = false) } }
+        )
+
         // Nothing can be mid-share at launch, so whatever is here was orphaned
         // when the app was killed with a share sheet open.
         viewModelScope.launch(Dispatchers.IO) {
@@ -212,11 +265,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         get() = probe?.hasHiddenData == true || mayHoldProtectedData
 
     val decodeNeedsPassword: Boolean
-        get() = probe?.hasHiddenData != true || probe?.requiresPassword == true
+        get() = !usesContact && (probe?.hasHiddenData != true || probe?.requiresPassword == true)
+
+    /** An old marked image can only be opened with its password, so there's no choice. */
+    val canChooseContact: Boolean get() = !isPasswordImage
+
+    val usesContact: Boolean
+        get() = closesWithContact && canChooseContact && encryption.requiresPassword
 
     /** Text shown under Decrypt, or null. */
     fun decodeHint(): String? {
         if (!isIdleOnUnmarkedImage) return null
+        // The contact card says it already.
+        if (mayHoldProtectedData && usesContact) return null
         if (mayHoldProtectedData) return ctxStr(R.string.status_stealth_hint)
         return selectedFormat.lossyName?.let {
             getApplication<Application>().getString(R.string.status_cannot_carry_data, it)
@@ -239,6 +300,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.hideExportWarning = value
     }
 
+    fun onClosesWithContactChange(value: Boolean) {
+        closesWithContact = value
+        statusBanner = null
+        contacts.clearNotice()
+    }
+
     fun onClearStatus()    { statusBanner = null }
     fun onClearExtracted() { showExtracted(null) }
     fun onLockoutExpired() {
@@ -255,9 +322,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         onVoiceStop()
         voicePlayer.pause()
         extractedPlayer.pause()
+        // Unlike what's on this screen, contacts don't wait a minute.
+        contacts.onBackground()
     }
 
     fun onAppForegrounded() {
+        contacts.onForeground()
         val since = backgroundedAtMs
         backgroundedAtMs = null
         if (since != null && System.currentTimeMillis() - since >= SECRETS_CLEAR_DELAY_MS) clearSecrets()
@@ -270,16 +340,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             attachedFile != null || extractedPayload != null || photoSheet != null || voiceSheet != null
         if (!hadSecrets) return
         password = ""
+        isPasswordVisible = false
+        clearTypedAndOpened()
+        statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.status_secrets_cleared))
+    }
+
+    private fun clearTypedAndOpened() {
         confirmedPassword = null
         repeatedPassword = ""
-        isPasswordVisible = false
+        showPasswordConfirmation = false
         message = ""
         attachedFile = null
         closePhotoSheet()
         closeVoiceSheet()
         showExtracted(null)
-        statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.status_secrets_cleared))
         recomputeUsedBytes()
+    }
+
+    /**
+     * This screen's part of a wipe. It says nothing about it, and what it
+     * leaves alone is left on purpose: an ordinary mistake wouldn't change
+     * the picture, the status or the password being typed.
+     */
+    private fun eraseOpenSecrets(keepsPassword: Boolean) {
+        if (!keepsPassword) password = ""
+        clearTypedAndOpened()
+        SensitiveClipboard.clear(getApplication())
     }
 
     // ─── Intents from UI ──────────────────────────────────────────────
@@ -292,7 +378,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         encodedPng = null
         showExtracted(null)
         statusBanner = null
+        contacts.clearNotice()
         probe = null
+        isPasswordImage = false
 
         probeJob = viewModelScope.launch {
             startLoading(R.string.status_analyzing)
@@ -317,6 +405,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             stopLoading()
             probe = result
+            isPasswordImage = result.requiresPassword
 
             if (result.hasHiddenData && (result.encryption?.requiresPassword == true)) {
                 statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.status_enter_password))
@@ -677,6 +766,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onEmbedTapped() {
+        if (usesContact) {
+            contacts.clearNotice()
+            if (contacts.selected == null) {
+                statusBanner = StatusBanner(StatusBanner.Kind.Error, ctxStr(R.string.contact_required))
+            } else {
+                onEncode()
+            }
+            return
+        }
         val needsConfirmation = encryption.requiresPassword && password.isNotEmpty() &&
             !isPasswordVisible && password != confirmedPassword
         if (needsConfirmation) {
@@ -712,7 +810,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             statusBanner = StatusBanner(StatusBanner.Kind.Error, ctxStr(R.string.error_empty))
             return
         }
-        val options = StegoOptions(encryption, compression, password, maxImageEdge = null)
+        val secret = if (usesContact) {
+            // A copy: locking the contacts wipes the original.
+            val key = contacts.selected?.keys?.send?.copyOf() ?: return
+            StegoSecret.ContactKey(key)
+        } else {
+            StegoSecret.Password(password)
+        }
+        val options = StegoOptions(encryption, compression, secret, maxImageEdge = null)
 
         viewModelScope.launch {
             startLoading(R.string.status_embedding)
@@ -726,6 +831,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 encodedBitmap = bitmap
                 encodedPng = png
+                isEncodedForContact = secret !is StegoSecret.Password
                 message = ""
                 attachedFile = null
                 statusBanner = StatusBanner(StatusBanner.Kind.Success, ctxStr(R.string.status_done_embedded))
@@ -743,6 +849,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (t: Throwable) {
                 statusBanner = StatusBanner(StatusBanner.Kind.Error, t.message ?: ctxStr(R.string.error_decode))
             } finally {
+                (secret as? StegoSecret.ContactKey)?.key?.fill(0)
                 stopLoading()
             }
         }
@@ -770,6 +877,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onDecode() {
+        // An image without protection opens for anyone, so no keys are needed.
+        val isUnprotected = probe?.hasHiddenData == true && probe?.requiresPassword == false
+        if (usesContact && !isUnprotected) {
+            statusBanner = null
+            contacts.unlock(onOpen = ::decodeForContacts)
+            return
+        }
         if (isDecodeLocked) return     // UI also disables the button; defensive
         val src = encodedBitmap ?: selectedBitmap ?: return
 
@@ -777,22 +891,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             startLoading(R.string.status_extracting)
             showExtracted(null)
             try {
-                val decoded = withContext(Dispatchers.Default) {
-                    val rgba = BitmapPixels.toRgba(src)
-                    SteganographyService.decodeDetailed(rgba.pixels, rgba.width, rgba.height, password)
+                val typed = password
+                // Comes before everything else. Afterwards the image is read
+                // as usual, but with a password nobody has: the answer, its
+                // timing and the counter are then those of a mistake.
+                val wipe = if (typed.isEmpty()) null else contacts.wipeIfAsked(typed) {
+                    withContext(Dispatchers.Main.immediate) { eraseOpenSecrets(keepsPassword = true) }
                 }
-                showExtracted(decoded.payload)
-                statusBanner = null
+                val tried = if (wipe != null) PasswordGenerator.generate() else typed
+                val decoded = try {
+                    withContext(Dispatchers.Default) {
+                        val rgba = BitmapPixels.toRgba(src)
+                        SteganographyService.decodeDetailed(rgba.pixels, rgba.width, rgba.height, tried)
+                    }
+                } finally {
+                    wipe?.join()
+                }
                 resetDecodeFailures()
-                // A protected image is recognized only now: switch to reading
-                // it, as for an image whose marker was found on opening.
-                if (probe?.hasHiddenData != true) {
-                    probe = (probe ?: SteganographyService.ProbeResult(hasHiddenData = true)).copy(
-                        hasHiddenData = true,
-                        encryption = decoded.encryption,
-                        compression = decoded.compression
-                    )
-                }
+                onDecoded(decoded)
             } catch (_: StegoError.NoHiddenData) {
                 statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.error_no_hidden_data))
             } catch (_: StegoError.WrongPasswordOrCorrupted) {
@@ -808,6 +924,61 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } finally {
                 stopLoading()
             }
+        }
+    }
+
+    private fun decodeForContacts() {
+        val src = encodedBitmap ?: selectedBitmap ?: return
+        if (isLoading) return
+        viewModelScope.launch {
+            startLoading(R.string.status_extracting)
+            showExtracted(null)
+            try {
+                val reading = contacts.read {
+                    val rgba = BitmapPixels.toRgba(src)
+                    ContactsModel.ReadableImage(rgba.pixels, rgba.width, rgba.height)
+                }
+                onDecoded(reading.decoded)
+                extractedOrigin = when (reading.direction) {
+                    ContactDirection.FROM_CONTACT -> ctxStr(R.string.contact_from, reading.name)
+                    ContactDirection.TO_CONTACT -> ctxStr(R.string.contact_sent_to, reading.name)
+                    null -> null
+                }
+            } catch (_: StegoError.NoHiddenData) {
+                onNoContactMatched()
+            } catch (_: StegoError.WrongPasswordOrCorrupted) {
+                onNoContactMatched()
+            } catch (e: StegoError) {
+                statusBanner = StatusBanner(StatusBanner.Kind.Error, errorText(e))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                statusBanner = StatusBanner(StatusBanner.Kind.Error, t.message ?: ctxStr(R.string.error_decode))
+            } finally {
+                stopLoading()
+            }
+        }
+    }
+
+    /**
+     * Not counted as a mistake and not tied to the image: nothing was guessed,
+     * and the record would say that this picture was thought to hold something.
+     */
+    private fun onNoContactMatched() {
+        statusBanner = StatusBanner(StatusBanner.Kind.Info, ctxStr(R.string.contact_none_matched))
+    }
+
+    private fun onDecoded(decoded: SteganographyService.Decoded) {
+        showExtracted(decoded.payload)
+        statusBanner = null
+        // A protected image is recognized only now: switch to reading
+        // it, as for an image whose marker was found on opening.
+        if (probe?.hasHiddenData != true) {
+            probe = (probe ?: SteganographyService.ProbeResult(hasHiddenData = true)).copy(
+                hasHiddenData = true,
+                encryption = decoded.encryption,
+                compression = decoded.compression
+            )
         }
     }
 
@@ -941,6 +1112,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         previewJob?.cancel()
         previewJob = null
         extractedPreview = null
+        extractedOrigin = null
         extractedPlayer.release()
         extractedPayload = payload
         val file = payload as? Payload.File ?: return
@@ -973,7 +1145,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun forgetExpiredDecodeFailures() {
         val now = System.currentTimeMillis()
-        if (now - prefs.decodeLastFailureMs > DECODE_FAILURE_WINDOW_MS && prefs.decodeLockedUntilMs < now) {
+        if (now - prefs.decodeLastFailureMs > AttemptDelay.FORGET_AFTER_MS && prefs.decodeLockedUntilMs < now) {
             resetDecodeFailures()
         }
     }
@@ -988,14 +1160,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.decodeLastFailureMs = System.currentTimeMillis()
         val failures = prefs.decodeFailures + 1
         prefs.decodeFailures = failures
-        // 1st: 0s — 2nd: 0s — 3rd: 30s — 4th: 1m — 5th+: 10m
-        val delaySeconds = when (failures) {
-            1, 2 -> 0L
-            3    -> 30L
-            4    -> 60L
-            else -> 600L
-        }
-        val until = if (delaySeconds > 0) System.currentTimeMillis() + delaySeconds * 1000L else 0L
+        val delayMs = AttemptDelay.millisAfter(failures)
+        val until = if (delayMs > 0) System.currentTimeMillis() + delayMs else 0L
         prefs.decodeLockedUntilMs = until
         decodeLockedUntilMs = until
     }
@@ -1050,6 +1216,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun ctxStr(resId: Int): String =
         getApplication<Application>().getString(resId)
+
+    private fun ctxStr(resId: Int, argument: String?): String =
+        getApplication<Application>().getString(resId, argument)
 
     private fun errorText(e: StegoError): String = when (e) {
         StegoError.MessageTooLarge -> ctxStr(R.string.error_message_too_large)
@@ -1149,7 +1318,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         const val SECRETS_CLEAR_DELAY_MS = 60_000L
         /** Timer and level refresh while recording, 10 Hz. */
         const val VOICE_TICK_MS = 100L
-        const val DECODE_FAILURE_WINDOW_MS = 60 * 60 * 1000L
         /** Quiet time after a settings change before the photo is recompressed. */
         const val PHOTO_DEBOUNCE_MS = 250L
     }

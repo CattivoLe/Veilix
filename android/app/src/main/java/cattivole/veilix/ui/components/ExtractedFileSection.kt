@@ -58,7 +58,9 @@ fun ExtractedFileSection(
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
     preview: Bitmap? = null,
-    audioPlayer: AudioNotePlayer? = null
+    audioPlayer: AudioNotePlayer? = null,
+    /** Whose message it is, if a contact's key opened it. */
+    origin: String? = null
 ) {
     val context = LocalContext.current
     val colors = VeilixTheme.colors
@@ -66,6 +68,7 @@ fun ExtractedFileSection(
 
     VeilixCard(modifier = modifier, spacing = Spacing.m) {
         ResultHeader(onClear = onClear)
+        origin?.let { CardCaption(it) }
 
         if (preview != null) {
             Image(

@@ -38,7 +38,9 @@ import kotlinx.coroutines.delay
 fun ExtractedTextSection(
     text: String,
     onClear: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Whose message it is, if a contact's key opened it. */
+    origin: String? = null
 ) {
     var copied by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -58,6 +60,8 @@ fun ExtractedTextSection(
                 )
             }
         }
+
+        origin?.let { CardCaption(it) }
 
         SelectionContainer {
             Text(

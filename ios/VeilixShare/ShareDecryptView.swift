@@ -9,9 +9,18 @@ struct ShareDecryptView: View {
     let provider: NSItemProvider?
     let onClose: () -> Void
 
-    @StateObject private var model = ShareDecryptModel()
+    @StateObject private var model: ShareDecryptModel
+    @StateObject private var contacts: ContactStore
     @FocusState private var focus: FocusField?
     @State private var isPasswordVisible = false
+
+    init(provider: NSItemProvider?, onClose: @escaping () -> Void) {
+        self.provider = provider
+        self.onClose = onClose
+        let model = ShareDecryptModel()
+        _model = StateObject(wrappedValue: model)
+        _contacts = StateObject(wrappedValue: model.contacts)
+    }
 
     var body: some View {
         ZStack {
@@ -33,6 +42,7 @@ struct ShareDecryptView: View {
                 PrivacyCover()
             }
         }
+        .environment(\.isPrivacyCovered, !model.isHostActive)
         .onAppear { model.load(from: provider) }
         .onReceive(NotificationCenter.default.publisher(for: .NSExtensionHostWillResignActive)) { _ in
             model.hostWillResignActive()
@@ -126,24 +136,49 @@ struct ShareDecryptView: View {
         // password can tell.
         let needsPassword = !probe.hasHiddenData || probe.requiresPassword
 
+        let usesContact = needsPassword && !probe.hasMarker && model.secretMode == .contact
+
         if needsPassword {
-            PasswordCard(
-                password: $model.password,
-                isVisible: $isPasswordVisible,
-                focus: $focus,
-                isChoosingPassword: false
-            )
+            if probe.hasMarker {
+                PasswordCard(
+                    password: $model.password,
+                    isVisible: $isPasswordVisible,
+                    focus: $focus,
+                    isChoosingPassword: false
+                )
+            } else {
+                SecretCard(
+                    mode: $model.secretMode,
+                    password: $model.password,
+                    isPasswordVisible: $isPasswordVisible,
+                    focus: $focus,
+                    isChoosingPassword: false
+                )
+            }
         }
 
-        Button(L10n.Action.decrypt) {
-            focus = nil
-            Task { await model.decrypt() }
+        if usesContact, contacts.phase == .needsPassword {
+            ContactsPasswordPrompt(store: contacts) { _ in
+                Task { await model.decryptFromContact() }
+            }
+        } else {
+            Button(L10n.Action.decrypt) {
+                focus = nil
+                Task { usesContact ? await model.decryptFromContact() : await model.decrypt() }
+            }
+            .buttonStyle(PrimaryActionStyle())
+            .disabled(model.isWorking || (needsPassword && !usesContact && model.password.isEmpty))
         }
-        .buttonStyle(PrimaryActionStyle())
-        .disabled(model.isWorking || (needsPassword && model.password.isEmpty))
 
         if let banner = model.banner {
             StatusBannerView(banner: banner)
+        }
+
+        if model.payload != nil, let sender = model.payloadFrom {
+            Label { Text(sender) } icon: { Image(systemName: Icons.contact) }
+                .font(DS.Typography.cardTitle)
+                .foregroundStyle(DS.Palette.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
 
         switch model.payload {

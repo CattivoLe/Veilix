@@ -6,10 +6,12 @@ each of them keeps its own license.
 
 | Component | Version | License | Copyright |
 |-----------|---------|---------|-----------|
-| [AndroidX](https://developer.android.com/jetpack/androidx) (Compose, Material 3, Material Icons Extended, Activity, Lifecycle, Core and what they bring in) | see [`libs.versions.toml`](android/gradle/libs.versions.toml) | Apache-2.0 | The Android Open Source Project |
+| [AndroidX](https://developer.android.com/jetpack/androidx) (Compose, Material 3, Material Icons Extended, Activity, Lifecycle, Core, CameraX and what they bring in) | see [`libs.versions.toml`](android/gradle/libs.versions.toml) | Apache-2.0 | The Android Open Source Project |
 | [Kotlin](https://kotlinlang.org) standard library | 2.0.21 | Apache-2.0 | JetBrains s.r.o. and Kotlin Programming Language contributors |
 | [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) | 1.9.0 | Apache-2.0 | JetBrains s.r.o. and contributors |
-| [JetBrains annotations](https://github.com/JetBrains/java-annotations), [Guava ListenableFuture](https://github.com/google/guava) | brought in by the above | Apache-2.0 | JetBrains s.r.o.; The Guava Authors |
+| [JetBrains annotations](https://github.com/JetBrains/java-annotations), [Guava ListenableFuture](https://github.com/google/guava), [AutoValue](https://github.com/google/auto) annotations | brought in by the above | Apache-2.0 | JetBrains s.r.o.; The Guava Authors; Google LLC |
+| [libyuv](https://chromium.googlesource.com/libyuv/libyuv/) | compiled into CameraX | BSD-3-Clause | The LibYuv Project Authors |
+| [ZXing](https://github.com/zxing/zxing) core, for QR codes | 3.5.3 | Apache-2.0 | ZXing authors |
 | Gradle wrapper (builds only, not in the app) | in `android/gradle/wrapper/` | Apache-2.0 | The original authors |
 
 The cryptography is the phone's own (`javax.crypto` on Android, CryptoKit and
@@ -219,4 +221,38 @@ CommonCrypto on iOS).
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+```
+
+## BSD 3-Clause License (libyuv)
+
+```
+Copyright 2011 The LibYuv Project Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+  * Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in
+    the documentation and/or other materials provided with the
+    distribution.
+
+  * Neither the name of Google nor the names of its contributors may
+    be used to endorse or promote products derived from this software
+    without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```

@@ -15,6 +15,7 @@ struct VeilixApp: App {
         TempExportStore.removeAll()
         // Same for a recording the app didn't live to read back.
         VoiceRecorder.removeAll()
+        DecodeBackoffStore.removeLegacy()
         ProStore.shared.start()
     }
 
