@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1
 
 - **New license.** The code stays public: you can read it, check it and build it
   for yourself. Copying it into other products, publishing changed versions and
@@ -16,9 +16,10 @@
   shared or saved. The original is never changed.
 - Sharing to Veilix itself works as before. No new permissions: Android may
   hide the location from the app, and the screen says when that's possible.
-- **Portrait photos open upright.** A JPEG, HEIC or WebP that the camera stored
-  on its side is now turned as in the gallery, both on the screen and in the
-  exported PNG. PNG and other lossless pictures open pixel for pixel, as before.
+- Android: **portrait photos open upright.** A JPEG, HEIC or WebP that the camera
+  stored on its side is now turned as in the gallery, both on the screen and in
+  the exported PNG. PNG and other lossless pictures open pixel for pixel, as
+  before.
 - iPhone and iPad: nothing shows in the app switcher any more, also when a
   sheet or a full-screen photo is open.
 - iPhone and iPad: the wrong-password counter, which names the picture it is
