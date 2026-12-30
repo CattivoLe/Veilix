@@ -23,9 +23,19 @@
 <p align="center">
   <img src="docs/images/screen-hide.png" width="200" alt="Hiding a message with a password">
   &nbsp;
-  <img src="docs/images/screen-voice.png" width="200" alt="Recording a voice note">
+  <img src="docs/images/screen-contact.png" width="200" alt="Hiding a message for a contact, without a password">
   &nbsp;
-  <img src="docs/images/screen-read.png" width="200" alt="Reading the message back">
+  <img src="docs/images/screen-exchange.png" width="200" alt="The QR code for exchanging keys">
+  &nbsp;
+  <img src="docs/images/screen-read.png" width="200" alt="A message from a contact, opened">
+</p>
+
+<p align="center">
+  <img src="docs/images/screen-clean.png" width="200" alt="The location, date and camera found in a photo">
+  &nbsp;
+  <img src="docs/images/screen-photo.png" width="200" alt="Choosing the size and quality of a hidden photo">
+  &nbsp;
+  <img src="docs/images/screen-voice.png" width="200" alt="A voice note found in a picture">
   &nbsp;
   <img src="docs/images/screen-light.png" width="200" alt="The light theme">
 </p>
