@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2 (in development)
+## 2.2
 
 - **Contacts instead of passwords.** Two people scan each other's code once,
   compare 12 digits, and then exchange pictures without a password. Opening one
@@ -17,12 +17,6 @@
   The link is the same for everyone and never goes out with a picture.
 - Versions before 2.2 can't open pictures made for a contact and say the
   password is wrong or there is nothing in them.
-
-## Unreleased
-
-- **New license.** The code stays public: you can read it, check it and build it
-  for yourself. Copying it into other products, publishing changed versions and
-  selling it now need permission.
 - **Clean photo before sending.** A card on the main screen and a "Clean photo"
   entry in the share sheet show what a photo gives away (location, date,
   camera, author and the rest) and make a copy without it. Several photos can
@@ -34,9 +28,10 @@
   shared or saved. The original is never changed.
 - Sharing to Veilix itself works as before. No new permissions: Android may
   hide the location from the app, and the screen says when that's possible.
-- **Portrait photos open upright.** A JPEG, HEIC or WebP that the camera stored
-  on its side is now turned as in the gallery, both on the screen and in the
-  exported PNG. PNG and other lossless pictures open pixel for pixel, as before.
+- Android: **portrait photos open upright.** A JPEG, HEIC or WebP that the camera
+  stored on its side is now turned as in the gallery, both on the screen and in
+  the exported PNG. PNG and other lossless pictures open pixel for pixel, as
+  before.
 - iPhone and iPad: nothing shows in the app switcher any more, also when a
   sheet or a full-screen photo is open.
 - iPhone and iPad: the wrong-password counter, which names the picture it is
@@ -44,6 +39,9 @@
 - iPhone and iPad: two columns in wide windows, such as the opened iPhone Duo
   or an iPad in landscape.
 - iPhone and iPad: after a few successful uses the app may ask for a rating.
+- **New license.** The code stays public: you can read it, check it and build it
+  for yourself. Copying it into other products, publishing changed versions and
+  selling it now need permission.
 
 ## 2.0.1
 
