@@ -31,6 +31,10 @@ nonisolated enum AppStorageKeys {
     /// App version in which a rating was last requested.
     static let reviewRequestedVersion = "reviewRequestedVersion"
 
+    /// This install has looked at the keychain once and dropped what an earlier
+    /// install left there.
+    static let contactsInstalled = "contactsInstalled"
+
     /// Where 2.0.1 and earlier kept the wrong-password counter. User defaults
     /// go into device backups, and the counter names an image, so it moved to
     /// `DecodeBackoffStore`. Only deleted now.

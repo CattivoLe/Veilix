@@ -32,11 +32,16 @@ final class ShareDecryptModel: ObservableObject {
 
     @Published private(set) var phase: Phase = .loading
     @Published var password = ""
+    @Published var secretMode: SecretMode = .password
+    /// Whose key opened the message on screen.
+    @Published private(set) var payloadFrom: LocalizedStringResource?
     @Published var payload: Payload?
     @Published var banner: StatusBanner?
     @Published private(set) var isWorking = false
     @Published private(set) var isHostActive = true
     @Published var exportURL: ExportedFile?
+
+    let contacts = ContactStore()
 
     private var backgroundedAt: Date?
     /// Kept apart from `exportURL`: SwiftUI clears that binding before any of
@@ -129,15 +134,58 @@ final class ShareDecryptModel: ObservableObject {
 
     // MARK: - Decrypting
 
+    /// With contacts, a closed list comes back as `.needsPassword`, and the
+    /// view then asks for it and calls this again.
+    func decryptFromContact() async {
+        guard case .ready(let picked, _) = phase else { return }
+        banner = nil
+        payload = nil
+        await contacts.unlock()
+        switch contacts.phase {
+        case .needsPassword:
+            return
+        case .locked:
+            banner = .error(L10n.Contacts.contactsLocked)
+            return
+        case .unavailable:
+            banner = .error(L10n.Contacts.contactsNeedLock)
+            return
+        case .newerVersion:
+            banner = .error(L10n.Contacts.contactsNewer)
+            return
+        case .open(let book):
+            isWorking = true
+            defer { isWorking = false }
+            do {
+                let result = try await SteganographyService.decode(from: picked.image, contacts: book.contacts)
+                payload = result.decoded.payload
+                payloadFrom = result.isOwn
+                    ? L10n.Contacts.contactSentTo(result.contact.name)
+                    : L10n.Contacts.contactFrom(result.contact.name)
+            } catch StegoError.wrongPasswordOrCorrupted {
+                banner = .error(L10n.Contacts.contactNoneMatched)
+            } catch {
+                banner = .error(text: error.localizedDescription)
+            }
+        }
+    }
+
     func decrypt() async {
         guard case .ready(let picked, let probe) = phase else { return }
         banner = nil
         payload = nil
+        payloadFrom = nil
         isWorking = true
         defer { isWorking = false }
 
+        // Checked first, and the image is then read as usual either way: the
+        // answer and the time it takes have to be the same.
+        let erased = password.isEmpty ? false : await contacts.eraseIfWipePassword(password)
+
         do {
-            payload = try await SteganographyService.decode(from: picked.image, password: password)
+            let decoded = try await SteganographyService.decodeDetailed(from: picked.image, password: password)
+            if erased, decoded.encryption.requiresPassword { throw StegoError.wrongPasswordOrCorrupted }
+            payload = decoded.payload
         } catch StegoError.noHiddenData {
             banner = .info(L10n.Error.noHiddenData)
         } catch StegoError.wrongPasswordOrCorrupted {
@@ -171,10 +219,14 @@ final class ShareDecryptModel: ObservableObject {
     // MARK: - Host app lifecycle
 
     func hostWillResignActive() {
+        // Face ID belongs to what is on screen.
+        guard !contacts.isAuthenticating else { return }
         isHostActive = false
     }
 
     func hostDidEnterBackground() {
+        isHostActive = false
+        contacts.lock()
         if backgroundedAt == nil { backgroundedAt = Date() }
     }
 

@@ -45,6 +45,20 @@ enum SteganographyService {
         }.value
     }
 
+    /// Tries every contact's keys. Pictures from a contact and those made for
+    /// one both open, and the result says which it was.
+    struct ContactDecoded: Sendable {
+        var decoded: Decoded
+        var contact: Contact
+        var isOwn: Bool
+    }
+
+    nonisolated static func decode(from image: UIImage, contacts: [Contact]) async throws -> ContactDecoded {
+        try await Task.detached(priority: .userInitiated) {
+            try syncDecode(image: image, contacts: contacts)
+        }.value
+    }
+
     nonisolated static func probe(_ image: UIImage) async -> ProbeResult {
         await Task.detached(priority: .userInitiated) {
             syncProbe(image: image)
@@ -58,6 +72,8 @@ enum SteganographyService {
         /// Identifies "this image" for the decode back-off: the header's salt,
         /// or the bytes a v4 salt would occupy when no header is readable.
         var salt: Data?
+        /// The marker was read in the image itself. Such images know only passwords.
+        var hasMarker = false
         var requiresPassword: Bool { encryption?.requiresPassword ?? false }
     }
 
@@ -69,7 +85,7 @@ enum SteganographyService {
         options: StegoOptions
     ) throws -> UIImage {
         guard payload.rawByteCount > 0 else { throw StegoError.emptyMessage }
-        if options.encryption.requiresPassword && options.password.isEmpty {
+        if options.encryption.requiresPassword && options.contactKey == nil && options.password.isEmpty {
             throw StegoError.passwordRequired
         }
 
@@ -106,7 +122,7 @@ enum SteganographyService {
                 compressed,
                 encryption: options.encryption,
                 compression: options.compression,
-                password: options.password,
+                secret: options.secret,
                 into: &pixels,
                 rgbCount: rgbCount
             )
@@ -248,20 +264,7 @@ enum SteganographyService {
             // No readable header: either nothing is here or it's a v4 payload,
             // and only the password can tell which.
             guard !password.isEmpty else { throw error }
-            let extracted = try StealthFormat.extract(
-                from: pixels,
-                rgbCount: rgbCount,
-                password: password
-            )
-            let message = try CompressionService.decompress(
-                extracted.plaintext,
-                using: extracted.compression
-            )
-            return Decoded(
-                payload: try PayloadEnvelope.decode(message),
-                encryption: extracted.encryption,
-                compression: extracted.compression
-            )
+            return try decodeHidden(pixels: pixels, rgbCount: rgbCount, secret: .password(password))
         }
 
         if header.encryption.requiresPassword && password.isEmpty {
@@ -282,6 +285,34 @@ enum SteganographyService {
             password: password
         )
         return Decoded(payload: payload, encryption: header.encryption, compression: header.compression)
+    }
+
+    nonisolated private static func decodeHidden(
+        pixels: [UInt8],
+        rgbCount: Int,
+        secret: StegoSecret
+    ) throws -> Decoded {
+        let extracted = try StealthFormat.extract(from: pixels, rgbCount: rgbCount, secret: secret)
+        let message = try CompressionService.decompress(extracted.plaintext, using: extracted.compression)
+        return Decoded(
+            payload: try PayloadEnvelope.decode(message),
+            encryption: extracted.encryption,
+            compression: extracted.compression
+        )
+    }
+
+    nonisolated private static func syncDecode(image: UIImage, contacts: [Contact]) throws -> ContactDecoded {
+        guard let raw = image.pixelData() else { throw StegoError.imageConversionFailed }
+        let rgbCount = raw.width * raw.height * 3
+        let keys = contacts.flatMap { [$0.receive, $0.send] }
+        guard let match = StealthFormat.firstMatch(in: raw.data, rgbCount: rgbCount, contactKeys: keys) else {
+            throw StegoError.wrongPasswordOrCorrupted
+        }
+        return ContactDecoded(
+            decoded: try decodeHidden(pixels: raw.data, rgbCount: rgbCount, secret: .contact(keys[match])),
+            contact: contacts[match / 2],
+            isOwn: match % 2 == 1
+        )
     }
 
     nonisolated private static func decodeHeaderedBody(
@@ -409,7 +440,8 @@ enum SteganographyService {
             hasHiddenData: true,
             encryption: header.encryption,
             compression: header.compression,
-            salt: header.salt
+            salt: header.salt,
+            hasMarker: true
         )
     }
 

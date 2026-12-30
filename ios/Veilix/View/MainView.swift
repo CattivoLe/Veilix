@@ -15,6 +15,8 @@ struct MainView: View {
     @State private var selectedImage: UIImage?
     @State private var selectedImageFormat: ImageSourceFormat = .unknown
     @State private var encodedImage: UIImage?
+    /// Whoever it is for has Veilix already.
+    @State private var isEncodedForContact = false
 
     // Text / attachment input
     @State private var message: String = ""
@@ -68,6 +70,30 @@ struct MainView: View {
     @AppStorage(AppStorageKeys.imageSizePolicy) private var imageSizeRaw: Int = ImageSizePolicy.standard.rawValue
     @State private var password: String = ""
     @State private var isPasswordVisible = false
+
+    // Contacts instead of a password. Only the name and id are kept here; the
+    // keys stay in the store, which closes when the app leaves the screen.
+    @ObservedObject private var contacts = ContactStore.shared
+    @State private var secretMode: SecretMode = .password
+    @State private var recipient: Recipient?
+    @State private var contactsPurpose: ContactsPurpose?
+    /// What to go on with once the contacts sheet has closed.
+    @State private var decryptsAfterContacts = false
+    /// Whose key opened the message on screen.
+    @State private var extractedFrom: LocalizedStringResource?
+    /// To notice, on return, a wipe made meanwhile in the share extension.
+    @State private var wipeFingerprint: Data?
+
+    private struct Recipient: Equatable {
+        let id: UUID
+        let name: String
+    }
+
+    private enum ContactsPurpose: Identifiable {
+        case choose, decrypt
+        var id: Self { self }
+    }
+
     @State private var settingsExpanded: Bool = false
 
     // A typo in a hidden password would make the message unrecoverable, so it's
@@ -143,17 +169,19 @@ struct MainView: View {
             windowSizeReader
             content
             tourOverlay
-            if scenePhase != .active {
+            if scenePhase == .background || scenePhase == .inactive && !isAskingWhoItIs {
                 PrivacyCover()
             }
         }
         // The cover above is for the main screen; this one also hides sheets.
         // The purchase panel makes the app inactive with the Pro sheet behind
         // it, and there is nothing to hide there.
-        .privacyCovered(staysVisibleWhenInactive: { ProStore.shared.isBusy })
+        .sheet(item: $contactsPurpose, onDismiss: contactsClosed, content: contactsSheet)
+        .privacyCovered(staysVisibleWhenInactive: { ProStore.shared.isBusy || isAskingWhoItIs })
         .onChangeCompat(of: scenePhase) { phase in handleScenePhase(phase) }
         .onAppear {
             decodeBackoff.state.forgetExpired()
+            if scenePhase == .active { contacts.prepare() }
             if !hasSeenOnboarding {
                 // Wait a beat for frames to settle before showing the tour.
                 Task {
@@ -247,33 +275,10 @@ struct MainView: View {
                             .id(FocusField.message)
                     }
 
-                    VStack(spacing: DS.Spacing.cardGap) {
-                        if requiresPassword {
-                            // When the probe says the image already needs a password,
-                            // we're in decrypt mode — the strength of someone else's
-                            // password is meaningless to the typist, and there's no
-                            // new one to generate.
-                            PasswordCard(
-                                password: $password,
-                                isVisible: $isPasswordVisible,
-                                focus: $focusedField,
-                                isChoosingPassword: probe?.requiresPassword != true,
-                                onGenerate: generatePassword
-                            )
-                            .id(FocusField.password)
-                        }
-
-                        SettingsCard(
-                            encryption: $encryption,
-                            compression: $compression,
-                            imageSize: imageSizeBinding,
-                            isExpanded: $settingsExpanded
-                        )
-                    }
-                    .tourTarget(.settingsCard)
+                    lockAndSettings
 
                     // Live, persistent lockout countdown.
-                    if let until = decodeLockedUntil, until > Date() {
+                    if !usesContact, let until = decodeLockedUntil, until > Date() {
                         LockoutBanner(until: until) {
                             decodeBackoff.state.unlock()
                         }
@@ -291,6 +296,10 @@ struct MainView: View {
 
                     if encodedImage != nil {
                         hintText(L10n.Export.zipHint)
+                        if !isEncodedForContact {
+                            InviteButton(title: L10n.Invite.question)
+                                .frame(maxWidth: .infinity)
+                        }
 
                         // Checking the image just made is a minor action now.
                         if canDecode {
@@ -460,6 +469,82 @@ struct MainView: View {
 
     private var displayedCarrier: UIImage? { encodedImage ?? selectedImage }
 
+    private var lockAndSettings: some View {
+        VStack(spacing: DS.Spacing.cardGap) {
+            if requiresPassword {
+                secretCard
+                    .id(FocusField.password)
+            }
+
+            SettingsCard(
+                encryption: $encryption,
+                compression: $compression,
+                imageSize: imageSizeBinding,
+                isExpanded: $settingsExpanded
+            )
+        }
+        .tourTarget(.settingsCard)
+    }
+
+    private func contactsSheet(for purpose: ContactsPurpose) -> some View {
+        ContactsScreen(
+            store: contacts,
+            onChoose: { contact in
+                recipient = Recipient(id: contact.id, name: contact.name)
+                contactsPurpose = nil
+            },
+            onOpened: { erased in
+                if erased { wipeOpenSecrets() }
+                if purpose == .decrypt {
+                    decryptsAfterContacts = true
+                    contactsPurpose = nil
+                }
+            },
+            onClose: { contactsPurpose = nil }
+        )
+        .presentationDragIndicator(.visible)
+        .dsSheetBackground()
+    }
+
+    @ViewBuilder
+    private var secretCard: some View {
+        // When the probe says the image already needs a password, we're in
+        // decrypt mode: the strength of someone else's password is meaningless
+        // to the typist, and there's no new one to generate.
+        let isChoosing = probe?.requiresPassword != true
+        if knowsOnlyPasswords {
+            PasswordCard(
+                password: $password,
+                isVisible: $isPasswordVisible,
+                focus: $focusedField,
+                isChoosingPassword: isChoosing,
+                onGenerate: generatePassword
+            )
+        } else {
+            SecretCard(
+                mode: $secretMode,
+                contactName: recipient?.name,
+                onChooseContact: isChoosing ? { chooseContact() } : nil,
+                password: $password,
+                isPasswordVisible: $isPasswordVisible,
+                focus: $focusedField,
+                isChoosingPassword: isChoosing,
+                onGenerate: generatePassword
+            )
+        }
+    }
+
+    private func chooseContact() {
+        focusedField = nil
+        contactsPurpose = .choose
+    }
+
+    /// Face ID makes the app inactive. Covering the main screen for that would
+    /// only flicker; the contacts screens are covered regardless.
+    private var isAskingWhoItIs: Bool {
+        contacts.isAuthenticating && contactsPurpose == nil
+    }
+
     private var cleanPhotoCard: some View {
         CleanPhotoCard {
             focusedField = nil
@@ -529,6 +614,12 @@ struct MainView: View {
 
     @ViewBuilder
     private var extractedResultView: some View {
+        if extractedPayload != nil, let extractedFrom {
+            Label { Text(extractedFrom) } icon: { Image(systemName: Icons.contact) }
+                .font(DS.Typography.cardTitle)
+                .foregroundStyle(DS.Palette.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
         switch extractedPayload {
         case .text(let s)?:
             ExtractedSection(text: s) { closeExtracted() }
@@ -564,7 +655,8 @@ struct MainView: View {
 
     private var decodeHint: LocalizedStringResource? {
         guard isIdleOnUnmarkedImage else { return nil }
-        if mayHoldProtectedData { return L10n.Status.stealthHint }
+        // It tells to type a password; for contacts the card has its own hint.
+        if mayHoldProtectedData { return usesContact ? nil : L10n.Status.stealthHint }
         return selectedImageFormat.lossyName.map(L10n.Status.cannotCarryData)
     }
 
@@ -572,12 +664,19 @@ struct MainView: View {
         encryption.requiresPassword || probe?.requiresPassword == true
     }
 
+    /// Images of the older formats, with a marker inside.
+    private var knowsOnlyPasswords: Bool { probe?.hasMarker == true }
+
+    private var usesContact: Bool {
+        secretMode == .contact && requiresPassword && !knowsOnlyPasswords
+    }
+
     private var canDecode: Bool {
         probe?.hasHiddenData == true || mayHoldProtectedData
     }
 
     private var decryptDisabled: Bool {
-        decodeNeedsPassword && password.isEmpty || isDecodeLocked
+        !usesContact && (decodeNeedsPassword && password.isEmpty || isDecodeLocked)
     }
 
     /// What the bottom dock offers now; nil hides it.
@@ -702,10 +801,13 @@ struct MainView: View {
         }
         exportFileURL = url
         sharesCarrier = true
+        wipeFingerprint = contacts.duress.fingerprint
         showShareSheet = true
     }
 
     private func cleanupTempExport() {
+        // The share sheet of this very app offers the extension too.
+        clearIfErasedElsewhere()
         if carrierWasShared {
             carrierWasShared = false
             ReviewRequest().recordSuccess()
@@ -919,6 +1021,7 @@ struct MainView: View {
                 fileName: PayloadEnvelope.sanitizedFileName(name)
             )
             sharesCarrier = false
+            wipeFingerprint = wipeFingerprint ?? contacts.duress.fingerprint
             showShareSheet = true
         } catch {
             statusBanner = .error(text: error.localizedDescription)
@@ -963,6 +1066,10 @@ struct MainView: View {
 
     private func embedTapped() {
         focusedField = nil
+        if usesContact {
+            Task { await encodeForContact() }
+            return
+        }
         let needsConfirmation = encryption.requiresPassword
             && !password.isEmpty
             && !isPasswordVisible
@@ -972,6 +1079,33 @@ struct MainView: View {
             showPasswordConfirmation = true
         } else {
             Task { await encodeMessage() }
+        }
+    }
+
+    private func encodeForContact() async {
+        guard let recipient else {
+            statusBanner = .error(L10n.Contacts.contactRequired)
+            return
+        }
+        // Closed again if the app has been away since the contact was chosen.
+        await contacts.unlock()
+        guard let book = contacts.book else {
+            showContactsProblem(for: .choose)
+            return
+        }
+        guard let contact = book.contacts.first(where: { $0.id == recipient.id }) else {
+            self.recipient = nil
+            statusBanner = .error(L10n.Contacts.contactRequired)
+            return
+        }
+        await encodeMessage(contactKey: contact.send)
+    }
+
+    private func showContactsProblem(for purpose: ContactsPurpose) {
+        if contacts.phase == .locked {
+            statusBanner = .error(L10n.Contacts.contactsLocked)
+        } else {
+            contactsPurpose = purpose
         }
     }
 
@@ -1014,7 +1148,7 @@ struct MainView: View {
         }
     }
 
-    private func encodeMessage() async {
+    private func encodeMessage(contactKey: Data? = nil) async {
         guard let image = selectedImage, let payload = currentPayload else { return }
         focusedField = nil
         statusBanner = nil
@@ -1023,8 +1157,9 @@ struct MainView: View {
         let options = StegoOptions(
             encryption: encryption,
             compression: compression,
-            password: password,
-            maxImageEdge: policy.maxEdge
+            password: contactKey == nil ? password : "",
+            maxImageEdge: policy.maxEdge,
+            contactKey: contactKey
         )
 
         loadingTitle = L10n.Status.embeddingData
@@ -1038,6 +1173,7 @@ struct MainView: View {
                 options: options
             )
             encodedImage = result
+            isEncodedForContact = contactKey != nil
             message = ""
             attachedFile = nil
             statusBanner = .success(L10n.Status.doneEmbedded)
@@ -1064,7 +1200,11 @@ struct MainView: View {
             if backgroundedAt == nil { backgroundedAt = Date() }
             // Nothing is recorded off screen; what was said so far is kept.
             voiceNote?.stop()
+            contacts.lock()
+            wipeFingerprint = wipeFingerprint ?? contacts.duress.fingerprint
         case .active:
+            contacts.prepare()
+            clearIfErasedElsewhere()
             if let backgroundedAt,
                Date().timeIntervalSince(backgroundedAt) >= Self.secretsClearDelay {
                 clearSecrets()
@@ -1075,7 +1215,18 @@ struct MainView: View {
         }
     }
 
+    /// A wipe in the share extension has to reach what is open here.
+    private func clearIfErasedElsewhere() {
+        defer { wipeFingerprint = nil }
+        guard let before = wipeFingerprint, let now = contacts.duress.fingerprint, now != before else { return }
+        contacts.lock()
+        clearSecrets()
+        SensitivePasteboard.clear()
+        TempExportStore.removeAll()
+    }
+
     private func clearSecrets() {
+        recipient = nil
         let hadSecrets = !password.isEmpty || !message.isEmpty
             || attachedFile != nil || extractedPayload != nil || voiceNote != nil
         guard hadSecrets else { return }
@@ -1092,15 +1243,86 @@ struct MainView: View {
         statusBanner = .info(L10n.Status.secretsCleared)
     }
 
+    /// After the wipe password. The typed password stays in its field, as after
+    /// any wrong one.
+    private func wipeOpenSecrets() {
+        confirmedPassword = nil
+        repeatedPassword = ""
+        message = ""
+        attachedFile = nil
+        photoCompression = nil
+        voiceNote?.cancel()
+        voiceNote = nil
+        extractedPayload = nil
+        recipient = nil
+    }
+
     // MARK: - Decode + backoff
 
     private func decryptTapped() {
         focusedField = nil
+        if usesContact {
+            Task { await decodeFromContact() }
+            return
+        }
         // Live LockoutBanner already shows the countdown when locked, and the
         // Decrypt button is disabled too — so a tap here usually means user
         // managed to fire just at the boundary. Bail silently.
         if isDecodeLocked { return }
         Task { await decodeMessage() }
+    }
+
+    private func contactsClosed() {
+        // The contact may have been renamed or deleted there.
+        if let recipient, let book = contacts.book {
+            self.recipient = book.contacts.first { $0.id == recipient.id }
+                .map { Recipient(id: $0.id, name: $0.name) }
+        }
+        guard decryptsAfterContacts else { return }
+        decryptsAfterContacts = false
+        Task { await decodeFromContact() }
+    }
+
+    /// Wrong contacts are nobody's guess at a password, so nothing is counted
+    /// or remembered about the image.
+    private func decodeFromContact() async {
+        guard let image = encodedImage ?? selectedImage else { return }
+        statusBanner = nil
+        extractedPayload = nil
+        await contacts.unlock()
+        guard let book = contacts.book else {
+            showContactsProblem(for: .decrypt)
+            return
+        }
+
+        loadingTitle = L10n.Status.extractingData
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            let result = try await SteganographyService.decode(from: image, contacts: book.contacts)
+            show(result.decoded, from: result.isOwn
+                ? L10n.Contacts.contactSentTo(result.contact.name)
+                : L10n.Contacts.contactFrom(result.contact.name))
+        } catch StegoError.wrongPasswordOrCorrupted {
+            statusBanner = .error(L10n.Contacts.contactNoneMatched)
+        } catch {
+            statusBanner = .error(text: error.localizedDescription)
+        }
+    }
+
+    private func show(_ decoded: SteganographyService.Decoded, from sender: LocalizedStringResource?) {
+        extractedPayload = decoded.payload
+        extractedFrom = sender
+        ReviewRequest().recordSuccess()
+        // A protected image is recognized only now: switch to reading it, as
+        // for an image whose marker was found on opening.
+        guard probe?.hasHiddenData != true else { return }
+        var opened = probe ?? SteganographyService.ProbeResult(hasHiddenData: true)
+        opened.hasHiddenData = true
+        opened.encryption = decoded.encryption
+        opened.compression = decoded.compression
+        probe = opened
     }
 
     private func decodeMessage() async {
@@ -1112,20 +1334,16 @@ struct MainView: View {
         isLoading = true
         defer { isLoading = false }
 
+        // Checked first, and the image is then read as usual either way: the
+        // answer and the time it takes have to be the same.
+        let erased = password.isEmpty ? false : await contacts.eraseIfWipePassword(password)
+        if erased { wipeOpenSecrets() }
+
         do {
             let decoded = try await SteganographyService.decodeDetailed(from: image, password: password)
-            extractedPayload = decoded.payload
+            if erased, decoded.encryption.requiresPassword { throw StegoError.wrongPasswordOrCorrupted }
             decodeBackoff.state = DecodeBackoff()
-            ReviewRequest().recordSuccess()
-            // A protected image is recognized only now: switch to reading it,
-            // as for an image whose marker was found on opening.
-            if probe?.hasHiddenData != true {
-                var opened = probe ?? SteganographyService.ProbeResult(hasHiddenData: true)
-                opened.hasHiddenData = true
-                opened.encryption = decoded.encryption
-                opened.compression = decoded.compression
-                probe = opened
-            }
+            show(decoded, from: nil)
         } catch StegoError.noHiddenData {
             statusBanner = .info(L10n.Error.noHiddenData)
         } catch StegoError.wrongPasswordOrCorrupted {

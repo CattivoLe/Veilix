@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import CommonCrypto
 import CryptoKit
 
 nonisolated enum CryptoService {
@@ -105,6 +106,28 @@ nonisolated enum CryptoService {
             for i in 0..<result.count { result[i] ^= u[i] }
         }
         return SymmetricKey(data: result)
+    }
+
+    /// PBKDF2-HMAC-SHA256 from the system, for everything newer than v3.
+    static func pbkdf2(password: Data, salt: Data, rounds: UInt32, count: Int) throws -> Data {
+        var output = [UInt8](repeating: 0, count: count)
+        let status = password.withUnsafeBytes { passwordPointer in
+            salt.withUnsafeBytes { saltPointer in
+                CCKeyDerivationPBKDF(
+                    CCPBKDFAlgorithm(kCCPBKDF2),
+                    passwordPointer.bindMemory(to: CChar.self).baseAddress,
+                    password.count,
+                    saltPointer.bindMemory(to: UInt8.self).baseAddress,
+                    salt.count,
+                    CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256),
+                    rounds,
+                    &output,
+                    output.count
+                )
+            }
+        }
+        guard status == kCCSuccess else { throw StegoError.encryptionFailed }
+        return Data(output)
     }
 
     // MARK: - Encryption

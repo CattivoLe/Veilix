@@ -46,6 +46,89 @@ nonisolated enum L10n {
         static let descOriginal = LocalizedStringResource("Keeps native resolution. Exports can grow to 30–50 MB.")
     }
 
+    // MARK: - Contacts
+
+    enum Invite {
+        static let title = LocalizedStringResource("Invite to Veilix")
+        static let question = LocalizedStringResource("Recipient doesn't have Veilix?")
+        static let scan = LocalizedStringResource("Let the other person point their phone's camera at this code. It opens a page where they can get Veilix.")
+        static let send = LocalizedStringResource("Send the link")
+        static func message(_ link: String) -> LocalizedStringResource {
+            LocalizedStringResource("Get Veilix, we can use it to write to each other in secret: \(link)")
+        }
+        static let note = LocalizedStringResource("Send the invitation ahead of time or in another chat. Next to the picture it gives away that something is hidden there.")
+    }
+
+    enum Contacts {
+        static let contact = LocalizedStringResource("Contact")
+        static let title = LocalizedStringResource("Contacts")
+        static let contactChoose = LocalizedStringResource("For: choose a contact")
+        static func contactFor(_ name: String) -> LocalizedStringResource {
+            LocalizedStringResource("For: \(name)")
+        }
+        static func contactFrom(_ name: String) -> LocalizedStringResource {
+            LocalizedStringResource("From: \(name)")
+        }
+        static func contactSentTo(_ name: String) -> LocalizedStringResource {
+            LocalizedStringResource("You → \(name)")
+        }
+        static let contactDecryptHint = LocalizedStringResource("Decrypting tries every contact, so there's no need to choose one.")
+        static let contactNoneMatched = LocalizedStringResource("No contact matched, or this image has nothing in it.")
+        static let contactRequired = LocalizedStringResource("Choose a contact first")
+        static let contactsEmpty = LocalizedStringResource("No contacts yet")
+        static let contactsStep1 = LocalizedStringResource("Meet in person and open Contacts on both phones.")
+        static let contactsStep2 = LocalizedStringResource("One phone shows a code. The other scans it and shows one back.")
+        static let contactsStep3 = LocalizedStringResource("Compare the numbers and save the contact. After that you don't need a password.")
+        static let contactsRisk = LocalizedStringResource("Anyone who can unlock this phone can open your contacts. Keep what matters most under a password.")
+        static let pairStart = LocalizedStringResource("Exchange keys")
+        static let pairScan = LocalizedStringResource("Scan")
+        static let pairOfferHint = LocalizedStringResource("Let the other phone scan this code, or scan theirs.")
+        static let pairResponseHint = LocalizedStringResource("Now the other phone must scan this code.")
+        static let pairCameraHint = LocalizedStringResource("Point the camera at the code on the other phone.")
+        static let pairCompare = LocalizedStringResource("Compare the numbers")
+        static let pairCompareHint = LocalizedStringResource("Both phones must show the same numbers. Compare them in person or by voice.")
+        static let pairMatch = LocalizedStringResource("They match")
+        static let pairMismatch = LocalizedStringResource("They don't match")
+        static let pairDiscarded = LocalizedStringResource("The exchange was discarded. Start again when you're together.")
+        static let pairErrorForeign = LocalizedStringResource("This isn't a Veilix code.")
+        static let pairErrorNewer = LocalizedStringResource("This code is from a newer Veilix. Update the app.")
+        static let pairErrorOwn = LocalizedStringResource("This is your own code.")
+        static let pairErrorOther = LocalizedStringResource("This answer is for another code. Start again.")
+        static let pairErrorBoth = LocalizedStringResource("Both phones answered at once. Let one of you start.")
+        static let pairRestart = LocalizedStringResource("Start over")
+        static let contactName = LocalizedStringResource("Contact name")
+        static let contactNameTaken = LocalizedStringResource("You already have a contact with this name.")
+        static let contactLimit = LocalizedStringResource("You can keep up to 100 contacts.")
+        static let save = LocalizedStringResource("Save")
+        static let contactRename = LocalizedStringResource("Rename")
+        static let contactDelete = LocalizedStringResource("Delete")
+        static let contactDeleteTitle = LocalizedStringResource("Delete this contact?")
+        static let contactDeleteText = LocalizedStringResource("Pictures from this contact will no longer open on this phone. This can't be undone.")
+        static let contactsNeedLock = LocalizedStringResource("Contacts are kept behind your screen lock. Set one up in the phone's settings, then come back.")
+        static let authReason = LocalizedStringResource("Open your contacts")
+        static let contactsLocked = LocalizedStringResource("Contacts stay locked.")
+        static let contactsUnlock = LocalizedStringResource("Open contacts")
+        static let contactsNewer = LocalizedStringResource("These contacts were saved by a newer Veilix. Update the app.")
+        static let contactsFailed = LocalizedStringResource("Couldn't save. Nothing was changed.")
+        static let duressTitle = LocalizedStringResource("Protection from coercion")
+        static let duressContactsPassword = LocalizedStringResource("Contacts password")
+        static let duressContactsText = LocalizedStringResource("Asked every time after the phone's own unlock, so your face or passcode alone isn't enough. If you forget it, contacts can't be recovered.")
+        static let duressOn = LocalizedStringResource("Turn on")
+        static let duressOff = LocalizedStringResource("Turn off")
+        static let duressChange = LocalizedStringResource("Change")
+        static let duressWipeSet = LocalizedStringResource("Set a wipe password")
+        static let duressWipeRemove = LocalizedStringResource("Remove the wipe password")
+        static let duressWipeText = LocalizedStringResource("Type it instead of the contacts password, or in the password field when decrypting. Veilix erases all contacts, both passwords and everything that's open, and answers as if nothing happened.")
+        static let duressWipeLimits = LocalizedStringResource("There is no undo. Pictures in your gallery and chats, saved files and the other person's phone stay as they are. Never hide a picture with this password: opening it would erase everything.")
+        static let duressTooShort = LocalizedStringResource("Use at least 8 characters.")
+        static let duressNotMatching = LocalizedStringResource("The passwords don't match.")
+        static let duressSame = LocalizedStringResource("Choose a password different from the other one.")
+        static let duressDone = LocalizedStringResource("Done")
+        static let contactsWrongPassword = LocalizedStringResource("Wrong password.")
+        static let contactsErase = LocalizedStringResource("Forgot it? Erase contacts")
+        static let contactsEraseText = LocalizedStringResource("All contacts and their keys will be erased from this phone. Pictures from them will no longer open.")
+    }
+
     // MARK: - Actions
 
     enum Action {

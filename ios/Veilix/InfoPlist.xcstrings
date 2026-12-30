@@ -31,31 +31,66 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix uses the camera to take a photo that becomes the cover image hiding your encrypted message or file. For example, you can snap a picture and conceal a private note inside it that only someone with your password can reveal."
+            "value" : "Veilix uses the camera to take a photo that will hide your message, and to scan the code on another person's phone when you exchange keys."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix はカメラで写真を撮り、暗号化したメッセージやファイルを隠す画像として使います。たとえば写真を撮って、その中にパスワードを知っている人だけが読めるメモを隠せます。"
+            "value" : "Veilix は、メッセージを隠す写真の撮影と、鍵を交換するときに相手の画面のコードを読み取るためにカメラを使います。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix использует камеру, чтобы сделать снимок, который становится изображением-контейнером для скрытия вашего зашифрованного сообщения или файла. Например, вы можете сфотографировать что-нибудь и спрятать внутри снимка личную заметку, которую сможет раскрыть только тот, у кого есть пароль."
+            "value" : "Veilix снимает камерой фото, в которое спрячет ваше сообщение, и сканирует код на другом телефоне при обмене ключами."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix користи камеру да направи фотографију која постаје носилац за скривање ваше шифроване поруке или датотеке. На пример, можете снимити фотографију и у њу сакрити приватну белешку коју може открити само неко ко зна вашу лозинку."
+            "value" : "Veilix камером снима фотографију у коју ће сакрити вашу поруку и скенира код на другом телефону при размени кључева."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veilix 使用相机拍摄照片，用作隐藏加密消息或文件的载体图片。例如，你可以拍一张照片，在其中藏一段只有知道密码的人才能读取的私密笔记。"
+            "value" : "Veilix 使用相机拍摄用于隐藏消息的照片，并在交换密钥时扫描对方手机上的二维码。"
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix checks that it is you before opening your contacts and the keys shared with them."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連絡先と共有した鍵を開く前に、Veilix がご本人であることを確認します。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix проверяет, что это вы, прежде чем открыть контакты и общие с ними ключи."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veilix проверава да сте то ви пре него што отвори контакте и кључеве које делите с њима."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在打开联系人及其共享密钥之前，Veilix 会确认是您本人。"
           }
         }
       }

@@ -5,6 +5,7 @@ import cattivole.veilix.core.stego.CompressionAlgorithm
 import cattivole.veilix.core.stego.EncryptionAlgorithm
 import cattivole.veilix.core.stego.StegoError
 import cattivole.veilix.core.stego.StegoOptions
+import cattivole.veilix.core.stego.StegoSecret
 import cattivole.veilix.core.stego.SteganographyService
 import org.junit.Assert.*
 import org.junit.Test
@@ -147,7 +148,7 @@ class SteganographyServiceTest {
                 pixels = pixels,
                 width = width,
                 height = height,
-                options = StegoOptions.DEFAULT.copy(password = "x")
+                options = StegoOptions.DEFAULT.copy(secret = StegoSecret.Password("x"))
             )
             fail("expected EmptyMessage")
         } catch (_: StegoError.EmptyMessage) { /* ok */ }
@@ -161,7 +162,7 @@ class SteganographyServiceTest {
                 pixels = pixels,
                 width = width,
                 height = height,
-                options = StegoOptions.DEFAULT.copy(password = "")
+                options = StegoOptions.DEFAULT.copy(secret = StegoSecret.Password(""))
             )
             fail("expected PasswordRequired")
         } catch (_: StegoError.PasswordRequired) { /* ok */ }

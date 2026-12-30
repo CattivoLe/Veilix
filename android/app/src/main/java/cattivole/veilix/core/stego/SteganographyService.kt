@@ -54,7 +54,7 @@ object SteganographyService {
         options: StegoOptions
     ): ByteArray {
         if (payload.rawByteCount == 0) throw StegoError.EmptyMessage
-        if (options.encryption.requiresPassword && options.password.isEmpty()) {
+        if (options.encryption.requiresPassword && options.secret == StegoSecret.Password("")) {
             throw StegoError.PasswordRequired
         }
         require(pixels.size == width * height * 4) {
@@ -76,14 +76,14 @@ object SteganographyService {
         }
         val compressed = CompressionService.compress(envelopeBytes, options.compression)
 
-        // 2) Embed: hidden format with a password, marked format without one.
+        // 2) Embed: hidden format with a secret, marked format without one.
         val out = pixels.copyOf()
         if (options.encryption.requiresPassword) {
             StealthFormat.embed(
                 plaintext = compressed,
                 encryption = options.encryption,
                 compression = options.compression,
-                password = options.password,
+                secret = options.secret,
                 pixels = out,
                 rgbCount = rgbCount
             )
@@ -153,18 +153,9 @@ object SteganographyService {
         height: Int,
         password: String
     ): Decoded {
-        require(pixels.size == width * height * 4) {
-            "pixels.size != width*height*4"
-        }
-        val rgbCount = width * height * 3
-        if (rgbCount <= PayloadHeader.BIT_SIZE) {
-            throw StegoError.NoHiddenData
-        }
-
-        val headerBits = readSequential(pixels, startOffset = 0, bitCount = PayloadHeader.BIT_SIZE)
-        val headerData = bytesFromBits(headerBits)
+        val rgbCount = checkedRgbCount(pixels, width, height)
         val header = try {
-            PayloadCodec.decode(headerData)
+            readHeader(pixels)
         } catch (e: StegoError.UnsupportedVersion) {
             throw e
         } catch (e: StegoError.UnsupportedAlgorithm) {
@@ -173,11 +164,65 @@ object SteganographyService {
             // No readable header: either nothing is here or it's a v4 payload,
             // and only the password can tell which.
             if (password.isEmpty()) throw e
-            val extracted = StealthFormat.extract(pixels, rgbCount, password)
-            val message = CompressionService.decompress(extracted.plaintext, extracted.compression)
-            return Decoded(PayloadEnvelope.decode(message), extracted.encryption, extracted.compression)
+            return decoded(StealthFormat.extract(pixels, rgbCount, password))
         }
+        return decodeMarked(header, pixels, rgbCount, password)
+    }
 
+    /** [contactIndex] and [direction] are null for an image that needed no key. */
+    class DecodedForContact(
+        val decoded: Decoded,
+        val contactIndex: Int?,
+        val direction: ContactDirection?
+    )
+
+    /**
+     * Reads an image with the keys of all contacts. An image closed with a
+     * password, one with nothing in it and one from a stranger all end in
+     * [StegoError.WrongPasswordOrCorrupted].
+     */
+    fun decodeForContacts(
+        pixels: ByteArray,
+        width: Int,
+        height: Int,
+        contacts: List<ContactKeys>
+    ): DecodedForContact {
+        val rgbCount = checkedRgbCount(pixels, width, height)
+        val header = try {
+            readHeader(pixels)
+        } catch (e: StegoError.UnsupportedVersion) {
+            throw e
+        } catch (e: StegoError.UnsupportedAlgorithm) {
+            throw e
+        } catch (_: StegoError) {
+            val match = StealthFormat.extractForContacts(pixels, rgbCount, contacts)
+            return DecodedForContact(decoded(match.extracted), match.contactIndex, match.direction)
+        }
+        // Old marked images were only ever closed with a password.
+        if (header.encryption.requiresPassword) throw StegoError.WrongPasswordOrCorrupted
+        return DecodedForContact(decodeMarked(header, pixels, rgbCount, password = ""), null, null)
+    }
+
+    private fun checkedRgbCount(pixels: ByteArray, width: Int, height: Int): Int {
+        require(pixels.size == width * height * 4) {
+            "pixels.size != width*height*4"
+        }
+        val rgbCount = width * height * 3
+        if (rgbCount <= PayloadHeader.BIT_SIZE) {
+            throw StegoError.NoHiddenData
+        }
+        return rgbCount
+    }
+
+    private fun readHeader(pixels: ByteArray): PayloadHeader =
+        PayloadCodec.decode(bytesFromBits(readSequential(pixels, startOffset = 0, bitCount = PayloadHeader.BIT_SIZE)))
+
+    private fun decoded(extracted: StealthFormat.Extracted): Decoded {
+        val message = CompressionService.decompress(extracted.plaintext, extracted.compression)
+        return Decoded(PayloadEnvelope.decode(message), extracted.encryption, extracted.compression)
+    }
+
+    private fun decodeMarked(header: PayloadHeader, pixels: ByteArray, rgbCount: Int, password: String): Decoded {
         if (header.encryption.requiresPassword && password.isEmpty()) {
             throw StegoError.PasswordRequired
         }

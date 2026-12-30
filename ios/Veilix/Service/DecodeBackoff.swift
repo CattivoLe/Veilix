@@ -66,11 +66,14 @@ final class DecodeBackoffStore: ObservableObject {
     }
 
     private let folder: URL
-    private var file: URL { folder.appendingPathComponent("decode-backoff.json") }
+    private let file: URL
 
-    init(folder: URL = URL.applicationSupportDirectory.appendingPathComponent("this-device-only", isDirectory: true)) {
+    init(
+        folder: URL = URL.applicationSupportDirectory.appendingPathComponent("this-device-only", isDirectory: true),
+        fileName: String = "decode-backoff.json"
+    ) {
         self.folder = folder
-        let file = folder.appendingPathComponent("decode-backoff.json")
+        file = folder.appendingPathComponent(fileName)
         state = (try? Data(contentsOf: file))
             .flatMap { try? JSONDecoder().decode(DecodeBackoff.self, from: $0) } ?? DecodeBackoff()
     }

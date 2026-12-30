@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.2 (in development)
+
+- **Contacts instead of passwords.** Two people scan each other's code once,
+  compare 12 digits, and then exchange pictures without a password. Opening one
+  takes a face, a finger or the phone's passcode. Works between iPhone and
+  Android in both directions. A picture doesn't show that it was made for a
+  contact.
+- Keys of contacts stay on the phone, behind its screen lock and out of backups.
+- **Protection from coercion**, if you want it: a contacts password, and a wipe
+  password that erases contacts and everything open while the app answers as
+  usual.
+- iPhone and iPad: pictures from contacts also open from the share sheet.
+- **Invite to Veilix.** A code to scan or a link to send to someone who doesn't
+  have the app yet. The page it opens offers the right download for their phone.
+  The link is the same for everyone and never goes out with a picture.
+- Versions before 2.2 can't open pictures made for a contact and say the
+  password is wrong or there is nothing in them.
+
 ## Unreleased
 
 - **New license.** The code stays public: you can read it, check it and build it

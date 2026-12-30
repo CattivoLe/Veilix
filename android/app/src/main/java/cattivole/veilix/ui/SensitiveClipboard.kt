@@ -33,10 +33,13 @@ object SensitiveClipboard {
         cm.setPrimaryClip(clip)
 
         handler.removeCallbacksAndMessages(LABEL)
-        handler.postAtTime({
-            // Only clear our own clip, not something copied since.
-            val current = runCatching { cm.primaryClipDescription?.label }.getOrNull()
-            if (current == LABEL) runCatching { cm.clearPrimaryClip() }
-        }, LABEL, android.os.SystemClock.uptimeMillis() + LIFETIME_MS)
+        handler.postAtTime({ clear(context) }, LABEL, android.os.SystemClock.uptimeMillis() + LIFETIME_MS)
+    }
+
+    /** Only clears our own clip, not something copied since. */
+    fun clear(context: Context) {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        val current = runCatching { cm.primaryClipDescription?.label }.getOrNull()
+        if (current == LABEL) runCatching { cm.clearPrimaryClip() }
     }
 }

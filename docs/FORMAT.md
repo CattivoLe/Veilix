@@ -30,12 +30,13 @@ Read the first 344 positions in order, as 43 bytes, most significant bit first.
 
 - If they start with `VLX1` and the CRC32 of the first 39 bytes matches the
   last 4 (big-endian), the image is **format v1–v3**.
-- Otherwise, if the user gave a password, try **format v4**. Otherwise report
-  that nothing was found.
+- Otherwise, if the user gave a password or has contacts, try **format v4**.
+  Otherwise report that nothing was found.
 
 An image with no readable header and an image holding v4 data look the same.
-The password is the only way to tell them apart, and a decoder must report both
-cases with the same message.
+The password or the contact's key is the only way to tell them apart, and a
+decoder must report both cases with the same message. Nothing in the image says
+which of the two it needs.
 
 ## Transport in a ZIP
 
@@ -50,7 +51,7 @@ an archive are untrusted and must never be used as paths.
 
 ## Format v4
 
-Used for everything protected by a password.
+Used for everything protected by a password or by a key shared with a contact.
 
 ### Positions
 
@@ -86,6 +87,20 @@ positions key  = HKDF-SHA256(master, salt = empty, info = "veilix.v4.positions",
 
 An empty password is not valid for v4.
 
+For a contact, only `master` is different. It comes from the 32-byte key of the
+direction the image travels in (see [Key exchange](#key-exchange)):
+
+```
+master         = HKDF-SHA256(contact key, salt, info = "veilix.v4.contact", 32 bytes)
+```
+
+The key is random already, so there is nothing to slow down. A decoder doesn't
+know who an image is from. It reads the salt once and, for each contact, tries to
+open the sealed meta with the `receive` key and then with the `send` key, which
+opens images the user made for that contact. The body is read only after a tag
+has verified. If none does, the answer is the same as for an image with nothing
+in it. Apps older than 2.2 report a wrong password for such an image.
+
 ### 3. Position stream
 
 All further positions come from an AES-256-CTR keystream, produced by sealing
@@ -107,7 +122,7 @@ salt as associated data. Plaintext:
 | 2 | 1 | Compression: `0` none, `1` raw DEFLATE, `2` LZFSE, `3` LZMA (`2` and `3` are written only by the iOS app) |
 | 3 | 4 | Body size in bytes, big-endian, including the 16-byte tag |
 
-If the tag doesn't verify, report a wrong password.
+If the tag doesn't verify, report a wrong password, or that no contact matched.
 
 The nonce can be fixed because every salt produces new keys and each key seals
 one message.
@@ -142,6 +157,45 @@ overrides, or leading dots.
   is what classic histogram detectors look for.
 - Export as PNG and check every carrier bit against the re-read file before
   offering the image to the user.
+
+## Key exchange
+
+Two people meet and show each other a QR code. After that each phone holds two
+32-byte keys, one per direction. The first to show a code is the initiator, the
+one who scans it is the responder.
+
+Each code holds the text `VEILIX:` followed by a message in base64url without
+padding, at error correction level M:
+
+| Message | Bytes |
+|---|---|
+| Offer, 67 | `01` version, `01` type, the initiator's public key |
+| Response, 83 | `01` version, `02` type, first 16 bytes of SHA-256(offer), the responder's public key |
+
+A public key is an uncompressed P-256 point, 65 bytes: `04 || X || Y`. Refuse a
+message with another length, type or version, and a point that is not on the curve.
+
+```
+shared      = X coordinate of the P-256 ECDH result, 32 bytes
+transcript  = SHA-256(offer || response)
+I to R key  = HKDF-SHA256(shared, salt = transcript, info = "veilix.pair.v1.initiator-to-responder", 32 bytes)
+R to I key  = HKDF-SHA256(shared, salt = transcript, info = "veilix.pair.v1.responder-to-initiator", 32 bytes)
+code        = PBKDF2-HMAC-SHA256(transcript, salt = "veilix.pair.v1.code", 600000 rounds, 8 bytes)
+              as a big-endian 64-bit integer, modulo 10^12, 12 digits with leading zeros
+```
+
+The initiator's `send` key is I to R and its `receive` key is R to I; the
+responder has them the other way round.
+
+Both phones show the code in groups of four digits, and the people compare it.
+That comparison is what stops someone from swapping the codes, so an app must not
+save the keys before it. To make a matching code hard to search for:
+
+- an offer is valid for 5 minutes, then it is replaced by one with a new key;
+- the responder makes a new key pair for every scan of an offer;
+- the initiator accepts only a response to the offer it is showing.
+
+A private key is never stored and is dropped as soon as the keys are derived.
 
 ## Formats v1–v3
 
@@ -192,7 +246,7 @@ envelope above.
 
 ## Test vectors
 
-[`test-vectors/`](../test-vectors). All were written by the iOS app, and the
+[`test-vectors/`](../test-vectors). All images were written by the iOS app, and the
 unit tests of both apps run against them. The iOS tests keep a copy in
 [`ios/VeilixTests/Fixtures`](../ios/VeilixTests/Fixtures). Android can't yet decompress
 LZFSE or LZMA, so for `v3-aes.png` and `v3-chacha.png` the tests only check that
@@ -202,6 +256,8 @@ it reports the compression as unsupported.
 |---|---|---|
 | `v4-aes.png` | `пароль` | Text `v4 golden AES` (AES-256-GCM, raw DEFLATE) |
 | `v4-chacha.png` | `pw2` | File `доклад.txt` containing `v4 golden file` (ChaCha20-Poly1305, no compression) |
+| `v4-contact-aes.png` | contact | Text `v4 contact from iOS` (AES-256-GCM, raw DEFLATE) |
+| `v4-contact-chacha.png` | contact | File `доклад.txt` containing `v4 contact file` (ChaCha20-Poly1305, no compression) |
 | `v4-aes-zip-cli.zip` | `пароль` | `v4-aes.png` in a DEFLATE ZIP made with `zip -9` |
 | `v4-aes-zip-ditto.zip` | `пароль` | `v4-aes.png` in a ZIP made with `ditto`, as Finder does, with `__MACOSX` entries |
 | `v3-aes.png` | `пароль` | Text `legacy-aes` (AES-256-GCM, LZFSE) |
@@ -209,3 +265,7 @@ it reports the compression as unsupported.
 | `v3-plain.png` | none | Text `legacy-plain` |
 | `v3-stale.png` | `stale` | Text `legacy-stale`, keyed to a leftover password |
 | `v3-plain-cat.png` | none | Text `Просто проверочный текст` |
+
+[`pairing-v1.txt`](../test-vectors/pairing-v1.txt) holds every value of one key
+exchange, from the private keys to the code, and the keys derived for one salt.
+The two `contact` images were made by its initiator for its responder.

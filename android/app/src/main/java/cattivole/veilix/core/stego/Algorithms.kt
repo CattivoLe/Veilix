@@ -76,9 +76,16 @@ enum class ImageSizePolicy(val maxEdge: Int?) {
 data class StegoOptions(
     val encryption: EncryptionAlgorithm,
     val compression: CompressionAlgorithm,
-    val password: String,
+    val secret: StegoSecret,
     val maxImageEdge: Int? = ImageSizePolicy.STANDARD.maxEdge
 ) {
+    constructor(
+        encryption: EncryptionAlgorithm,
+        compression: CompressionAlgorithm,
+        password: String,
+        maxImageEdge: Int? = ImageSizePolicy.STANDARD.maxEdge
+    ) : this(encryption, compression, StegoSecret.Password(password), maxImageEdge)
+
     companion object {
         val DEFAULT = StegoOptions(
             encryption = EncryptionAlgorithm.AES_GCM,

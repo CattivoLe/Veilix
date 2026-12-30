@@ -4,7 +4,7 @@
 
     <!--
       Camera is optional — only requested at runtime when the user taps
-      "Take a photo". The hardware feature is marked `required="false"` so
+      "Take a photo" or scans a contact's QR code. The hardware feature is marked `required="false"` so
       tablets without a camera can still install the app.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
