@@ -9,12 +9,18 @@ import SwiftUI
 
 struct ShareSheet: UIViewControllerRepresentable {
     let activityItems: [Any]
+    /// Called when the user has sent or saved the items, not when they cancel.
+    var onCompleted: () -> Void = { }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(
+        let controller = UIActivityViewController(
             activityItems: activityItems,
             applicationActivities: nil
         )
+        controller.completionWithItemsHandler = { _, completed, _, _ in
+            if completed { onCompleted() }
+        }
+        return controller
     }
 
     func updateUIViewController(

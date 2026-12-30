@@ -141,6 +141,14 @@ nonisolated enum DS {
         /// Content stops growing past this width, so on iPad cards and
         /// buttons keep a comfortable reading measure instead of spanning 13 inches.
         static let contentMaxWidth: CGFloat = 640
+        /// The same for the main screen in two columns.
+        static let twoColumnMaxWidth: CGFloat = 1000
+
+        /// Wide enough for two readable cards side by side, and not taller than
+        /// wide: a portrait iPad has room below, so it keeps one column.
+        static func fitsTwoColumns(_ size: CGSize) -> Bool {
+            size.width >= 840 && size.width > size.height
+        }
     }
 
     // MARK: - Type

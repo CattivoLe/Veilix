@@ -8,6 +8,7 @@
 
 import SwiftUI
 import AVFoundation
+import StoreKit
 
 struct MainView: View {
     // Image inputs / outputs
@@ -86,6 +87,8 @@ struct MainView: View {
     @State private var showShareSheet = false
     @State private var showExportWarning = false
     @State private var exportFileURL: URL?
+    /// The share sheet holds the picture just made, not an extracted file.
+    @State private var sharesCarrier = false
 
     /// User preference: skip the "send as a file" reminder before sharing.
     @AppStorage(AppStorageKeys.hideExportWarning) private var hideExportWarning = false
@@ -104,24 +107,14 @@ struct MainView: View {
     @State private var usedBytes: Int = 0
     @State private var usageTask: Task<Void, Never>?
 
-    // Decode back-off. This slows down guessing on this device only: anyone who
-    // has the image can attack it elsewhere, so the real protection against
-    // brute force is the key derivation. It therefore applies per image and
-    // forgets old failures rather than locking the user out of everything.
-    @AppStorage(AppStorageKeys.decodeFailures) private var decodeFailures: Int = 0
-    @AppStorage(AppStorageKeys.decodeLockedUntilEpoch) private var decodeLockedUntilEpoch: Double = 0
-    @AppStorage(AppStorageKeys.decodeFailureImageID) private var decodeFailureImageID: String = ""
-    @AppStorage(AppStorageKeys.decodeLastFailureEpoch) private var decodeLastFailureEpoch: Double = 0
-
-    /// Failures older than this no longer count towards the back-off.
-    private static let decodeFailureWindow: TimeInterval = 60 * 60
+    // Delay after wrong passwords, kept per image across launches.
+    @ObservedObject private var decodeBackoff = DecodeBackoffStore.shared
 
     private var currentImageID: String? {
         probe?.salt?.base64EncodedString()
     }
     private var decodeLockedUntil: Date? {
-        guard decodeLockedUntilEpoch > 0, currentImageID == decodeFailureImageID else { return nil }
-        return Date(timeIntervalSince1970: decodeLockedUntilEpoch)
+        decodeBackoff.state.lockedUntil(for: currentImageID)
     }
     private var isDecodeLocked: Bool {
         decodeLockedUntil.map { $0 > Date() } ?? false
@@ -135,18 +128,32 @@ struct MainView: View {
 
     @FocusState private var focusedField: FocusField?
 
+    // Rating request: only after a picture has been sent or a message closed,
+    // never over an open one.
+    @Environment(\.requestReview) private var requestReview
+    @State private var carrierWasShared = false
+
+    /// Image on the left, everything else on the right: the opened iPhone Duo,
+    /// iPad in landscape.
+    @State private var usesTwoColumns = false
+
     var body: some View {
         ZStack {
             AppBackground()
+            windowSizeReader
             content
             tourOverlay
             if scenePhase != .active {
                 PrivacyCover()
             }
         }
+        // The cover above is for the main screen; this one also hides sheets.
+        // The purchase panel makes the app inactive with the Pro sheet behind
+        // it, and there is nothing to hide there.
+        .privacyCovered(staysVisibleWhenInactive: { ProStore.shared.isBusy })
         .onChangeCompat(of: scenePhase) { phase in handleScenePhase(phase) }
         .onAppear {
-            forgetExpiredDecodeFailures()
+            decodeBackoff.state.forgetExpired()
             if !hasSeenOnboarding {
                 // Wait a beat for frames to settle before showing the tour.
                 Task {
@@ -179,6 +186,19 @@ struct MainView: View {
         )
     }
 
+    /// Measures the window without the keyboard, which would otherwise make a
+    /// portrait iPad look wide.
+    private var windowSizeReader: some View {
+        Color.clear
+            .ignoresSafeArea(.keyboard)
+            .onGeometryChange(for: Bool.self) { DS.Size.fitsTwoColumns($0.size) } action: { usesTwoColumns = $0 }
+            .accessibilityHidden(true)
+    }
+
+    private var contentMaxWidth: CGFloat {
+        (usesTwoColumns ? DS.Size.twoColumnMaxWidth : DS.Size.contentMaxWidth) + 2 * DS.Spacing.screen
+    }
+
     private var content: some View {
         ScrollViewReader { proxy in
             scrollContent(proxy: proxy)
@@ -187,115 +207,137 @@ struct MainView: View {
 
     private func scrollContent(proxy: ScrollViewProxy) -> some View {
         ScrollView {
-            VStack(spacing: DS.Spacing.cardGap) {
-                VStack(spacing: DS.Spacing.s) {
-                    ImagePickerMenu(
-                        displayedImage: displayedCarrier,
-                        hasHiddenData: probe?.hasHiddenData == true,
-                        onPickPhoto: { presentPicker(.photoLibrary) },
-                        onTakePhoto: { presentPicker(.camera) },
-                        onPickFile:  { presentPicker(.files) }
-                    )
-                    .tourTarget(.imagePicker)
+            // One layout that changes shape, not two branches: folding the phone
+            // must not reset a playing voice note or an open photo.
+            let columns = usesTwoColumns
+                ? AnyLayout(HStackLayout(alignment: .top, spacing: DS.Spacing.cardGap))
+                : AnyLayout(VStackLayout(spacing: DS.Spacing.cardGap))
+            columns {
+                VStack(spacing: DS.Spacing.cardGap) {
+                    VStack(spacing: DS.Spacing.s) {
+                        ImagePickerMenu(
+                            displayedImage: displayedCarrier,
+                            hasHiddenData: probe?.hasHiddenData == true,
+                            onPickPhoto: { presentPicker(.photoLibrary) },
+                            onTakePhoto: { presentPicker(.camera) },
+                            onPickFile:  { presentPicker(.files) }
+                        )
+                        .tourTarget(.imagePicker)
 
-                    if let probe, probe.hasHiddenData {
-                        HiddenDataSummary(probe: probe)
+                        if let probe, probe.hasHiddenData {
+                            HiddenDataSummary(probe: probe)
+                        }
                     }
-                }
 
-                // Offered up front on the empty screen; once there's a carrier,
-                // it moves out of the way of the message.
-                if displayedCarrier == nil { cleanPhotoCard }
-
-                // In decrypt mode (the image already carries hidden data) the
-                // embed-side UI is irrelevant — and showing it suggests
-                // re-encoding would be a routine action when it actually
-                // destroys the existing payload. Hide it.
-                if probe?.hasHiddenData != true {
-                    messageCard
-                        .tourTarget(.messageField)
-                        .id(FocusField.message)
+                    // Offered up front on the empty screen; once there's a carrier,
+                    // it moves out of the way of the message. With two columns
+                    // it is never in the way.
+                    if displayedCarrier == nil || usesTwoColumns { cleanPhotoCard }
                 }
+                .frame(maxWidth: .infinity)
 
                 VStack(spacing: DS.Spacing.cardGap) {
-                    if requiresPassword {
-                        // When the probe says the image already needs a password,
-                        // we're in decrypt mode — the strength of someone else's
-                        // password is meaningless to the typist, and there's no
-                        // new one to generate.
-                        PasswordCard(
-                            password: $password,
-                            isVisible: $isPasswordVisible,
-                            focus: $focusedField,
-                            isChoosingPassword: probe?.requiresPassword != true,
-                            onGenerate: generatePassword
+                    // In decrypt mode (the image already carries hidden data) the
+                    // embed-side UI is irrelevant — and showing it suggests
+                    // re-encoding would be a routine action when it actually
+                    // destroys the existing payload. Hide it.
+                    if probe?.hasHiddenData != true {
+                        messageCard
+                            .tourTarget(.messageField)
+                            .id(FocusField.message)
+                    }
+
+                    VStack(spacing: DS.Spacing.cardGap) {
+                        if requiresPassword {
+                            // When the probe says the image already needs a password,
+                            // we're in decrypt mode — the strength of someone else's
+                            // password is meaningless to the typist, and there's no
+                            // new one to generate.
+                            PasswordCard(
+                                password: $password,
+                                isVisible: $isPasswordVisible,
+                                focus: $focusedField,
+                                isChoosingPassword: probe?.requiresPassword != true,
+                                onGenerate: generatePassword
+                            )
+                            .id(FocusField.password)
+                        }
+
+                        SettingsCard(
+                            encryption: $encryption,
+                            compression: $compression,
+                            imageSize: imageSizeBinding,
+                            isExpanded: $settingsExpanded
                         )
-                        .id(FocusField.password)
+                    }
+                    .tourTarget(.settingsCard)
+
+                    // Live, persistent lockout countdown.
+                    if let until = decodeLockedUntil, until > Date() {
+                        LockoutBanner(until: until) {
+                            decodeBackoff.state.unlock()
+                        }
                     }
 
-                    SettingsCard(
-                        encryption: $encryption,
-                        compression: $compression,
-                        imageSize: imageSizeBinding,
-                        isExpanded: $settingsExpanded
-                    )
-                }
-                .tourTarget(.settingsCard)
-
-                // Live, persistent lockout countdown.
-                if let until = decodeLockedUntil, until > Date() {
-                    LockoutBanner(until: until) {
-                        decodeLockedUntilEpoch = 0
+                    if let banner = statusBanner {
+                        StatusBannerView(banner: banner)
                     }
-                }
 
-                if let banner = statusBanner {
-                    StatusBannerView(banner: banner)
-                }
-
-                if let decodeHint {
-                    hintText(decodeHint)
-                }
-
-                extractedResultView
-
-                if encodedImage != nil {
-                    hintText(L10n.Export.zipHint)
-
-                    // Checking the image just made is a minor action now.
-                    if canDecode {
-                        Button(L10n.Action.decrypt) { decryptTapped() }
-                            .buttonStyle(TertiaryActionStyle())
-                            .disabled(isLoading || decryptDisabled)
-                            .frame(maxWidth: .infinity)
+                    if let decodeHint {
+                        hintText(decodeHint)
                     }
-                }
 
-                if displayedCarrier != nil { cleanPhotoCard }
+                    extractedResultView
+
+                    if encodedImage != nil {
+                        hintText(L10n.Export.zipHint)
+
+                        // Checking the image just made is a minor action now.
+                        if canDecode {
+                            Button(L10n.Action.decrypt) { decryptTapped() }
+                                .buttonStyle(TertiaryActionStyle())
+                                .disabled(isLoading || decryptDisabled)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+
+                    if displayedCarrier != nil && !usesTwoColumns { cleanPhotoCard }
+                }
+                .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, DS.Spacing.screen)
             .padding(.vertical, DS.Spacing.m)
-            .frame(maxWidth: DS.Size.contentMaxWidth + 2 * DS.Spacing.screen)
+            .frame(maxWidth: contentMaxWidth)
             .frame(maxWidth: .infinity)
         }
         .dsTopBar { header }
         .dsBottomBar {
             if let mode = dockMode {
-                ActionDock(
-                    mode: mode,
-                    decryptDisabled: decryptDisabled,
-                    isLoading: isLoading,
-                    onEncode: embedTapped,
-                    onDecode: { decryptTapped() },
-                    onExport: exportTapped,
-                    onShareZip: {
-                        focusedField = nil
-                        Task { await presentShareSheet(asZip: true) }
+                HStack(spacing: 0) {
+                    // Under the right column, so the image stays clear.
+                    if usesTwoColumns {
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
                     }
-                )
-                .frame(maxWidth: DS.Size.contentMaxWidth + 2 * DS.Spacing.screen)
+                    ActionDock(
+                        mode: mode,
+                        decryptDisabled: decryptDisabled,
+                        isLoading: isLoading,
+                        onEncode: embedTapped,
+                        onDecode: { decryptTapped() },
+                        onExport: exportTapped,
+                        onShareZip: {
+                            focusedField = nil
+                            Task { await presentShareSheet(asZip: true) }
+                        }
+                    )
+                    .tourTarget(.actionButtons)
+                    // The dock has a screen margin of its own; the columns
+                    // are only a card gap apart.
+                    .padding(.leading, usesTwoColumns ? DS.Spacing.cardGap / 2 - DS.Spacing.screen : 0)
+                    .frame(maxWidth: .infinity)
+                }
+                .frame(maxWidth: contentMaxWidth)
                 .frame(maxWidth: .infinity)
-                .tourTarget(.actionButtons)
             }
         }
         .onPreferenceChange(TourFramesKey.self) { tourFrames = $0 }
@@ -318,7 +360,7 @@ struct MainView: View {
         }
         .sheet(isPresented: $showShareSheet, onDismiss: cleanupTempExport) {
             if let url = exportFileURL {
-                ShareSheet(activityItems: [url])
+                ShareSheet(activityItems: [url]) { carrierWasShared = sharesCarrier }
             }
         }
         .sheet(isPresented: $showPhotoAttachmentPicker) {
@@ -489,14 +531,14 @@ struct MainView: View {
     private var extractedResultView: some View {
         switch extractedPayload {
         case .text(let s)?:
-            ExtractedSection(text: s) { extractedPayload = nil }
+            ExtractedSection(text: s) { closeExtracted() }
         case .file(let name, let data)?:
             ExtractedFileSection(
                 name: name,
                 data: data,
                 previewMaxEdge: ImagePreviewDecoder.appMaxEdge,
                 onSave:  { Task { await saveExtractedFile(name: name, data: data) } },
-                onClear: { extractedPayload = nil }
+                onClear: { closeExtracted() }
             )
         case nil:
             EmptyView()
@@ -659,13 +701,33 @@ struct MainView: View {
             return
         }
         exportFileURL = url
+        sharesCarrier = true
         showShareSheet = true
     }
 
     private func cleanupTempExport() {
+        if carrierWasShared {
+            carrierWasShared = false
+            ReviewRequest().recordSuccess()
+            askForReviewIfDue()
+        }
         guard let url = exportFileURL else { return }
         TempExportStore.remove(url)
         exportFileURL = nil
+    }
+
+    private func closeExtracted() {
+        extractedPayload = nil
+        askForReviewIfDue()
+    }
+
+    private func askForReviewIfDue() {
+        guard ReviewRequest().takeIfDue() else { return }
+        Task {
+            // Let the sheet or the card go away first.
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            requestReview()
+        }
     }
 
     // MARK: - Open-in / share sheet entry point
@@ -856,6 +918,7 @@ struct MainView: View {
                 data,
                 fileName: PayloadEnvelope.sanitizedFileName(name)
             )
+            sharesCarrier = false
             showShareSheet = true
         } catch {
             statusBanner = .error(text: error.localizedDescription)
@@ -1052,7 +1115,8 @@ struct MainView: View {
         do {
             let decoded = try await SteganographyService.decodeDetailed(from: image, password: password)
             extractedPayload = decoded.payload
-            resetDecodeFailures()
+            decodeBackoff.state = DecodeBackoff()
+            ReviewRequest().recordSuccess()
             // A protected image is recognized only now: switch to reading it,
             // as for an image whose marker was found on opening.
             if probe?.hasHiddenData != true {
@@ -1065,7 +1129,7 @@ struct MainView: View {
         } catch StegoError.noHiddenData {
             statusBanner = .info(L10n.Error.noHiddenData)
         } catch StegoError.wrongPasswordOrCorrupted {
-            applyDecodeFailure()
+            decodeBackoff.state.recordFailure(imageID: currentImageID ?? "")
             statusBanner = .error(
                 probe?.hasHiddenData == true ? L10n.Error.wrongPassword : L10n.Error.wrongPasswordOrNoData
             )
@@ -1074,42 +1138,6 @@ struct MainView: View {
         } catch {
             statusBanner = .error(text: error.localizedDescription)
         }
-    }
-
-    private func resetDecodeFailures() {
-        decodeFailures = 0
-        decodeLockedUntilEpoch = 0
-        decodeLastFailureEpoch = 0
-        decodeFailureImageID = ""
-    }
-
-    private func forgetExpiredDecodeFailures() {
-        let age = Date().timeIntervalSince1970 - decodeLastFailureEpoch
-        if age > Self.decodeFailureWindow, decodeLockedUntilEpoch < Date().timeIntervalSince1970 {
-            resetDecodeFailures()
-        }
-    }
-
-    private func applyDecodeFailure() {
-        forgetExpiredDecodeFailures()
-        let imageID = currentImageID ?? ""
-        if imageID != decodeFailureImageID {
-            decodeFailures = 0
-            decodeFailureImageID = imageID
-        }
-        decodeLastFailureEpoch = Date().timeIntervalSince1970
-        decodeFailures += 1
-        // Backoff indexed by failure count:
-        //   1st: 0s   (two typos are forgiven)
-        //   2nd: 0s
-        //   3rd: 30s  — first real lockout
-        //   4th: 1 min
-        //   5th+: 10 min (capped)
-        let delays: [TimeInterval] = [0, 0, 0, 30, 60, 600]
-        let delay = delays[min(decodeFailures, delays.count - 1)]
-        decodeLockedUntilEpoch = delay > 0
-            ? Date().addingTimeInterval(delay).timeIntervalSince1970
-            : 0
     }
 }
 

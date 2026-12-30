@@ -19,6 +19,13 @@
 - **Portrait photos open upright.** A JPEG, HEIC or WebP that the camera stored
   on its side is now turned as in the gallery, both on the screen and in the
   exported PNG. PNG and other lossless pictures open pixel for pixel, as before.
+- iPhone and iPad: nothing shows in the app switcher any more, also when a
+  sheet or a full-screen photo is open.
+- iPhone and iPad: the wrong-password counter, which names the picture it is
+  about, stays on the device and out of backups.
+- iPhone and iPad: two columns in wide windows, such as the opened iPhone Duo
+  or an iPad in landscape.
+- iPhone and iPad: after a few successful uses the app may ask for a rating.
 
 ## 2.0.1
 
@@ -35,9 +42,9 @@
 
 ## 2.0
 
-- **New look.** The "Aurora" design: frosted cards, the main action pinned
-  to the bottom, the hidden message front and centre, and the settings
-  folded into one summary line. Light and dark themes follow the system.
+- **New look.** Frosted cards, the main action pinned to the bottom, the
+  hidden message front and centre, and the settings folded into one summary
+  line. Light and dark themes follow the system.
 - **Photos.** The "Photo" chip hides a picture inside another one. Choose the
   size and quality, or tap "Fit" to pick the best that fits. Location and
   other metadata are removed, and an extracted picture opens as a preview.

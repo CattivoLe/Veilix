@@ -24,16 +24,17 @@ nonisolated enum AppStorageKeys {
     /// JPEG quality (percent) last used for a photo attachment.
     static let photoAttachmentQuality = "photoAttachmentQuality"
 
-    /// Wrong-password counter for the image in `decodeFailureImageID` —
-    /// survives app relaunches so force-quitting doesn't reset the back-off.
-    static let decodeFailures = "decodeFailures"
+    /// Times something was hidden and sent, or read, since the last request
+    /// for a rating. Stops growing once a request is due.
+    static let reviewSuccesses = "reviewSuccesses"
 
-    /// Unix epoch (seconds) until which decode attempts on that image wait.
-    static let decodeLockedUntilEpoch = "decodeLockedUntilEpoch"
+    /// App version in which a rating was last requested.
+    static let reviewRequestedVersion = "reviewRequestedVersion"
 
-    /// Header salt of the image the counter belongs to.
-    static let decodeFailureImageID = "decodeFailureImageID"
-
-    /// Unix epoch (seconds) of the last wrong password; old failures expire.
-    static let decodeLastFailureEpoch = "decodeLastFailureEpoch"
+    /// Where 2.0.1 and earlier kept the wrong-password counter. User defaults
+    /// go into device backups, and the counter names an image, so it moved to
+    /// `DecodeBackoffStore`. Only deleted now.
+    static let legacyDecodeBackoff = [
+        "decodeFailures", "decodeLockedUntilEpoch", "decodeFailureImageID", "decodeLastFailureEpoch"
+    ]
 }

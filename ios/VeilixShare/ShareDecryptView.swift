@@ -33,6 +33,7 @@ struct ShareDecryptView: View {
                 PrivacyCover()
             }
         }
+        .environment(\.isPrivacyCovered, !model.isHostActive)
         .onAppear { model.load(from: provider) }
         .onReceive(NotificationCenter.default.publisher(for: .NSExtensionHostWillResignActive)) { _ in
             model.hostWillResignActive()
